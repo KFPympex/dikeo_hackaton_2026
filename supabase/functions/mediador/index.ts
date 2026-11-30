@@ -50,10 +50,20 @@ Responde SOLO JSON: {"respuestas":[{"personaje":"Sofía","texto":"..."}],"acuerd
       { temperature: 0.7, maxTokens: 400 },
     )
 
-    const respuestas = (rol.respuestas ?? [])
-      .filter((r) => escenario.personajes.includes(r.personaje))
+    // Tolerante a variaciones del modelo: "Sofia" sin acento, minúsculas, o campos con otro nombre
+    const normalizar = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
+    // deno-lint-ignore no-explicit-any
+    const lista: any[] = Array.isArray(rol.respuestas) ? rol.respuestas : []
+    const respuestas = lista
+      .map((r, i) => {
+        const nombre = String(r?.personaje ?? r?.nombre ?? '')
+        const personaje = escenario.personajes.find((p) => normalizar(p) === normalizar(nombre)) ?? escenario.personajes[i % escenario.personajes.length]
+        const texto = String(r?.texto ?? r?.mensaje ?? r?.content ?? '').trim()
+        return { personaje, texto: texto.slice(0, 400) }
+      })
+      .filter((r) => r.texto)
       .slice(0, 2)
-      .map((r) => ({ personaje: r.personaje, texto: String(r.texto).slice(0, 400) }))
+    if (respuestas.length === 0) console.warn('Mediador sin respuestas', JSON.stringify(rol).slice(0, 500))
 
     const terminado = rol.acuerdo_alcanzado === true || turnosJugador >= MAX_TURNOS
     let evaluacion = null

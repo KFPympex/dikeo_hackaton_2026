@@ -220,4 +220,4 @@ git pull origin main
 > ⚠️ Las Edge Functions se despliegan con `--no-verify-jwt` para simplificar el hackathon. Antes de producción: agregar rate limiting y captcha.
 
 ## 🧰 Stack
-React 19 · Vite · Tailwind CSS 4 · React Router · TanStack Query · React Hook Form + Zod · Motion · dnd-kit · Leaflet + OpenStreetMap · Supabase (Postgres, Auth, Storage, Edge Functions) · Groq (Llama + Whisper) · Vercel
+React 19 · Vite · Tailwind CSS 4 · React Router · TanStack Query · React Hook Form + Zod · Motion · dnd-kit · Leaflet + OpenStreetMap · Supabase (Postgres, Auth, Storage, Edge Functions) · Groq (gpt-oss + Whisper) · Vercel
