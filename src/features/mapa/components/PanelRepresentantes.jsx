@@ -1,57 +1,174 @@
-import { Building2, Info, Landmark, MapPin, Scale, Users } from 'lucide-react'
+import { Building2, Flag, Home, Info, Landmark, MapPin, Scale, Users } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { Spinner } from '@/components/ui'
+import { cx, Spinner } from '@/components/ui'
 import { nombreEntidad } from '@/config/entidades'
-import { useAyuntamientos, useDiputadosLocales, useDistritosLocales, useGobernadores, usePresidentesMunicipales } from '../datos'
+import {
+  useAyuntamientos,
+  useContendientes,
+  useDiputadosLocales,
+  useDistritosLocales,
+  useGobernadores,
+  usePresidencia,
+  usePresidentesMunicipales,
+} from '../datos'
 import { fechaLarga, TERMINO_DIPUTADOS_FEDERALES } from '../electoral'
+import Contendientes from './Contendientes'
 import EstatusElectoral from './EstatusElectoral'
 import TarjetaDiputado from './TarjetaDiputado'
 import TarjetaFuncionario from './TarjetaFuncionario'
 
 const partidoCorto = (p) => (p ? (/^morena$/i.test(p) ? 'Morena' : p) : null)
 const anio = (iso) => iso?.slice(0, 4)
+const CDMX = '09'
 
 /**
- * Información de representantes según el nivel elegido en el mapa:
- *   país → composición de la Cámara
- *   estado → gobierno estatal, congreso local y diputados federales
- *   municipio → gobierno municipal, diputación local y diputación federal
+ * Panel del mapa:
+ *   1. Quién gobierna: Presidencia de la República → gubernatura → presidencia municipal / alcaldía,
+ *      cada cargo con su estatus electoral y "rumbo a la elección" (candidaturas oficiales o aspirantes).
+ *   2. Quién te representa en el Congreso: diputaciones locales y federales.
  */
 export default function PanelRepresentantes({ seleccion, nombreMunicipio, datos, distritosMun, onSelect }) {
-  const { data: gobernadores } = useGobernadores()
-  const { data: locales } = useDiputadosLocales()
-  const { data: distritosLocales } = useDistritosLocales()
-  const { data: ayuntamientos } = useAyuntamientos()
-  const { data: presidentes } = usePresidentesMunicipales()
-
+  const q = {
+    presidencia: usePresidencia().data,
+    gobernadores: useGobernadores().data,
+    locales: useDiputadosLocales().data,
+    distritosLocales: useDistritosLocales().data,
+    ayuntamientos: useAyuntamientos().data,
+    presidentes: usePresidentesMunicipales().data,
+    contendientes: useContendientes().data,
+  }
   if (!datos) return <Spinner label="Cargando representantes…" />
 
-  const extra = { gobernadores, locales, distritosLocales, ayuntamientos, presidentes }
-  return (
-    <div className="space-y-5">
-      {seleccion.municipio ? (
-        <NivelMunicipio
-          {...extra}
-          diputados={datos.diputados}
-          cve={seleccion.estado}
-          cvegeo={seleccion.municipio}
-          nombre={nombreMunicipio}
-          distritosFed={distritosMun?.[seleccion.municipio] ?? []}
-          onVerEstado={() => onSelect({ estado: seleccion.estado, municipio: null })}
-        />
-      ) : seleccion.estado ? (
-        <NivelEstado {...extra} diputados={datos.diputados} cve={seleccion.estado} />
-      ) : (
-        <NivelPais diputados={datos.diputados} />
-      )}
+  const { estado: cve, municipio: cvegeo } = seleccion
+  const titulo = cvegeo ? nombreMunicipio ?? 'Municipio' : cve ? nombreEntidad(cve) : 'México'
+  const subtitulo = cvegeo ? nombreEntidad(cve) : cve ? 'Gobierno y representantes del estado' : 'Gobierno federal y Congreso'
 
-      <Fuentes datos={datos} gobernadores={gobernadores} locales={locales} />
+  return (
+    <div className="space-y-6">
+      <Encabezado icon={MapPin} titulo={titulo} subtitulo={subtitulo} />
+
+      <QuienGobierna q={q} cve={cve} cvegeo={cvegeo} nombreMunicipio={nombreMunicipio} />
+
+      <div>
+        <TituloBloque icon={Scale} titulo="Quién te representa en el Congreso" />
+        {cvegeo ? (
+          <CongresoMunicipio
+            q={q}
+            diputados={datos.diputados}
+            cve={cve}
+            cvegeo={cvegeo}
+            distritosFed={distritosMun?.[cvegeo] ?? []}
+            onVerEstado={() => onSelect({ estado: cve, municipio: null })}
+          />
+        ) : cve ? (
+          <CongresoEstado q={q} diputados={datos.diputados} cve={cve} />
+        ) : (
+          <CongresoPais diputados={datos.diputados} />
+        )}
+      </div>
+
+      <Fuentes datos={datos} q={q} />
     </div>
   )
 }
 
-/* ============================== PAÍS ============================== */
-function NivelPais({ diputados }) {
+/* ============================== QUIÉN GOBIERNA ============================== */
+function QuienGobierna({ q, cve, cvegeo, nombreMunicipio }) {
+  const p = q.presidencia
+  const g = cve && q.gobernadores?.gobernadores?.[cve]
+  const ayto = cvegeo && q.ayuntamientos?.ayuntamientos?.[cvegeo]
+  const alcalde = cvegeo && q.presidentes?.municipios?.[cvegeo]
+  const esCDMX = cve === CDMX
+  const sni = ayto?.sistema === 'normativo_indigena'
+  const c = q.contendientes?.cargos ?? {}
+  const nivelMasBajo = cvegeo ? 'municipal' : cve ? 'estatal' : 'federal'
+
+  return (
+    <div>
+      <TituloBloque icon={Landmark} titulo="Quién gobierna" />
+      <ol className="relative space-y-3 border-l-2 border-dashed border-slate-200 pl-4">
+        {/* Federal */}
+        <Nivel etiqueta="Federal" icon={Flag}>
+          {p ? (
+            <TarjetaFuncionario
+              cargo={p.cargo}
+              nombre={p.nombre}
+              partido={p.partido}
+              detalle={`${anio(p.inicio)}–${anio(p.termino)}`}
+              trayectoria={p.trayectoria}
+              fuente={{ texto: p.fuente, url: p.fuente_url }}
+              destacado={nivelMasBajo === 'federal'}
+              abiertaInicial={nivelMasBajo === 'federal'}
+            >
+              <EstatusElectoral termino={p.termino} conCandidaturas={false} />
+              <Contendientes cargo={c.federal} />
+            </TarjetaFuncionario>
+          ) : (
+            <Cargando />
+          )}
+        </Nivel>
+
+        {/* Estatal */}
+        {cve && (
+          <Nivel etiqueta="Estatal" icon={Building2}>
+            {g ? (
+              <TarjetaFuncionario
+                cargo={`${g.cargo} de ${cve === CDMX ? 'la Ciudad de México' : nombreEntidad(cve)}`}
+                nombre={g.nombre}
+                partido={partidoCorto(g.partido)}
+                detalle={`${anio(g.inicio)}–${anio(g.termino)}`}
+                trayectoria={g.cargos_previos}
+                fuente={{ texto: 'Wikipedia (gobernantes en funciones)', url: q.gobernadores.fuente_url }}
+                destacado={nivelMasBajo === 'estatal'}
+                abiertaInicial={nivelMasBajo === 'estatal'}
+              >
+                <EstatusElectoral termino={g.termino} conCandidaturas={false} />
+                <Contendientes cargo={c[`estado:${cve}`]} />
+              </TarjetaFuncionario>
+            ) : (
+              <Cargando />
+            )}
+          </Nivel>
+        )}
+
+        {/* Municipal */}
+        {cvegeo && (
+          <Nivel etiqueta={esCDMX ? 'Alcaldía' : 'Municipal'} icon={Home}>
+            <TarjetaFuncionario
+              cargo={alcalde?.cargo ?? (esCDMX ? `Alcaldía de ${nombreMunicipio ?? ''}` : sni ? 'Autoridad municipal' : `Presidencia municipal de ${nombreMunicipio ?? ''}`)}
+              nombre={alcalde?.nombre ?? null}
+              partido={alcalde?.partido}
+              detalle={alcalde?.periodo}
+              pendiente={`Todavía no capturamos el nombre de quien encabeza ${esCDMX ? 'esta alcaldía' : 'este ayuntamiento'} con una fuente oficial actualizada. Consulta su sitio oficial.`}
+              fuente={alcalde ? { texto: `Sitio oficial (consultado ${fechaLarga(alcalde.fecha_consulta)})`, url: alcalde.fuente_url } : null}
+              enlaces={ayto?.web ? [{ texto: esCDMX ? 'Sitio de la alcaldía' : 'Sitio del ayuntamiento', url: ayto.web }] : []}
+              destacado={Boolean(alcalde)}
+              abiertaInicial
+            >
+              <EstatusElectoral termino={ayto?.termino_estimado} estimado={!alcalde} sistemaIndigena={sni} conCandidaturas={false} />
+              {!sni && <Contendientes cargo={c[`municipio:${cvegeo}`]} />}
+            </TarjetaFuncionario>
+          </Nivel>
+        )}
+      </ol>
+    </div>
+  )
+}
+
+function Nivel({ etiqueta, icon: Icon, children }) {
+  return (
+    <li className="relative">
+      <span className="absolute top-3 -left-[27px] grid size-5 place-items-center rounded-full bg-navy text-white ring-4 ring-white">
+        <Icon className="size-3" />
+      </span>
+      <p className="mb-1 text-[11px] font-bold tracking-wide text-slate-400 uppercase">{etiqueta}</p>
+      {children}
+    </li>
+  )
+}
+
+/* ============================== CONGRESO ============================== */
+function CongresoPais({ diputados }) {
   const porPartido = useMemo(() => {
     const c = {}
     diputados.forEach((d) => (c[d.partido] = (c[d.partido] ?? 0) + 1))
@@ -60,114 +177,79 @@ function NivelPais({ diputados }) {
   const mr = diputados.filter((d) => d.distrito).length
 
   return (
-    <>
-      <Encabezado icon={Landmark} titulo="Cámara de Diputados" subtitulo="LXVI Legislatura (2024–2027)" />
+    <div className="space-y-3">
+      <p className="text-sm font-semibold text-navy">Cámara de Diputados · LXVI Legislatura (2024–2027)</p>
       <div className="grid grid-cols-2 gap-2">
         <Cifra valor={mr} texto="de mayoría relativa (votas por ellos en tu distrito)" />
-        <Cifra valor={diputados.length - mr} texto="de representación proporcional (plurinominales)" />
+        <Cifra valor={diputados.length - mr} texto="de representación proporcional" />
       </div>
-      <div>
-        <p className="mb-2 text-xs font-semibold text-slate-500 uppercase">Integrantes por grupo parlamentario</p>
-        <ul className="space-y-1.5">
-          {porPartido.map(([p, n]) => (
-            <li key={p} className="grid grid-cols-[90px_1fr_36px] items-center gap-2 text-sm">
-              <span className="truncate font-medium text-navy">{p}</span>
-              <span className="h-2.5 overflow-hidden rounded-full bg-slate-100">
-                <span className="block h-full rounded-full bg-navy/70" style={{ width: `${(n / diputados.length) * 100}%` }} />
-              </span>
-              <span className="text-right font-semibold text-navy">{n}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
+      <ul className="space-y-1.5">
+        {porPartido.map(([p, n]) => (
+          <li key={p} className="grid grid-cols-[90px_1fr_36px] items-center gap-2 text-sm">
+            <span className="truncate font-medium text-navy">{p}</span>
+            <span className="h-2.5 overflow-hidden rounded-full bg-slate-100">
+              <span className="block h-full rounded-full bg-navy/70" style={{ width: `${(n / diputados.length) * 100}%` }} />
+            </span>
+            <span className="text-right font-semibold text-navy">{n}</span>
+          </li>
+        ))}
+      </ul>
       <EstatusElectoral termino={TERMINO_DIPUTADOS_FEDERALES} />
       <p className="rounded-2xl border border-dashed border-turquesa bg-turquesa-soft/50 p-4 text-sm text-navy">
-        👆 <b>Toca un estado</b> en el mapa (o elígelo arriba) para ver su gobierno y su congreso. Luego elige tu municipio para
-        saber quién te representa.
+        👆 <b>Toca un estado</b> en el mapa (o elígelo arriba) para ver quién lo gobierna. Luego elige tu municipio.
       </p>
-    </>
+    </div>
   )
 }
 
-/* ============================== ESTADO ============================== */
-function NivelEstado({ diputados, cve, gobernadores, locales }) {
+function CongresoEstado({ q, diputados, cve }) {
   const [verLocales, setVerLocales] = useState(false)
   const [verFederales, setVerFederales] = useState(false)
-  const g = gobernadores?.gobernadores?.[cve]
-  const congreso = locales?.estados?.[cve]
-  const federalesMR = diputados.filter((d) => d.cve_ent === cve && d.distrito).sort((a, b) => a.distrito - b.distrito)
-  const federalesRP = diputados.filter((d) => d.cve_ent === cve && !d.distrito)
+  const congreso = q.locales?.estados?.[cve]
+  const federales = diputados.filter((d) => d.cve_ent === cve).sort((a, b) => (a.distrito ?? 99) - (b.distrito ?? 99))
 
   return (
-    <>
-      <Encabezado icon={MapPin} titulo={nombreEntidad(cve)} subtitulo="Gobierno y representantes" />
+    <div className="space-y-3">
+      <Subtitulo>Congreso de {nombreEntidad(cve)}</Subtitulo>
+      <ResumenCongreso congreso={congreso} />
+      {congreso && congreso.estado !== 'no_disponible' && (
+        <>
+          {congreso.termino && <EstatusElectoral termino={congreso.termino} />}
+          <Boton onClick={() => setVerLocales((v) => !v)}>
+            {verLocales ? 'Ocultar' : 'Ver'} {congreso.diputados.length} diputados locales
+          </Boton>
+          {verLocales &&
+            [...congreso.diputados]
+              .sort((a, b) => (a.distrito ?? 99) - (b.distrito ?? 99))
+              .map((d) => (
+                <TarjetaFuncionario
+                  key={`${d.nombre}-${d.distrito}`}
+                  cargo={d.distrito ? `Diputación local · Distrito ${d.distrito}` : 'Diputación local · Plurinominal'}
+                  nombre={d.nombre}
+                  partido={partidoCorto(d.partido)}
+                  detalle={d.principio}
+                  fuente={{ texto: 'Cámara de Diputados · SEDIA', url: congreso.fuente_url }}
+                />
+              ))}
+        </>
+      )}
 
-      <Seccion titulo="Gobierno del estado" icon={Building2}>
-        {g ? (
-          <TarjetaFuncionario
-            cargo={g.cargo}
-            nombre={g.nombre}
-            partido={partidoCorto(g.partido)}
-            detalle={`${anio(g.inicio)}–${anio(g.termino)}`}
-            trayectoria={g.cargos_previos}
-            fuente={{ texto: 'Wikipedia (anexo de gobernantes en funciones)', url: gobernadores.fuente_url }}
-            destacado
-            abiertaInicial
-          >
-            <EstatusElectoral termino={g.termino} />
-          </TarjetaFuncionario>
-        ) : (
-          <SpinnerMini />
-        )}
-      </Seccion>
-
-      <Seccion titulo={`Congreso de ${nombreEntidad(cve)}`} icon={Scale}>
-        <ResumenCongreso congreso={congreso} />
-        {congreso?.estado !== 'no_disponible' && congreso && (
-          <>
-            {congreso.termino && <EstatusElectoral termino={congreso.termino} />}
-            <button onClick={() => setVerLocales((v) => !v)} className="text-sm font-semibold text-turquesa-dark hover:underline">
-              {verLocales ? 'Ocultar' : 'Ver'} {congreso.diputados.length} diputados locales
-            </button>
-            {verLocales && (
-              <div className="space-y-2">
-                {[...congreso.diputados]
-                  .sort((a, b) => (a.distrito ?? 99) - (b.distrito ?? 99))
-                  .map((d) => (
-                    <TarjetaFuncionario
-                      key={`${d.nombre}-${d.distrito}`}
-                      cargo={d.distrito ? `Diputación local · Distrito ${d.distrito}` : 'Diputación local · Plurinominal'}
-                      nombre={d.nombre}
-                      partido={partidoCorto(d.partido)}
-                      detalle={d.principio}
-                      fuente={{ texto: 'Cámara de Diputados · SEDIA', url: congreso.fuente_url }}
-                    />
-                  ))}
-              </div>
-            )}
-          </>
-        )}
-      </Seccion>
-
-      <Seccion titulo="Diputados federales" icon={Users}>
-        <p className="text-sm text-slate-600">
-          {federalesMR.length} distritos federales · {federalesRP.length} plurinominales registrados por el estado
-        </p>
-        <button onClick={() => setVerFederales((v) => !v)} className="text-sm font-semibold text-turquesa-dark hover:underline">
-          {verFederales ? 'Ocultar' : 'Ver'} diputados federales
-        </button>
-        {verFederales && [...federalesMR, ...federalesRP].map((d) => <TarjetaDiputado key={d.id} diputado={d} />)}
-      </Seccion>
+      <Subtitulo>Diputados federales de {nombreEntidad(cve)}</Subtitulo>
+      <p className="text-sm text-slate-600">
+        {federales.filter((d) => d.distrito).length} de mayoría relativa · {federales.filter((d) => !d.distrito).length} plurinominales
+      </p>
+      <Boton onClick={() => setVerFederales((v) => !v)}>{verFederales ? 'Ocultar' : 'Ver'} diputados federales</Boton>
+      {verFederales && federales.map((d) => <TarjetaDiputado key={d.id} diputado={d} />)}
 
       <p className="rounded-2xl border border-dashed border-turquesa bg-turquesa-soft/50 p-3 text-sm text-navy">
-        👆 Elige tu <b>municipio</b> en el mapa para ver a tu presidencia municipal y a tus diputados local y federal.
+        👆 Elige tu <b>municipio</b> para ver a tu presidencia municipal y a tus diputados local y federal.
       </p>
-    </>
+    </div>
   )
 }
 
 function ResumenCongreso({ congreso }) {
-  if (!congreso) return <SpinnerMini />
+  if (!congreso) return <Cargando />
   if (congreso.estado === 'no_disponible') {
     return (
       <p className="rounded-xl bg-sol-soft p-3 text-xs text-amber-800">
@@ -198,68 +280,41 @@ function ResumenCongreso({ congreso }) {
   )
 }
 
-/* ============================== MUNICIPIO ============================== */
-function NivelMunicipio({ diputados, cve, cvegeo, nombre, distritosFed, onVerEstado, locales, distritosLocales, ayuntamientos, presidentes }) {
+function CongresoMunicipio({ q, diputados, cve, cvegeo, distritosFed, onVerEstado }) {
   const federales = distritosFed.map(([dis]) => diputados.find((d) => d.cve_ent === cve && d.distrito === dis)).filter(Boolean)
-  const congreso = locales?.estados?.[cve]
-  const distLoc = distritosLocales?.municipios?.[cvegeo]?.locales ?? []
-  const ayto = ayuntamientos?.ayuntamientos?.[cvegeo]
-  const presidente = presidentes?.municipios?.[cvegeo]
+  const congreso = q.locales?.estados?.[cve]
+  const distLoc = q.distritosLocales?.municipios?.[cvegeo]?.locales ?? []
   const variosFed = federales.length > 1
   const variosLoc = distLoc.length > 1
 
   return (
-    <>
-      <Encabezado icon={MapPin} titulo={nombre ?? 'Municipio'} subtitulo={nombreEntidad(cve)} />
+    <div className="space-y-3">
+      <Subtitulo>{variosLoc ? 'Tus diputados locales' : 'Tu diputado(a) local'}</Subtitulo>
+      {distLoc.length === 0 && <p className="text-sm text-slate-500">No encontramos el distrito local de este municipio.</p>}
+      {distLoc.map(([dis]) => {
+        const d = congreso?.estado !== 'no_disponible' ? congreso?.diputados.find((x) => x.distrito === dis) : null
+        return (
+          <TarjetaFuncionario
+            key={dis}
+            cargo={`Diputación local · Distrito ${dis}${congreso?.legislatura ? ` · ${congreso.legislatura} Legislatura` : ''}`}
+            nombre={d?.nombre ?? null}
+            partido={partidoCorto(d?.partido)}
+            detalle={d ? 'Mayoría relativa' : null}
+            pendiente="La integración de este distrito en el congreso local aún no está verificada con una fuente oficial."
+            fuente={d ? { texto: 'Cámara de Diputados · SEDIA (integración de congresos estatales)', url: congreso.fuente_url } : null}
+            destacado={Boolean(d)}
+          >
+            {d && congreso?.termino && <EstatusElectoral termino={congreso.termino} />}
+          </TarjetaFuncionario>
+        )
+      })}
 
-      {/* 1. Gobierno municipal */}
-      <Seccion titulo="Gobierno municipal" icon={Building2}>
-        <TarjetaFuncionario
-          cargo={presidente?.cargo ?? (ayto?.sistema === 'normativo_indigena' ? 'Autoridad municipal' : 'Presidencia municipal')}
-          nombre={presidente?.nombre ?? null}
-          partido={presidente?.partido}
-          detalle={presidente?.periodo}
-          pendiente="Todavía no capturamos el nombre de quien encabeza este ayuntamiento con una fuente oficial actualizada. Consulta el sitio del ayuntamiento."
-          fuente={presidente ? { texto: `Sitio oficial del ayuntamiento (consultado ${fechaLarga(presidente.fecha_consulta)})`, url: presidente.fuente_url } : null}
-          enlaces={ayto?.web ? [{ texto: 'Sitio del ayuntamiento', url: ayto.web }] : []}
-          destacado={Boolean(presidente)}
-          abiertaInicial
-        >
-          <EstatusElectoral termino={ayto?.termino_estimado} estimado={!presidente} sistemaIndigena={ayto?.sistema === 'normativo_indigena'} />
-        </TarjetaFuncionario>
-      </Seccion>
-
-      {/* 2. Diputación local */}
-      <Seccion titulo={variosLoc ? 'Tus diputados locales' : 'Tu diputado(a) local'} icon={Scale}>
-        {distLoc.length === 0 && <p className="text-sm text-slate-500">No encontramos el distrito local de este municipio.</p>}
-        {distLoc.map(([dis]) => {
-          const d = congreso?.estado !== 'no_disponible' ? congreso?.diputados.find((x) => x.distrito === dis) : null
-          return (
-            <TarjetaFuncionario
-              key={dis}
-              cargo={`Diputación local · Distrito ${dis}${congreso?.legislatura ? ` · ${congreso.legislatura} Legislatura` : ''}`}
-              nombre={d?.nombre ?? null}
-              partido={partidoCorto(d?.partido)}
-              detalle={d ? 'Mayoría relativa' : null}
-              pendiente="La integración de este distrito en el congreso local aún no está verificada con una fuente oficial."
-              fuente={d ? { texto: 'Cámara de Diputados · SEDIA (integración de congresos estatales)', url: congreso.fuente_url } : null}
-              destacado={Boolean(d)}
-              abiertaInicial={!variosLoc}
-            >
-              {d && congreso?.termino && <EstatusElectoral termino={congreso.termino} />}
-            </TarjetaFuncionario>
-          )
-        })}
-      </Seccion>
-
-      {/* 3. Diputación federal */}
-      <Seccion titulo={variosFed ? 'Tus diputados federales' : 'Tu diputado(a) federal'} icon={Users}>
-        {federales.length === 0 && <p className="text-sm text-slate-500">No encontramos el distrito federal de este municipio.</p>}
-        {federales.map((d, i) => (
-          <TarjetaDiputado key={d.id} diputado={d} destacado abiertaInicial={!variosFed && i === 0} />
-        ))}
-        {federales.length > 0 && <EstatusElectoral termino={TERMINO_DIPUTADOS_FEDERALES} />}
-      </Seccion>
+      <Subtitulo>{variosFed ? 'Tus diputados federales' : 'Tu diputado(a) federal'}</Subtitulo>
+      {federales.length === 0 && <p className="text-sm text-slate-500">No encontramos el distrito federal de este municipio.</p>}
+      {federales.map((d) => (
+        <TarjetaDiputado key={d.id} diputado={d} destacado />
+      ))}
+      {federales.length > 0 && <EstatusElectoral termino={TERMINO_DIPUTADOS_FEDERALES} />}
 
       {(variosFed || variosLoc) && (
         <p className="flex gap-2 rounded-2xl bg-sol-soft p-3 text-sm text-amber-800">
@@ -273,35 +328,36 @@ function NivelMunicipio({ diputados, cve, cvegeo, nombre, distritosFed, onVerEst
         </p>
       )}
 
-      <button onClick={onVerEstado} className="text-sm font-semibold text-turquesa-dark hover:underline">
-        Ver gobierno y congreso de {nombreEntidad(cve)} →
-      </button>
-    </>
+      <Boton onClick={onVerEstado}>Ver gobierno y congreso de {nombreEntidad(cve)} →</Boton>
+    </div>
   )
 }
 
 /* ============================== COMUNES ============================== */
-function Fuentes({ datos, gobernadores, locales }) {
+function Fuentes({ datos, q }) {
   const f = (iso) => (iso ? fechaLarga(iso) : '')
   return (
     <div className="flex gap-2 rounded-2xl bg-slate-50 p-3 text-[11px] leading-relaxed text-slate-500">
       <Info className="mt-0.5 size-3.5 shrink-0" />
       <div className="space-y-1">
+        {q.gobernadores && (
+          <p>
+            <b>Gobernantes:</b> {q.gobernadores.fuente}, consultado el {f(q.gobernadores.fecha_consulta)}.
+          </p>
+        )}
         <p>
           <b>Diputados federales:</b> {datos.fuente}, consultado el {f(datos.fecha_consulta)}. <b>Distritos:</b> INE (marco
           cartográfico 2023).
         </p>
-        {locales && (
+        {q.locales && (
           <p>
-            <b>Diputados locales:</b> {locales.fuente}, consultado el {f(locales.fecha_consulta)}.
+            <b>Diputados locales:</b> {q.locales.fuente}, consultado el {f(q.locales.fecha_consulta)}.
           </p>
         )}
-        {gobernadores && (
-          <p>
-            <b>Gobernantes:</b> {gobernadores.fuente}, consultado el {f(gobernadores.fecha_consulta)}.
-          </p>
-        )}
-        <p>Información pública. Alza la Voz no evalúa ni respalda a ningún partido, y no publica aspirantes: solo candidaturas oficiales.</p>
+        <p>
+          <b>Aspirantes y candidaturas:</b> captura del equipo con fuente por persona. Los aspirantes no son candidaturas oficiales.
+        </p>
+        <p>Información pública. Alza la Voz no evalúa ni respalda a ningún partido.</p>
       </div>
     </div>
   )
@@ -321,16 +377,17 @@ function Encabezado({ icon: Icon, titulo, subtitulo }) {
   )
 }
 
-function Seccion({ titulo, icon: Icon, children }) {
+function TituloBloque({ icon: Icon, titulo }) {
   return (
-    <section>
-      <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-slate-500 uppercase">
-        <Icon className="size-3.5" /> {titulo}
-      </p>
-      <div className="space-y-2">{children}</div>
-    </section>
+    <p className="mb-3 flex items-center gap-1.5 text-xs font-bold tracking-wide text-navy uppercase">
+      <Icon className="size-4 text-turquesa-dark" /> {titulo}
+    </p>
   )
 }
+
+const Subtitulo = ({ children }) => <p className="flex items-center gap-1.5 pt-1 text-xs font-semibold text-slate-500 uppercase"><Users className="size-3.5" /> {children}</p>
+
+const Boton = ({ className, ...props }) => <button className={cx('text-sm font-semibold text-turquesa-dark hover:underline', className)} {...props} />
 
 function Cifra({ valor, texto }) {
   return (
@@ -341,6 +398,4 @@ function Cifra({ valor, texto }) {
   )
 }
 
-function SpinnerMini() {
-  return <div className="h-16 animate-pulse rounded-2xl bg-slate-100" />
-}
+const Cargando = () => <div className="h-16 animate-pulse rounded-2xl bg-slate-100" />

@@ -32,6 +32,10 @@ export const useAyuntamientos = () => useQuery({ queryKey: ['ayuntamientos'], qu
 export const usePresidentesMunicipales = () =>
   useQuery({ queryKey: ['presidentes-municipales'], queryFn: () => getJSON('/data/presidentes-municipales.json'), ...estatico })
 
+export const usePresidencia = () => useQuery({ queryKey: ['presidencia'], queryFn: () => getJSON('/data/presidencia.json'), ...estatico })
+
+export const useContendientes = () => useQuery({ queryKey: ['contendientes'], queryFn: () => getJSON('/data/contendientes.json'), ...estatico })
+
 export const useEstadosGeo = () => useQuery({ queryKey: ['geo-estados'], queryFn: () => getJSON('/geo/estados.json'), ...estatico })
 
 export const useMunicipiosGeo = (cve) =>

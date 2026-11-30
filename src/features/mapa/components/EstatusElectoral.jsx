@@ -8,7 +8,7 @@ import { estatusElectoral, fechaLarga } from '../electoral'
  *   3. Candidaturas oficiales: se llenan solo cuando la autoridad electoral las aprueba
  * No se muestran aspirantes ni precandidaturas.
  */
-export default function EstatusElectoral({ termino, estimado = false, sistemaIndigena = false }) {
+export default function EstatusElectoral({ termino, estimado = false, sistemaIndigena = false, conCandidaturas = true }) {
   if (sistemaIndigena) {
     return (
       <div className="flex gap-2 rounded-xl bg-violeta-soft/60 p-3 text-xs text-navy">
@@ -29,7 +29,7 @@ export default function EstatusElectoral({ termino, estimado = false, sistemaInd
       <li className="flex gap-2">
         <CircleCheck className="mt-0.5 size-4 shrink-0 text-turquesa-dark" />
         <span>
-          <b className="text-navy">En funciones</b> hasta el {fechaLarga(e.termino)}
+          <b className="text-navy">En funciones</b> · deja el cargo el {fechaLarga(e.termino)}
           {estimado && <span className="text-slate-400"> (estimado)</span>}
         </span>
       </li>
@@ -47,7 +47,7 @@ export default function EstatusElectoral({ termino, estimado = false, sistemaInd
           </span>
         )}
       </li>
-      {!e.yaSeEligio && (
+      {conCandidaturas && !e.yaSeEligio && (
         <li className="flex gap-2">
           <ClipboardList className="mt-0.5 size-4 shrink-0 text-slate-400" />
           <span>

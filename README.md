@@ -26,9 +26,15 @@ Todo es **estático** (en `public/`), así que el mapa funciona sin Supabase. Fu
 | `public/data/diputados-locales.json` | Diputados locales de los congresos estatales, con estado de verificación por estado | [Cámara de Diputados · SEDIA](https://www.diputados.gob.mx/sedia/biblio/archivo/edos/index.htm) | `node scripts/importar-diputados-locales.mjs` |
 | `public/data/gobernadores.json` | Gobernantes en funciones: partido, periodo y cargos previos | [Wikipedia](https://es.wikipedia.org/wiki/Anexo:Gobernantes_de_las_entidades_federativas_de_M%C3%A9xico) (fuente secundaria) | `node scripts/importar-gobernadores.mjs` |
 | `public/data/ayuntamientos.json` | Sitio web de cada ayuntamiento y periodo/elección **estimados** | [INAFED](https://www.datos.gob.mx/dataset/presidentas_presidentes_municipales) (sus nombres están vencidos y **no** se usan) | `node scripts/generar-ayuntamientos.mjs <csv>` |
-| `public/data/presidentes-municipales.json` | Presidencias municipales **capturadas a mano** con fuente oficial | Sitios de ayuntamientos / institutos electorales | Editar el JSON (ver `instrucciones` dentro) |
+| `public/data/presidentes-municipales.json` | Presidencias municipales y alcaldías **capturadas a mano** con fuente oficial | Sitios de ayuntamientos / institutos electorales | Editar el JSON (ver `instrucciones` dentro) |
+| `public/data/presidencia.json` | Presidencia de la República (nivel federal) | [gob.mx/presidencia](https://www.gob.mx/presidencia) | Editar el JSON |
+| `public/data/contendientes.json` | **Rumbo a la elección** por cargo: candidaturas oficiales y aspirantes | Captura del equipo, con fuente por persona | Editar el JSON (ver `reglas` dentro) |
 
-**Estatus electoral:** cada cargo muestra *En funciones (hasta cuándo)*, *Próxima elección* (primer domingo de junio del año en que termina el periodo) y *Candidaturas oficiales* (solo cuando el INE o el instituto local las aprueban). **No se publican aspirantes.**
+**Quién gobierna:** el panel muestra la cadena Federal (Presidencia) → Estatal (gubernatura o Jefatura de Gobierno) → Municipal (presidencia municipal o alcaldía en CDMX), y abajo las diputaciones.
+
+**Estatus electoral:** cada cargo muestra *En funciones (cuándo deja el cargo)*, *Próxima elección* (primer domingo de junio del año en que termina el periodo) y *Rumbo a la elección*:
+- **Candidaturas oficiales:** solo cuando el INE o el instituto electoral local aprueba el registro.
+- **Aspirantes (no oficial):** mientras no haya candidaturas, quienes buscan la candidatura en procesos internos, cada uno con su fuente y fecha, marcados como no oficiales. Capturar a todos los partidos que tengan fuente pública.
 
 **Qué falta capturar:** congresos de Nuevo León, Tamaulipas, Yucatán, Baja California Sur, Chihuahua y CDMX (sin datos vigentes en SEDIA), algunos distritos sueltos en 7 estados y los nombres de las presidencias municipales (solo está Tulancingo).
 
