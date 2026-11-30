@@ -1,5 +1,4 @@
 @import 'tailwindcss';
-@import 'leaflet/dist/leaflet.css';
 
 /*
   Sistema visual de Alza la Voz.
@@ -95,10 +94,14 @@ h3,
   background-size: 18px 18px;
 }
 
-/* Leaflet debajo de la barra superior */
-.leaflet-container {
+/* Mapa 3D (MapLibre): debajo de la barra superior y con la tipografía de la app */
+.maplibregl-map {
   font-family: var(--font-sans);
-  z-index: 0;
+}
+.maplibregl-ctrl-group {
+  border-radius: 14px !important;
+  overflow: hidden;
+  box-shadow: var(--shadow-soft) !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

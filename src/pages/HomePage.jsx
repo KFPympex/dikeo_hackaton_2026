@@ -43,8 +43,8 @@ const MODULOS = [
     to: '/mapa',
     icon: MapPin,
     accent: 'celeste',
-    titulo: 'Red de apoyo',
-    texto: 'Encuentra instituciones y espacios de mediación cerca de ti.',
+    titulo: 'Mapa 3D de tu comunidad',
+    texto: 'Toca tu estado y tu municipio para conocer a tus diputados y encontrar apoyo cerca de ti.',
     visual: <VisualMapa />,
   },
 ]

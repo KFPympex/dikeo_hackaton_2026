@@ -9,7 +9,21 @@ Plataforma para que jóvenes en México entiendan sus derechos, sepan a quién a
 | 🗣️ **Orientador** | Cuentas lo que pasó (texto o voz) → derecho involucrado, artículo, institución, pasos y borrador en PDF | Acceso a la justicia |
 | 📮 **Buzón ciudadano** | Reportes anónimos con folio, QR y seguimiento; panel admin | Denuncias de corrupción y transparencia |
 | 🎮 **Juegos** | Minijuegos con XP e insignias | Educación en derechos y resolución de conflictos |
-| 🗺️ **Red de apoyo** | Mapa de instituciones y espacios de mediación | Red para la construcción de paz |
+| 🗺️ **Mapa 3D de tu comunidad** | Estado → municipio en 3D: tus diputados federales (datos oficiales) y la red de apoyo | Transparencia · Red para la construcción de paz |
+
+---
+
+## 🗺️ Datos del mapa 3D
+
+Todo es **estático** (en `public/`), así que el mapa funciona sin Supabase. Fuentes oficiales, con fecha de consulta visible en la app:
+
+| Archivo | Qué contiene | Fuente | Cómo regenerarlo |
+|---|---|---|---|
+| `public/data/diputados.json` | Los 500 diputados de la LXVI Legislatura: partido, distrito/circunscripción, curul, correo institucional, suplente, comisiones | [SITL, Cámara de Diputados](https://sitl.diputados.gob.mx/LXVI_leg/) | `node scripts/importar-diputados.mjs` |
+| `public/data/municipio-distritos.json` | Qué distrito(s) federal(es) cubre cada municipio | INE, distritación 2023 (vía [emagar/mxDistritos](https://github.com/emagar/mxDistritos)) | `node scripts/generar-municipio-distritos.mjs <csv>` |
+| `public/geo/estados.json`, `public/geo/municipios/<cve>.json` | Límites de estados y de los 2,475 municipios (simplificados) | CONABIO 2023 (vía [PhantomInsights/mexico-geojson](https://github.com/PhantomInsights/mexico-geojson)) | `mapshaper` (dev dependency) |
+
+> **¿Por qué no hay nivel "localidad"?** Los diputados federales se eligen por **distrito electoral**, no por localidad. Con estado + municipio ya se sabe el distrito; cuando un municipio tiene varios distritos, la app lo avisa y explica que el tuyo depende de la sección de tu credencial del INE.
 
 ---
 

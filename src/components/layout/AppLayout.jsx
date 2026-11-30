@@ -11,7 +11,7 @@ const NAV = [
   { to: '/orientador', label: 'Orientador', icon: MessageCircle },
   { to: '/buzon', label: 'Buzón', icon: Megaphone },
   { to: '/juegos', label: 'Juegos', icon: Gamepad2 },
-  { to: '/mapa', label: 'Red de apoyo', icon: MapPin },
+  { to: '/mapa', label: 'Mapa', icon: MapPin },
 ]
 
 const desktopLink = ({ isActive }) =>
@@ -122,7 +122,7 @@ export default function AppLayout() {
             }
           >
             <Icon className="size-5" />
-            <span className="truncate">{label === 'Red de apoyo' ? 'Apoyo' : label}</span>
+            <span className="truncate">{label}</span>
           </NavLink>
         ))}
       </nav>

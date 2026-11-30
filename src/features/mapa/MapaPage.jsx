@@ -1,125 +1,171 @@
-import { useQuery } from '@tanstack/react-query'
-import { ExternalLink, MapPin, Phone } from 'lucide-react'
-import { useState } from 'react'
-import { CircleMarker, MapContainer, Popup, TileLayer } from 'react-leaflet'
-import { Card, DemoTag, inputClass, PageHeader, Spinner } from '@/components/ui'
-import { CATEGORIAS, ESTADOS_MX } from '@/config/constants'
-import { obtenerInstituciones } from './api'
-
-const CENTRO_MX = [23.6345, -102.5528]
-
-const TIPO_COLOR = {
-  derechos_humanos: '#1fc8b4',
-  justicia: '#0b1f3a',
-  proteccion_infancia: '#5aa9e6',
-  mediacion: '#f5a524',
-  anticorrupcion: '#e5484d',
-  apoyo_comunitario: '#8b5cf6',
-}
+import { ChevronRight, HeartHandshake, Landmark, MapPin, RotateCcw } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { cx, inputClass, PageHeader } from '@/components/ui'
+import { ENTIDADES_ORDENADAS, nombreEntidad } from '@/config/entidades'
+import Mapa3D from './components/Mapa3D'
+import PanelRedApoyo from './components/PanelRedApoyo'
+import PanelRepresentantes from './components/PanelRepresentantes'
+import { useDiputados, useEstadosGeo, useMunicipioDistritos, useMunicipiosGeo } from './datos'
 
 /**
- * Módulo 4 · Red de apoyo (Pareja D)
- * Usa CircleMarker para evitar el problema de íconos de Leaflet con Vite.
+ * Módulo 4 · Mapa de tu comunidad (Pareja D)
+ * Mapa 3D: país → estado → municipio. Muestra a tus diputados federales
+ * (datos oficiales del SITL + distritos del INE) y la red de apoyo.
+ * La selección vive en la URL (?estado=13&municipio=13048) para poder compartirla.
  */
 export default function MapaPage() {
-  const [estado, setEstado] = useState('')
-  const [tema, setTema] = useState('')
+  const [params, setParams] = useSearchParams()
+  const [pestana, setPestana] = useState('representantes')
 
-  const { data: lugares = [], isLoading, error } = useQuery({
-    queryKey: ['instituciones', estado, tema],
-    queryFn: () => obtenerInstituciones({ estado, tema }),
-  })
+  const seleccion = { estado: params.get('estado'), municipio: params.get('municipio') }
 
-  const conUbicacion = lugares.filter((l) => l.lat != null && l.lng != null)
+  const { data: estados } = useEstadosGeo()
+  const { data: municipios } = useMunicipiosGeo(seleccion.estado)
+  const { data: diputados } = useDiputados()
+  const { data: distritos } = useMunicipioDistritos()
+
+  const listaMunicipios = useMemo(
+    () =>
+      (municipios?.features ?? [])
+        .map((f) => ({ cvegeo: f.properties.cvegeo, nombre: f.properties.nombre }))
+        .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')),
+    [municipios],
+  )
+  const nombreMunicipio = listaMunicipios.find((m) => m.cvegeo === seleccion.municipio)?.nombre
+
+  function seleccionar({ estado, municipio }) {
+    const p = {}
+    if (estado) p.estado = estado
+    if (estado && municipio) p.municipio = municipio
+    setParams(p, { replace: true })
+  }
 
   return (
     <div>
-      <PageHeader icon={MapPin} accent="celeste" title="Red de apoyo" subtitle="Instituciones y espacios de mediación que pueden ayudarte." />
+      <PageHeader
+        icon={MapPin}
+        accent="celeste"
+        title="Mapa de tu comunidad"
+        subtitle="Explora México en 3D: conoce a quién te representa y encuentra apoyo cerca de ti."
+      />
 
-      <div className="mb-4 grid gap-3 sm:grid-cols-2">
-        <select value={estado} onChange={(e) => setEstado(e.target.value)} className={inputClass}>
-          <option value="">Todo México</option>
-          {ESTADOS_MX.map((e) => (
-            <option key={e}>{e}</option>
-          ))}
-        </select>
-        <select value={tema} onChange={(e) => setTema(e.target.value)} className={inputClass}>
-          <option value="">Todos los temas</option>
-          {CATEGORIAS.filter((c) => c.id !== 'sugerencia').map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.label}
-            </option>
-          ))}
-        </select>
+      {/* Migas + selectores (alternativa accesible a tocar el mapa) */}
+      <div className="mb-4 flex flex-wrap items-center gap-3">
+        <nav className="flex min-w-0 flex-1 flex-wrap items-center gap-1 text-sm font-semibold" aria-label="Ubicación">
+          <Miga activa={!seleccion.estado} onClick={() => seleccionar({})}>
+            México
+          </Miga>
+          {seleccion.estado && (
+            <>
+              <ChevronRight className="size-4 text-slate-400" />
+              <Miga activa={!seleccion.municipio} onClick={() => seleccionar({ estado: seleccion.estado })}>
+                {nombreEntidad(seleccion.estado)}
+              </Miga>
+            </>
+          )}
+          {seleccion.municipio && (
+            <>
+              <ChevronRight className="size-4 text-slate-400" />
+              <Miga activa>{nombreMunicipio ?? '…'}</Miga>
+            </>
+          )}
+          {seleccion.estado && (
+            <button
+              onClick={() => seleccionar({})}
+              className="ml-1 flex items-center gap-1 rounded-full px-2 py-1 text-xs text-slate-500 hover:bg-slate-100 hover:text-navy"
+            >
+              <RotateCcw className="size-3.5" /> Reiniciar
+            </button>
+          )}
+        </nav>
+
+        <div className="grid w-full grid-cols-2 gap-2 sm:w-auto sm:min-w-[440px]">
+          <select
+            aria-label="Estado"
+            value={seleccion.estado ?? ''}
+            onChange={(e) => seleccionar({ estado: e.target.value || null })}
+            className={cx(inputClass, 'py-2.5')}
+          >
+            <option value="">Elige un estado</option>
+            {ENTIDADES_ORDENADAS.map((e) => (
+              <option key={e.cve} value={e.cve}>
+                {e.nombre}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="Municipio"
+            value={seleccion.municipio ?? ''}
+            disabled={!seleccion.estado}
+            onChange={(e) => seleccionar({ estado: seleccion.estado, municipio: e.target.value || null })}
+            className={cx(inputClass, 'py-2.5')}
+          >
+            <option value="">{seleccion.estado ? 'Elige tu municipio' : 'Primero un estado'}</option>
+            {listaMunicipios.map((m) => (
+              <option key={m.cvegeo} value={m.cvegeo}>
+                {m.nombre}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[1fr_360px]">
-        <div className="h-[420px] overflow-hidden rounded-2xl border border-slate-200 lg:h-[560px]">
-          <MapContainer center={CENTRO_MX} zoom={5} className="h-full w-full">
-            <TileLayer
-              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-            />
-            {conUbicacion.map((l) => (
-              <CircleMarker
-                key={l.id}
-                center={[l.lat, l.lng]}
-                radius={9}
-                pathOptions={{ color: '#fff', weight: 2, fillColor: TIPO_COLOR[l.tipo] ?? '#0b1f3a', fillOpacity: 0.9 }}
-              >
-                <Popup>
-                  <b>{l.nombre}</b>
-                  <br />
-                  {l.direccion}
-                  {l.telefono && (
-                    <>
-                      <br />
-                      Tel. {l.telefono}
-                    </>
-                  )}
-                </Popup>
-              </CircleMarker>
-            ))}
-          </MapContainer>
+      <div className="grid gap-4 lg:grid-cols-[1fr_400px]">
+        <div className="h-[55vh] min-h-[360px] lg:h-[680px]">
+          <Mapa3D estados={estados} municipios={municipios} seleccion={seleccion} onSelect={seleccionar} />
         </div>
 
-        <div className="space-y-3 lg:max-h-[560px] lg:overflow-y-auto">
-          {isLoading && <Spinner />}
-          {error && <p className="text-sm text-alerta">{error.message}</p>}
-          {!isLoading && lugares.length === 0 && <p className="text-sm text-slate-500">No hay lugares registrados con esos filtros.</p>}
-          {lugares.map((l) => (
-            <Card key={l.id} className="p-4">
-              <div className="flex items-start justify-between gap-2">
-                <h3 className="font-semibold text-navy">{l.nombre}</h3>
-                {l.es_demo && <DemoTag />}
-              </div>
-              <p className="text-xs text-slate-500">
-                {l.municipio ? `${l.municipio}, ` : ''}
-                {l.estado_mx}
-              </p>
-              {l.horario && <p className="mt-1 text-xs text-slate-600">{l.horario}</p>}
-              <div className="mt-2 flex flex-wrap gap-3 text-sm">
-                {l.telefono && (
-                  <a href={`tel:${l.telefono.replaceAll(' ', '')}`} className="flex items-center gap-1 text-navy">
-                    <Phone className="size-3.5" /> {l.telefono}
-                  </a>
-                )}
-                {l.url && (
-                  <a href={l.url} target="_blank" rel="noreferrer" className="flex items-center gap-1 text-celeste hover:underline">
-                    Sitio <ExternalLink className="size-3" />
-                  </a>
-                )}
-              </div>
-              {l.fuente && (
-                <p className="mt-2 text-[11px] text-slate-400">
-                  Fuente: {l.fuente}
-                  {l.fecha_consulta && ` · consultado ${new Date(l.fecha_consulta).toLocaleDateString('es-MX')}`}
-                </p>
-              )}
-            </Card>
-          ))}
-        </div>
+        <aside className="rounded-3xl border border-slate-200/70 bg-white shadow-soft lg:h-[680px] lg:overflow-hidden">
+          <div className="flex gap-1 border-b border-slate-100 p-2" role="tablist">
+            <Pestana activa={pestana === 'representantes'} onClick={() => setPestana('representantes')} icon={Landmark}>
+              Representantes
+            </Pestana>
+            <Pestana activa={pestana === 'apoyo'} onClick={() => setPestana('apoyo')} icon={HeartHandshake}>
+              Red de apoyo
+            </Pestana>
+          </div>
+          <div className="p-4 lg:h-[calc(680px-57px)] lg:overflow-y-auto">
+            {pestana === 'representantes' ? (
+              <PanelRepresentantes
+                seleccion={seleccion}
+                nombreMunicipio={nombreMunicipio}
+                datos={diputados}
+                distritosMun={distritos?.municipios}
+                onSelect={seleccionar}
+              />
+            ) : (
+              <PanelRedApoyo cve={seleccion.estado} />
+            )}
+          </div>
+        </aside>
       </div>
     </div>
+  )
+}
+
+function Miga({ activa, onClick, children }) {
+  return onClick && !activa ? (
+    <button onClick={onClick} className="rounded-full px-2 py-1 text-slate-500 hover:bg-slate-100 hover:text-navy">
+      {children}
+    </button>
+  ) : (
+    <span className="rounded-full bg-navy px-3 py-1 text-white">{children}</span>
+  )
+}
+
+function Pestana({ activa, onClick, icon: Icon, children }) {
+  return (
+    <button
+      role="tab"
+      aria-selected={activa}
+      onClick={onClick}
+      className={cx(
+        'flex flex-1 items-center justify-center gap-1.5 rounded-2xl px-3 py-2.5 text-sm font-semibold transition',
+        activa ? 'bg-navy text-white' : 'text-slate-500 hover:bg-slate-100 hover:text-navy',
+      )}
+    >
+      <Icon className="size-4" /> {children}
+    </button>
   )
 }
