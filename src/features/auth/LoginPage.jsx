@@ -1,0 +1,64 @@
+import { LogIn } from 'lucide-react'
+import { useState } from 'react'
+import { Navigate } from 'react-router-dom'
+import { toast } from 'sonner'
+import { Button, Card, Field, inputClass, PageHeader } from '@/components/ui'
+import { useAuth } from '@/context/AuthProvider'
+import { supabase } from '@/lib/supabase'
+
+/**
+ * Registro e inicio de sesión con correo y contraseña (Supabase Auth).
+ * Iniciar sesión es opcional: el orientador, el buzón y el mapa funcionan sin cuenta.
+ */
+export default function LoginPage() {
+  const { user } = useAuth()
+  const [modo, setModo] = useState('entrar') // 'entrar' | 'registro'
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [alias, setAlias] = useState('')
+  const [cargando, setCargando] = useState(false)
+
+  if (user) return <Navigate to="/juegos" replace />
+
+  async function onSubmit(e) {
+    e.preventDefault()
+    setCargando(true)
+    const { error } =
+      modo === 'entrar'
+        ? await supabase.auth.signInWithPassword({ email, password })
+        : await supabase.auth.signUp({ email, password, options: { data: { alias: alias || 'Anónimo' } } })
+    setCargando(false)
+    if (error) return toast.error(error.message)
+    if (modo === 'registro') toast.success('¡Cuenta creada! Revisa tu correo si te pide confirmarlo.')
+  }
+
+  return (
+    <div className="mx-auto max-w-md">
+      <PageHeader icon={LogIn} title={modo === 'entrar' ? 'Entrar' : 'Crear cuenta'} subtitle="Guarda tu XP, insignias y tus folios." />
+      <Card>
+        <form onSubmit={onSubmit} className="space-y-4">
+          {modo === 'registro' && (
+            <Field label="Apodo" hint="No uses tu nombre real. Así te verán en los juegos.">
+              <input value={alias} onChange={(e) => setAlias(e.target.value)} className={inputClass} maxLength={30} />
+            </Field>
+          )}
+          <Field label="Correo">
+            <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className={inputClass} />
+          </Field>
+          <Field label="Contraseña">
+            <input type="password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} className={inputClass} />
+          </Field>
+          <Button type="submit" loading={cargando} className="w-full">
+            {modo === 'entrar' ? 'Entrar' : 'Crear cuenta'}
+          </Button>
+        </form>
+        <button
+          onClick={() => setModo((m) => (m === 'entrar' ? 'registro' : 'entrar'))}
+          className="mt-4 w-full text-center text-sm text-turquesa-dark hover:underline"
+        >
+          {modo === 'entrar' ? '¿No tienes cuenta? Regístrate' : '¿Ya tienes cuenta? Entra'}
+        </button>
+      </Card>
+    </div>
+  )
+}
