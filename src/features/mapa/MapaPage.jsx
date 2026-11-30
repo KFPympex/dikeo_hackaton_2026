@@ -34,7 +34,7 @@ export default function MapaPage() {
 
   return (
     <div>
-      <PageHeader icon={MapPin} title="Red de apoyo" subtitle="Instituciones y espacios de mediación que pueden ayudarte." />
+      <PageHeader icon={MapPin} accent="celeste" title="Red de apoyo" subtitle="Instituciones y espacios de mediación que pueden ayudarte." />
 
       <div className="mb-4 grid gap-3 sm:grid-cols-2">
         <select value={estado} onChange={(e) => setEstado(e.target.value)} className={inputClass}>

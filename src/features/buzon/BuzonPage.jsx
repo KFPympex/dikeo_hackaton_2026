@@ -73,7 +73,7 @@ export default function BuzonPage() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <PageHeader icon={Megaphone} title="Buzón ciudadano" subtitle="Reporta lo que afecta a tu comunidad. Tú decides si das tus datos.">
+      <PageHeader icon={Megaphone} accent="coral" title="Buzón ciudadano" subtitle="Reporta lo que afecta a tu comunidad. Tú decides si das tus datos.">
         <Link to="/buzon/seguimiento">
           <Button variant="outline">
             <Search className="size-4" /> Consultar folio

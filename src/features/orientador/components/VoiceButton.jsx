@@ -34,8 +34,8 @@ export default function VoiceButton({ onText, disabled }) {
       onClick={handleClick}
       disabled={disabled || transcribing}
       aria-label={recording ? 'Detener grabación' : 'Hablar'}
-      className={`grid size-11 shrink-0 place-items-center rounded-xl transition ${
-        recording ? 'animate-pulse bg-alerta text-white' : 'bg-celeste-soft text-navy hover:bg-turquesa'
+      className={`grid size-11 shrink-0 place-items-center rounded-full transition ${
+        recording ? 'animate-pulse bg-coral text-white ring-4 ring-coral/25' : 'bg-turquesa-soft text-turquesa-dark hover:bg-turquesa hover:text-navy'
       } disabled:opacity-50`}
     >
       {transcribing ? (

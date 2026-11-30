@@ -21,7 +21,7 @@ export default function SeguimientoPage() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <PageHeader icon={Search} title="Consulta tu folio" subtitle="Revisa en qué va tu reporte." />
+      <PageHeader icon={Search} accent="coral" title="Consulta tu folio" subtitle="Revisa en qué va tu reporte." />
 
       <form
         onSubmit={(e) => {

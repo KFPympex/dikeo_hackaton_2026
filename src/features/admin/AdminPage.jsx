@@ -20,7 +20,7 @@ export default function AdminPage() {
 
   return (
     <div>
-      <PageHeader icon={ShieldCheck} title="Panel de reportes" subtitle="Revisa, canaliza y da seguimiento a los reportes ciudadanos." />
+      <PageHeader icon={ShieldCheck} accent="sol" title="Panel de reportes" subtitle="Revisa, canaliza y da seguimiento a los reportes ciudadanos." />
 
       <div className="mb-4 flex flex-wrap gap-2">
         <FiltroBtn activo={filtro === ''} onClick={() => setFiltro('')}>

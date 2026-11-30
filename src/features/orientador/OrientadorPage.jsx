@@ -1,4 +1,4 @@
-import { MessageCircle, Send, Volume2, VolumeX } from 'lucide-react'
+import { Megaphone, MessageCircle, Mic, Send, Volume2, VolumeX } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import CrisisBanner from '@/components/CrisisBanner'
@@ -59,15 +59,22 @@ export default function OrientadorPage() {
 
       <div className="space-y-4">
         {mensajes.length === 0 && (
-          <Card>
-            <p className="text-sm text-slate-600">Prueba con un ejemplo:</p>
-            <div className="mt-3 flex flex-wrap gap-2">
+          <Card className="text-center">
+            <div className="mx-auto grid size-16 place-items-center rounded-full bg-gradient-to-br from-turquesa to-celeste text-white shadow-glow">
+              <Mic className="size-7" />
+            </div>
+            <h2 className="mt-4 text-2xl font-extrabold text-navy">¿Qué pasó?</h2>
+            <p className="mx-auto mt-1 max-w-md text-slate-600">
+              Escríbelo o toca el micrófono y cuéntalo con tu voz. No necesitas saber de leyes.
+            </p>
+            <div className="mt-5 grid gap-2 text-left sm:grid-cols-3">
               {EJEMPLOS.map((ej) => (
                 <button
                   key={ej}
                   onClick={() => enviar(ej)}
-                  className="rounded-full bg-celeste-soft px-3 py-1.5 text-left text-sm text-navy hover:bg-turquesa"
+                  className="group rounded-2xl border border-slate-200 bg-slate-50/60 p-3 text-sm text-navy transition hover:-translate-y-0.5 hover:border-turquesa hover:bg-turquesa-soft"
                 >
+                  <span className="mb-1 block text-xs font-bold text-turquesa-dark">Probar ejemplo →</span>
                   {ej}
                 </button>
               ))}
@@ -77,30 +84,48 @@ export default function OrientadorPage() {
 
         {mensajes.map((m, idx) =>
           m.role === 'user' ? (
-            <div key={idx} className="ml-auto max-w-[85%] rounded-2xl rounded-br-sm bg-navy px-4 py-3 text-white">
+            <div
+              key={idx}
+              className="ml-auto max-w-[85%] rounded-3xl rounded-br-md bg-gradient-to-br from-navy to-navy-light px-4 py-3 text-white shadow-soft"
+            >
               {m.content}
             </div>
           ) : (
             <div key={idx} className="space-y-3">
               {m.data?.crisis && <CrisisBanner />}
-              <div className="max-w-[90%] rounded-2xl rounded-bl-sm bg-white px-4 py-3 shadow-sm">
-                <p className="whitespace-pre-wrap">{m.content}</p>
-                {ttsSupported && (
-                  <button
-                    onClick={() => (speaking ? cancel() : speak(m.content))}
-                    className="mt-2 flex items-center gap-1 text-xs text-slate-500 hover:text-navy"
-                  >
-                    {speaking ? <VolumeX className="size-3.5" /> : <Volume2 className="size-3.5" />}
-                    {speaking ? 'Detener' : 'Escuchar'}
-                  </button>
-                )}
+              <div className="flex max-w-[92%] items-start gap-2.5">
+                <AvatarOrientador />
+                <div className="rounded-3xl rounded-tl-md border border-slate-200/70 bg-white px-4 py-3 shadow-soft">
+                  <p className="whitespace-pre-wrap">{m.content}</p>
+                  {ttsSupported && (
+                    <button
+                      onClick={() => (speaking ? cancel() : speak(m.content))}
+                      className="mt-2 flex items-center gap-1 text-xs font-semibold text-turquesa-dark hover:text-navy"
+                    >
+                      {speaking ? <VolumeX className="size-3.5" /> : <Volume2 className="size-3.5" />}
+                      {speaking ? 'Detener' : 'Escuchar'}
+                    </button>
+                  )}
+                </div>
               </div>
               <RutaCard ruta={m.data?.ruta} categoria={m.data?.categoria} />
             </div>
           ),
         )}
 
-        {cargando && <div className="w-fit rounded-2xl bg-white px-4 py-3 text-slate-500 shadow-sm">Analizando tu caso…</div>}
+        {cargando && (
+          <div className="flex items-center gap-2.5">
+            <AvatarOrientador />
+            <div className="flex items-center gap-2 rounded-3xl rounded-tl-md border border-slate-200/70 bg-white px-4 py-3 text-sm text-slate-500 shadow-soft">
+              Analizando tu caso
+              <span className="flex gap-1">
+                {[0, 1, 2].map((i) => (
+                  <span key={i} className="size-1.5 animate-bounce rounded-full bg-turquesa" style={{ animationDelay: `${i * 0.15}s` }} />
+                ))}
+              </span>
+            </div>
+          </div>
+        )}
         <div ref={finRef} />
       </div>
 
@@ -109,7 +134,7 @@ export default function OrientadorPage() {
           e.preventDefault()
           enviar(texto)
         }}
-        className="sticky bottom-20 mt-6 flex items-end gap-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-lg md:bottom-4"
+        className="sticky bottom-24 mt-6 flex items-end gap-2 rounded-3xl border border-slate-200/70 bg-white/95 p-2 shadow-lift backdrop-blur lg:bottom-4"
       >
         <VoiceButton onText={(t) => setTexto((prev) => (prev ? `${prev} ${t}` : t))} disabled={cargando} />
         <textarea
@@ -132,6 +157,14 @@ export default function OrientadorPage() {
       <p className="mt-2 text-center text-xs text-slate-500">
         No compartas tu nombre completo, dirección ni datos de otras personas. {AVISO_LEGAL}
       </p>
+    </div>
+  )
+}
+
+function AvatarOrientador() {
+  return (
+    <div className="grid size-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-turquesa to-celeste text-navy shadow-soft">
+      <Megaphone className="size-4 -rotate-12" strokeWidth={2.5} />
     </div>
   )
 }
