@@ -1,4 +1,4 @@
-import { Megaphone, MessageCircle, Mic, Send, Volume2, VolumeX } from 'lucide-react'
+import { MessageCircle, Mic, Scale, Send, Volume2, VolumeX } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import CrisisBanner from '@/components/CrisisBanner'
@@ -164,7 +164,7 @@ export default function OrientadorPage() {
 function AvatarOrientador() {
   return (
     <div className="grid size-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-turquesa to-celeste text-navy shadow-soft">
-      <Megaphone className="size-4 -rotate-12" strokeWidth={2.5} />
+      <Scale className="size-4" strokeWidth={2.5} />
     </div>
   )
 }

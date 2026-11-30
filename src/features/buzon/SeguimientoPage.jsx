@@ -30,7 +30,7 @@ export default function SeguimientoPage() {
         }}
         className="mb-6 flex gap-2"
       >
-        <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="ALV-2026-00001-AB12" className={`${inputClass} font-mono uppercase`} />
+        <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="DKO-2026-00001-AB12" className={`${inputClass} font-mono uppercase`} />
         <Button type="submit">Buscar</Button>
       </form>
 

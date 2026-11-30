@@ -4,7 +4,7 @@
  *
  *   import { Button, Card, Badge, PageHeader, ACCENTS } from '@/components/ui'
  */
-import { LoaderCircle, Megaphone } from 'lucide-react'
+import { LoaderCircle, Scale } from 'lucide-react'
 
 export const cx = (...classes) => classes.filter(Boolean).join(' ')
 
@@ -112,10 +112,11 @@ export function Logo({ className, light = false }) {
   return (
     <span className={cx('flex items-center gap-2.5', className)}>
       <span className="relative grid size-9 place-items-center rounded-xl bg-gradient-to-br from-turquesa to-celeste text-navy shadow-glow">
-        <Megaphone className="size-5 -rotate-12" strokeWidth={2.5} />
+        <Scale className="size-5" strokeWidth={2.5} />
       </span>
-      <span className={cx('font-display text-xl font-extrabold tracking-tight', light ? 'text-white' : 'text-navy')}>
-        Alza la <span className="text-gradient">Voz</span>
+      {/* Dikeo: de Diké (Δίκη), la justicia en la mitología griega */}
+      <span className={cx('font-display text-2xl font-extrabold tracking-tight', light ? 'text-white' : 'text-navy')}>
+        Dike<span className="text-gradient">o</span>
       </span>
     </span>
   )

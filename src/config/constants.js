@@ -3,7 +3,7 @@
  * que acepta la base de datos (supabase/migrations/0001_init.sql).
  */
 
-export const APP_NAME = 'Alza la Voz'
+export const APP_NAME = 'Dikeo'
 export const APP_SLOGAN = 'Conoce. Actúa. Participa.'
 
 /** Categorías de casos: las usa el orientador, el buzón y el mapa. */

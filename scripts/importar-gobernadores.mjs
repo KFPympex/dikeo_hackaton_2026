@@ -44,7 +44,7 @@ const fecha = (s) => {
   return m ? new Date(Date.UTC(Number(m[3]), MESES[sinAcentos(m[2])], Number(m[1]))).toISOString().slice(0, 10) : null
 }
 
-const res = await fetch(URL_WIKI, { headers: { 'User-Agent': 'AlzaLaVozHackathon/1.0 (proyecto escolar)' } })
+const res = await fetch(URL_WIKI, { headers: { 'User-Agent': 'DikeoHackathon/1.0 (proyecto escolar)' } })
 if (!res.ok) throw new Error(`Wikipedia respondió ${res.status}`)
 const html = await res.text()
 const tabla = html.split(/<table/).slice(1).find((t) => /wikitable/.test(t.slice(0, 300)) && /Término del mandato/.test(t))

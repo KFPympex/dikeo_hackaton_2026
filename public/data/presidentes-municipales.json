@@ -1,5 +1,5 @@
 {
-  "fuente": "Captura del equipo Alza la Voz a partir de fuentes oficiales (directorios de los ayuntamientos y constancias de los institutos electorales)",
+  "fuente": "Captura del equipo Dikeo a partir de fuentes oficiales (directorios de los ayuntamientos y constancias de los institutos electorales)",
   "instrucciones": "Agregar un municipio por clave INEGI (cvegeo, 5 dígitos). Incluir siempre fuente_url oficial y fecha_consulta. No agregar aspirantes ni candidatos.",
   "municipios": {
     "13077": {

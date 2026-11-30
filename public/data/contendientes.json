@@ -1,5 +1,5 @@
 {
-  "fuente": "Captura del equipo Alza la Voz",
+  "fuente": "Captura del equipo Dikeo",
   "reglas": [
     "Clave del cargo: 'federal', 'estado:<cve_ent>' (ej. estado:13) o 'municipio:<cvegeo>' (ej. municipio:13077).",
     "candidatos: SOLO cuando el INE o el instituto electoral local aprueba el registro. Incluir fuente_url del acuerdo o listado oficial.",

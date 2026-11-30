@@ -1,8 +1,10 @@
-# 📣 Alza la Voz
+# ⚖️ Dikeo
 
-**Conoce. Actúa. Participa.**
+**Conoce. Actúa. Participa.** · 🌐 [dikeo.vercel.app](https://dikeo.vercel.app)
 
-Plataforma para que jóvenes en México entiendan sus derechos, sepan a quién acudir y participen en su comunidad. Alineada al **ODS 16: Paz, Justicia e Instituciones Sólidas**.
+Plataforma para que jóvenes en México entiendan sus derechos, sepan quién los gobierna y a quién acudir, y participen en su comunidad. Alineada al **ODS 16: Paz, Justicia e Instituciones Sólidas**.
+
+> El nombre viene de **Diké** (Δίκη), la personificación de la justicia en la mitología griega. Antes el proyecto se llamaba *Alza la Voz*; los folios viejos (`ALV-…`) siguen funcionando y los nuevos usan `DKO-…`.
 
 | Módulo | Qué hace | Línea del ODS 16 |
 |---|---|---|

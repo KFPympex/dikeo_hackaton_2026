@@ -50,7 +50,7 @@ const sinAcentos = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toL
 async function obtener(url, intentos = 5) {
   for (let i = 1; i <= intentos; i++) {
     try {
-      const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (AlzaLaVoz importador)' } })
+      const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (Dikeo importador)' } })
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
       return await res.text()
     } catch (err) {

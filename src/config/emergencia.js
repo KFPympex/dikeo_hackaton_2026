@@ -22,4 +22,4 @@ export const LINEAS_EMERGENCIA = [
 ]
 
 export const AVISO_LEGAL =
-  'Alza la Voz te orienta, pero no sustituye la asesoría de un abogado ni una denuncia formal ante las autoridades.'
+  'Dikeo te orienta, pero no sustituye la asesoría de un abogado ni una denuncia formal ante las autoridades.'

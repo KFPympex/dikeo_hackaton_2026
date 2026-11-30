@@ -228,7 +228,7 @@ function HeroPreview() {
       </div>
       <div className="absolute -top-4 -right-3 rotate-6 rounded-2xl bg-sol px-3 py-1.5 text-xs font-bold text-navy shadow-lift">+80 XP 🏆</div>
       <div className="absolute -bottom-4 -left-3 -rotate-3 rounded-2xl bg-white px-3 py-1.5 font-mono text-xs font-bold text-navy shadow-lift">
-        Folio ALV-2026-00042
+        Folio DKO-2026-00042
       </div>
     </motion.div>
   )
@@ -254,7 +254,7 @@ function VisualBuzon() {
     <div className="absolute inset-0 grid place-items-center">
       <div className="w-56 rotate-[-4deg] rounded-2xl bg-white p-4 shadow-lift transition duration-300 group-hover:rotate-0">
         <p className="text-[11px] font-semibold text-slate-400 uppercase">Tu folio</p>
-        <p className="font-mono text-lg font-bold text-navy">ALV-2026-00042</p>
+        <p className="font-mono text-lg font-bold text-navy">DKO-2026-00042</p>
         <div className="mt-2 grid grid-cols-5 gap-1">
           {[1, 1, 1, 0, 0].map((on, i) => (
             <span key={i} className={cx('h-1.5 rounded-full', on ? 'bg-coral' : 'bg-slate-200')} />

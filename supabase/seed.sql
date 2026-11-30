@@ -121,19 +121,19 @@ insert into public.institutions (nombre, tipo, temas, estado_mx, municipio, lat,
 -- ---------------------------------------------------------------------
 with nuevos as (
   insert into public.reports (folio, categoria, descripcion, estado_mx, municipio, es_anonimo, estado) values
-  ('ALV-2026-00001-DEMO', 'corrupcion',
+  ('DKO-2026-00001-DEMO', 'corrupcion',
    'En la oficina de trámites del municipio nos dijeron que si no dábamos una "cooperación" no nos entregaban el documento.',
    'Ciudad de México', 'Coyoacán', true, 'canalizado'),
-  ('ALV-2026-00002-DEMO', 'problema_comunitario',
+  ('DKO-2026-00002-DEMO', 'problema_comunitario',
    'Las luminarias del parque de la colonia llevan meses apagadas y en la noche es inseguro pasar por ahí.',
    'Ciudad de México', 'Iztapalapa', true, 'en_seguimiento'),
-  ('ALV-2026-00003-DEMO', 'acoso_escolar',
+  ('DKO-2026-00003-DEMO', 'acoso_escolar',
    'En mi secundaria un grupo graba a un compañero y sube videos burlándose de él. Ya se le dijo a un maestro y no pasó nada.',
    'Ciudad de México', 'Benito Juárez', true, 'en_revision'),
-  ('ALV-2026-00004-DEMO', 'sugerencia',
+  ('DKO-2026-00004-DEMO', 'sugerencia',
    'Proponemos que la biblioteca pública abra los sábados para que los estudiantes podamos estudiar ahí.',
    'Ciudad de México', 'Cuauhtémoc', true, 'concluido'),
-  ('ALV-2026-00005-DEMO', 'abuso_autoridad',
+  ('DKO-2026-00005-DEMO', 'abuso_autoridad',
    'Unos policías nos revisaron las mochilas en la salida del metro sin decirnos el motivo y nos amenazaron con llevarnos.',
    'Ciudad de México', 'Cuauhtémoc', true, 'recibido')
   returning id, folio, estado

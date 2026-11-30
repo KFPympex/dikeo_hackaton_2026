@@ -121,7 +121,7 @@ function descargarPDF(ruta, categoria) {
     y += gap
   }
 
-  write('Alza la Voz · Ruta de acción', { size: 16, bold: true })
+  write('Dikeo · Ruta de acción', { size: 16, bold: true })
   if (categoria) write(`Tipo de caso: ${categoriaLabel(categoria)}`)
   write('Derecho involucrado', { bold: true, gap: 2 })
   write(ruta.derecho)
@@ -146,5 +146,5 @@ function descargarPDF(ruta, categoria) {
   }
   write(AVISO_LEGAL, { size: 8 })
 
-  doc.save('alza-la-voz-ruta.pdf')
+  doc.save('dikeo-ruta-de-accion.pdf')
 }

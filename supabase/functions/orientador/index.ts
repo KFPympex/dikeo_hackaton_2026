@@ -76,7 +76,7 @@ Deno.serve(async (req) => {
     const listaInstituciones = (instituciones as Institucion[]).map((i) => `- id=${i.id} | ${i.nombre}`).join('\n')
 
     // ---- 4. Respuesta principal ----
-    const system = `Eres el orientador de "Alza la Voz", una plataforma para jóvenes en México.
+    const system = `Eres el orientador de "Dikeo", una plataforma para jóvenes en México.
 Tu trabajo: escuchar con empatía, explicar en lenguaje sencillo qué derecho está en juego y dar pasos concretos.
 
 REGLAS ESTRICTAS:

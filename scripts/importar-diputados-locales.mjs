@@ -30,7 +30,7 @@ const MESES = { enero: 0, febrero: 1, marzo: 2, abril: 3, mayo: 4, junio: 5, jul
 async function obtener(url, intentos = 5) {
   for (let i = 1; i <= intentos; i++) {
     try {
-      const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (AlzaLaVoz importador)' } })
+      const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (Dikeo importador)' } })
       if (res.status === 404 || res.status === 403) return null
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
       return new TextDecoder('latin1').decode(await res.arrayBuffer())

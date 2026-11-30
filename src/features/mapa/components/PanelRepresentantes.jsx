@@ -357,7 +357,7 @@ function Fuentes({ datos, q }) {
         <p>
           <b>Aspirantes y candidaturas:</b> captura del equipo con fuente por persona. Los aspirantes no son candidaturas oficiales.
         </p>
-        <p>Información pública. Alza la Voz no evalúa ni respalda a ningún partido.</p>
+        <p>Información pública. Dikeo no evalúa ni respalda a ningún partido.</p>
       </div>
     </div>
   )

@@ -61,5 +61,5 @@ export const INSIGNIAS = [
   { xp: 50, nombre: 'Voz nueva', emoji: '🌱' },
   { xp: 150, nombre: 'Defensor/a de derechos', emoji: '🛡️' },
   { xp: 300, nombre: 'Constructor/a de paz', emoji: '🕊️' },
-  { xp: 500, nombre: 'Alza la Voz', emoji: '📣' },
+  { xp: 500, nombre: 'Guardián/a de Dikeo', emoji: '⚖️' },
 ]
