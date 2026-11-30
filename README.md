@@ -131,11 +131,63 @@ docs/contratos.md            # formatos de entrada/salida entre front y back
 
 ---
 
-## 🌿 Reglas de Git
+## 👋 Para el equipo: correrlo en tu computadora
+
+**Necesitas:** [Node.js](https://nodejs.org) 20 o más nuevo y [Git](https://git-scm.com). Y que el dueño del repo te agregue como colaborador (GitHub → Settings → Collaborators).
+
+```powershell
+git clone https://github.com/KFPympex/hackaton_2026_alza_la_voz.git
+cd hackaton_2026_alza_la_voz
+npm install
+Copy-Item .env.example .env.local
+```
+
+Abre `.env.local` y pega los dos valores que comparte el líder técnico:
+```
+VITE_SUPABASE_URL=https://xxxx.supabase.co
+VITE_SUPABASE_ANON_KEY=sb_publishable_...
+```
+> Solo la clave **publishable**. Nunca la `sb_secret_` ni la de Groq.
+
+```powershell
+npm run dev
+```
+Abre http://localhost:5173. Si ves la franja naranja de "Supabase no configurado", revisa `.env.local` y reinicia `npm run dev`.
+
+## 🌿 Trabajar en tu rama
+
+**Una sola vez** (una persona por pareja crea la rama; la otra solo la descarga):
+```powershell
+git checkout -b orientador          # o buzon, juegos, mapa
+git push -u origin orientador
+```
+La otra persona de la pareja:
+```powershell
+git fetch
+git checkout orientador
+```
+
+**Durante el día:**
+```powershell
+git pull                            # antes de empezar: trae lo de tu pareja
+git add .
+git commit -m "orientador: agrega botón de PDF"
+git push
+```
+
+**Traer lo nuevo de `main`** (después de cada integración):
+```powershell
+git pull origin main
+```
+
+**Integrar a `main`:** en GitHub, abrir un **Pull Request** de tu rama hacia `main`. El líder técnico lo revisa y lo une.
+
+### Reglas
 - Rama por pareja: `orientador`, `buzon`, `juegos`, `mapa`
 - Merge a `main` al menos en las horas **8, 15 y 20**
 - Nadie toca la carpeta de otra pareja sin avisar
 - Los cambios a `src/components/ui`, `src/config` o `supabase/migrations` se avisan en el chat del equipo
+- Nunca subas `.env.local` (git ya lo ignora; no lo fuerces)
 
 ## ⏱️ Cronograma (24 h)
 | Hora | Qué pasa |

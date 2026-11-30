@@ -26,7 +26,16 @@ export default function LoginPage() {
     const { error } =
       modo === 'entrar'
         ? await supabase.auth.signInWithPassword({ email, password })
-        : await supabase.auth.signUp({ email, password, options: { data: { alias: alias || 'Anónimo' } } })
+        : await supabase.auth.signUp({
+            email,
+            password,
+            options: {
+              data: { alias: alias || 'Anónimo' },
+              // El correo de confirmación regresa a donde corre la app (localhost:5173 o Vercel).
+              // Esta URL debe estar en Supabase > Authentication > URL Configuration > Redirect URLs.
+              emailRedirectTo: window.location.origin,
+            },
+          })
     setCargando(false)
     if (error) return toast.error(error.message)
     if (modo === 'registro') toast.success('¡Cuenta creada! Revisa tu correo si te pide confirmarlo.')
