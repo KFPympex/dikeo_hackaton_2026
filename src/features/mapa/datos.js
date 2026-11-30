@@ -19,6 +19,19 @@ export const useDiputados = () => useQuery({ queryKey: ['diputados'], queryFn: (
 export const useMunicipioDistritos = () =>
   useQuery({ queryKey: ['municipio-distritos'], queryFn: () => getJSON('/data/municipio-distritos.json'), ...estatico })
 
+export const useDistritosLocales = () =>
+  useQuery({ queryKey: ['municipio-distritos-locales'], queryFn: () => getJSON('/data/municipio-distritos-locales.json'), ...estatico })
+
+export const useDiputadosLocales = () =>
+  useQuery({ queryKey: ['diputados-locales'], queryFn: () => getJSON('/data/diputados-locales.json'), ...estatico })
+
+export const useGobernadores = () => useQuery({ queryKey: ['gobernadores'], queryFn: () => getJSON('/data/gobernadores.json'), ...estatico })
+
+export const useAyuntamientos = () => useQuery({ queryKey: ['ayuntamientos'], queryFn: () => getJSON('/data/ayuntamientos.json'), ...estatico })
+
+export const usePresidentesMunicipales = () =>
+  useQuery({ queryKey: ['presidentes-municipales'], queryFn: () => getJSON('/data/presidentes-municipales.json'), ...estatico })
+
 export const useEstadosGeo = () => useQuery({ queryKey: ['geo-estados'], queryFn: () => getJSON('/geo/estados.json'), ...estatico })
 
 export const useMunicipiosGeo = (cve) =>
