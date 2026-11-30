@@ -22,6 +22,15 @@ Todo es **estático** (en `public/`), así que el mapa funciona sin Supabase. Fu
 | `public/data/diputados.json` | Los 500 diputados de la LXVI Legislatura: partido, distrito/circunscripción, curul, correo institucional, suplente, comisiones | [SITL, Cámara de Diputados](https://sitl.diputados.gob.mx/LXVI_leg/) | `node scripts/importar-diputados.mjs` |
 | `public/data/municipio-distritos.json` | Qué distrito(s) federal(es) cubre cada municipio | INE, distritación 2023 (vía [emagar/mxDistritos](https://github.com/emagar/mxDistritos)) | `node scripts/generar-municipio-distritos.mjs <csv>` |
 | `public/geo/estados.json`, `public/geo/municipios/<cve>.json` | Límites de estados y de los 2,475 municipios (simplificados) | CONABIO 2023 (vía [PhantomInsights/mexico-geojson](https://github.com/PhantomInsights/mexico-geojson)) | `mapshaper` (dev dependency) |
+| `public/data/municipio-distritos-locales.json` | Distrito(s) **local(es)** y federal(es) de cada municipio, en los 32 estados | [INE · Conteos Censales 2024](https://ine.mx/transparencia/datos-abiertos/visualizacion-datos/conteos-censales-participacion/) (marco DERFE 2023) | `node scripts/generar-distritos-locales.mjs <carpeta CSV>` |
+| `public/data/diputados-locales.json` | Diputados locales de los congresos estatales, con estado de verificación por estado | [Cámara de Diputados · SEDIA](https://www.diputados.gob.mx/sedia/biblio/archivo/edos/index.htm) | `node scripts/importar-diputados-locales.mjs` |
+| `public/data/gobernadores.json` | Gobernantes en funciones: partido, periodo y cargos previos | [Wikipedia](https://es.wikipedia.org/wiki/Anexo:Gobernantes_de_las_entidades_federativas_de_M%C3%A9xico) (fuente secundaria) | `node scripts/importar-gobernadores.mjs` |
+| `public/data/ayuntamientos.json` | Sitio web de cada ayuntamiento y periodo/elección **estimados** | [INAFED](https://www.datos.gob.mx/dataset/presidentas_presidentes_municipales) (sus nombres están vencidos y **no** se usan) | `node scripts/generar-ayuntamientos.mjs <csv>` |
+| `public/data/presidentes-municipales.json` | Presidencias municipales **capturadas a mano** con fuente oficial | Sitios de ayuntamientos / institutos electorales | Editar el JSON (ver `instrucciones` dentro) |
+
+**Estatus electoral:** cada cargo muestra *En funciones (hasta cuándo)*, *Próxima elección* (primer domingo de junio del año en que termina el periodo) y *Candidaturas oficiales* (solo cuando el INE o el instituto local las aprueban). **No se publican aspirantes.**
+
+**Qué falta capturar:** congresos de Nuevo León, Tamaulipas, Yucatán, Baja California Sur, Chihuahua y CDMX (sin datos vigentes en SEDIA), algunos distritos sueltos en 7 estados y los nombres de las presidencias municipales (solo está Tulancingo).
 
 > **¿Por qué no hay nivel "localidad"?** Los diputados federales se eligen por **distrito electoral**, no por localidad. Con estado + municipio ya se sabe el distrito; cuando un municipio tiene varios distritos, la app lo avisa y explica que el tuyo depende de la sección de tu credencial del INE.
 
