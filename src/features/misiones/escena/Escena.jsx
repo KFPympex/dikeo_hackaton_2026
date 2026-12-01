@@ -141,7 +141,7 @@ const Escena = forwardRef(function Escena(
         shadows={calidad.sombras}
         flat
         camera={{ fov: 40, position: [36, 34, 36], near: 1, far: 260 }}
-        gl={{ antialias: true, powerPreference: 'high-performance' }}
+        gl={{ antialias: true, stencil: true, powerPreference: 'high-performance' }}
         onCreated={({ gl }) => {
           gl.domElement.addEventListener('webglcontextlost', (e) => {
             e.preventDefault()
@@ -171,7 +171,10 @@ const Escena = forwardRef(function Escena(
           shadow-camera-top={34}
           shadow-camera-bottom={-34}
           shadow-camera-far={90}
-          shadow-bias={-0.0006}
+          // normalBias separa la sombra de la superficie: sin él salen rayas ("acné")
+          // en el pasto y las paredes que parpadean cuando algo se mueve
+          shadow-bias={-0.0004}
+          shadow-normalBias={0.045}
         />
 
         <Ciudad sombras={calidad.sombras} />
