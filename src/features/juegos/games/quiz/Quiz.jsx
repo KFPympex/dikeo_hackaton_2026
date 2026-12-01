@@ -1,7 +1,9 @@
-import { CircleCheck, CircleX } from 'lucide-react'
+import { CircleCheck, CircleX, Sparkles } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Button, cx, Mascota } from '@/components/ui'
+import { useAuth } from '@/context/AuthProvider'
+import { grupoEdad, preguntasParaEdad } from '@/lib/ia'
 import { BANCOS } from './bancos'
 
 const LETRAS = ['A', 'B', 'C', 'D']
@@ -10,13 +12,39 @@ const COLOR_LETRA = ['bg-dikeo-naranja', 'bg-dikeo-azul', 'bg-turquesa', 'bg-vio
 /**
  * Quiz de opción múltiple que usan las misiones del mapa.
  * Recibe `banco` (clave de BANCOS) y llama onFinish({ score, total }).
+ * Con la edad elegida, la IA reescribe las preguntas con palabras para esa
+ * edad (mismos datos y misma respuesta correcta). Si la IA falla, se usan
+ * las preguntas originales.
  */
 export default function Quiz({ banco, onFinish }) {
-  const preguntas = BANCOS[banco] ?? []
+  const { edad } = useAuth()
+  const originales = BANCOS[banco] ?? []
+  const [adaptacion, setAdaptacion] = useState(null) // { preguntas, adaptadas } | null mientras carga
   const [idx, setIdx] = useState(0)
   const [elegida, setElegida] = useState(null)
   const [aciertos, setAciertos] = useState(0)
 
+  useEffect(() => {
+    let vigente = true
+    preguntasParaEdad(banco, originales, edad).then((r) => vigente && setAdaptacion(r))
+    return () => {
+      vigente = false
+    }
+    // Solo al empezar la partida: no se cambian las preguntas a la mitad
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  if (!adaptacion) {
+    return (
+      <div className="flex flex-col items-center gap-3 py-10 text-center" role="status">
+        <Mascota pose="curioso" className="animate-rebote w-28" />
+        <p className="font-display text-lg font-semibold text-dikeo-azul">DIKEO está preparando tus preguntas…</p>
+        {edad && <p className="text-sm">Con palabras para {edad} años ✨</p>}
+      </div>
+    )
+  }
+
+  const preguntas = adaptacion.preguntas
   const actual = preguntas[idx]
   if (!actual) return <p className="text-slate-600">No hay preguntas para esta misión.</p>
   const respondida = elegida !== null
@@ -39,6 +67,11 @@ export default function Quiz({ banco, onFinish }) {
 
   return (
     <div className="space-y-5">
+      {adaptacion.adaptadas && (
+        <p className="inline-flex items-center gap-1 rounded-full bg-violeta-soft px-3 py-1 text-xs font-bold text-violeta">
+          <Sparkles className="size-3.5" /> Preguntas adaptadas para {grupoEdad(edad)?.nombre}
+        </p>
+      )}
       {/* Avance */}
       <div className="flex items-center gap-3">
         <div className="relative h-4 flex-1 rounded-full bg-slate-100 ring-2 ring-slate-100">

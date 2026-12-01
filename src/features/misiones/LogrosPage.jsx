@@ -2,6 +2,7 @@ import { Check, Lock, Medal, Play, RotateCcw, Sparkles, Star, Trophy } from 'luc
 import { motion } from 'motion/react'
 import { Link } from 'react-router-dom'
 import { ACCENTS, cx, Mascota, PageHeader } from '@/components/ui'
+import { BotonesEdad } from '@/components/SelectorEdad'
 import { useAuth } from '@/context/AuthProvider'
 import { INSIGNIAS } from '@/features/juegos/catalogo'
 import { ICONOS } from './escena/iconos'
@@ -17,7 +18,7 @@ function estrellas(r) {
 
 /** Logros: nivel, medallas de zona, insignias y el resultado de cada misión. */
 export default function LogrosPage() {
-  const { user } = useAuth()
+  const { user, edad, setEdad } = useAuth()
   const { zonas, xp, completadas, misionesHechas, misionesTotales, resultados } = useProgresoMisiones()
   const nivel = nivelPorXp(xp)
   const totalEstrellas = zonas.flatMap((z) => z.misiones).reduce((s, m) => s + estrellas(resultados[m.id]), 0)
@@ -91,6 +92,13 @@ export default function LogrosPage() {
             )}
           </div>
         </div>
+      </section>
+
+      {/* ---------- Edad ---------- */}
+      <section className="tarjeta p-5 sm:p-6">
+        <h2 className="text-2xl font-bold text-navy">Mi edad</h2>
+        <p className="mb-3 text-sm">DIKEO usa tu edad para adaptar las preguntas y sus respuestas. Puedes cambiarla cuando quieras.</p>
+        <BotonesEdad valor={edad} onElegir={setEdad} />
       </section>
 
       {/* ---------- Números ---------- */}

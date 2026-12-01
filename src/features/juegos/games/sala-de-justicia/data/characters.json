@@ -1,0 +1,12 @@
+[
+  { "id": "roberto", "name": "Roberto", "sprite": "man_dark" },
+  { "id": "teresa", "name": "Teresa", "sprite": "woman_light" },
+  { "id": "miguel", "name": "Miguel", "sprite": "man_light" },
+  { "id": "carlos", "name": "Carlos", "sprite": "man_dark" },
+  { "id": "daniel", "name": "Daniel", "sprite": "man_dark" },
+  { "id": "andres", "name": "Andrés", "sprite": "man_light" },
+  { "id": "luis", "name": "Luis", "sprite": "man_light" },
+  { "id": "pedro", "name": "Pedro", "sprite": "man_dark" },
+  { "id": "mariana", "name": "Mariana", "sprite": "woman_dark" },
+  { "id": "jorge", "name": "Jorge", "sprite": "man_light" }
+]

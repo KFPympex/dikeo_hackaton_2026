@@ -1,9 +1,13 @@
 import { House, LogIn, LogOut, Map as MapIcon, Phone, Sparkles, Trophy } from 'lucide-react'
 import { Suspense, useEffect } from 'react'
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation, useSearchParams } from 'react-router-dom'
+import ChatDikeo from '@/components/ChatDikeo'
+import { PreguntaEdad } from '@/components/SelectorEdad'
 import { cx, Logo, Mascota, Spinner } from '@/components/ui'
 import { useAuth } from '@/context/AuthProvider'
+import { getJuego } from '@/features/juegos/catalogo'
 import { useProgresoMisiones, useSincronizarInvitado } from '@/features/misiones/progreso'
+import { ZONAS } from '@/features/misiones/zonas'
 import { isSupabaseConfigured } from '@/lib/supabase'
 
 const NAV = [
@@ -17,6 +21,15 @@ export default function AppLayout() {
   const { xp } = useProgresoMisiones()
   useSincronizarInvitado()
   const { pathname } = useLocation()
+  const [params] = useSearchParams()
+
+  // Tema que se estudia (contexto para "Pregúntale a DIKEO")
+  const juegoId = pathname.startsWith('/juegos/') ? pathname.split('/')[2] : null
+  const juego = juegoId ? getJuego(juegoId) : null
+  const zona = ZONAS.find((z) => z.id === (params.get('mision') ?? params.get('zona')))
+  const tema = zona?.nombre ?? juego?.tema ?? null
+  // El chat se oculta en el mapa 3D, en el login y en los juegos de pantalla amplia
+  const mostrarChat = !pathname.startsWith('/misiones') && pathname !== '/login' && juego?.ancho !== 'amplio'
 
   // Cada pantalla nueva empieza arriba
   useEffect(() => {
@@ -111,6 +124,10 @@ export default function AppLayout() {
           </div>
         </div>
       </footer>
+
+      {/* Edad (la primera vez) y dudas con IA */}
+      {pathname !== '/login' && <PreguntaEdad />}
+      {mostrarChat && <ChatDikeo tema={tema} />}
 
       {/* Navegación inferior (celular) */}
       <nav className="fixed inset-x-3 bottom-3 z-[1000] grid grid-cols-3 gap-1.5 rounded-[1.75rem] border-2 border-white bg-white/92 p-1.5 shadow-lift backdrop-blur-xl md:hidden">

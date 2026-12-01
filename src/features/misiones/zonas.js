@@ -63,19 +63,18 @@ export const ZONAS = [
     id: 'prevencion',
     acento: 'turquesa', // color de la interfaz (tarjetas, logros)
     numero: 3,
-    nombre: 'Prevención',
+    nombre: 'Decisiones Aplicadas',
     lugar: 'Centro Comunitario',
-    icono: 'ShieldCheck',
+    icono: 'Gavel',
     descripcion:
-      'Prevenir es actuar antes de que algo malo pase. Aprende a reconocer señales de riesgo, a cuidarte en internet y a manejar tus emociones.',
+      'Ahora toca usar lo aprendido en situaciones reales: elegir bien, escuchar a todas las partes y decidir con justicia. Al final serás juez en la Sala de justicia.',
     dificultad: 'Media',
-    juego: null, // espacio reservado para el juego de esta lección
-    // Las misiones de denuncia (antes zona 2) quedan aquí como bonus
+    juego: 'sala-de-justicia',
     misiones: [
-      { id: 'que-harias-tu' },
-      { id: 'quiz-prevencion' },
+      { id: 'emparejar-decisiones' },
+      { id: 'test-aplicadas' },
+      { id: 'que-harias-tu', opcional: true },
       { id: 'a-quien-acudo', opcional: true },
-      { id: 'quiz-denuncias', opcional: true },
     ],
     pos: [17, -3],
     puerta: [12.4, -2.6],
