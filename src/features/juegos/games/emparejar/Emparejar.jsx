@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { cx, Mascota } from '@/components/ui'
 import { PARES } from './pares'
+import { IconoDato } from '@/components/Icono'
 
 const barajar = (arr) => {
   const a = [...arr]
@@ -24,8 +25,8 @@ export default function Emparejar({ tema, onFinish }) {
   const [cartas] = useState(() =>
     barajar(
       datos.pares.flatMap((p, par) => [
-        { id: `${par}s`, par, tipo: 'situacion', texto: p.situacion, emoji: p.emoji },
-        { id: `${par}d`, par, tipo: 'decision', texto: p.decision, emoji: '✅' },
+        { id: `${par}s`, par, tipo: 'situacion', texto: p.situacion, icono: p.icono },
+        { id: `${par}d`, par, tipo: 'decision', texto: p.decision, icono: 'CircleCheck' },
       ]),
     ),
   )
@@ -103,7 +104,7 @@ export default function Emparejar({ tema, onFinish }) {
               >
                 {visible ? (
                   <>
-                    <span className="text-2xl sm:text-3xl">{c.emoji}</span>
+                    <IconoDato n={c.icono} className={cx('size-6 sm:size-8', c.tipo === 'situacion' ? 'text-dikeo-azul' : 'text-dikeo-naranja')} />
                     <span className="text-[10px] font-bold tracking-wide text-slate-400 uppercase">
                       {c.tipo === 'situacion' ? 'Situación' : 'Decisión'}
                     </span>

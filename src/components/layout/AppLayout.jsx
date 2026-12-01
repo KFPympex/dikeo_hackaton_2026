@@ -1,4 +1,4 @@
-import { House, LogIn, LogOut, Map as MapIcon, Phone, Sparkles, Trophy } from 'lucide-react'
+import { House, LogIn, LogOut, Map as MapIcon, Pause, Phone, ShieldCheck, Sparkles, Trophy } from 'lucide-react'
 import { Suspense, useEffect } from 'react'
 import { Link, NavLink, Outlet, useLocation, useSearchParams } from 'react-router-dom'
 import ChatDikeo from '@/components/ChatDikeo'
@@ -17,7 +17,7 @@ const NAV = [
 ]
 
 export default function AppLayout() {
-  const { user, signOut } = useAuth()
+  const { user, signOut, esAdmin, pausada } = useAuth()
   const { xp } = useProgresoMisiones()
   useSincronizarInvitado()
   const { pathname } = useLocation()
@@ -29,7 +29,8 @@ export default function AppLayout() {
   const zona = ZONAS.find((z) => z.id === (params.get('mision') ?? params.get('zona')))
   const tema = zona?.nombre ?? juego?.tema ?? null
   // El chat se oculta en el mapa 3D, en el login y en los juegos de pantalla amplia
-  const mostrarChat = !pathname.startsWith('/misiones') && pathname !== '/login' && juego?.ancho !== 'amplio'
+  const enAdmin = pathname.startsWith('/admin')
+  const mostrarChat = !pathname.startsWith('/misiones') && pathname !== '/login' && !enAdmin && juego?.ancho !== 'amplio'
 
   // Cada pantalla nueva empieza arriba
   useEffect(() => {
@@ -70,6 +71,20 @@ export default function AppLayout() {
           </nav>
 
           <div className="flex items-center gap-2">
+            {esAdmin && (
+              <NavLink
+                to="/admin"
+                className={({ isActive }) =>
+                  cx(
+                    'flex items-center gap-1.5 rounded-full px-3 py-1.5 font-display font-semibold ring-2 transition',
+                    isActive ? 'bg-navy text-white ring-navy' : 'bg-white text-navy ring-navy/15 hover:bg-navy/5',
+                  )
+                }
+                title="Panel de administración"
+              >
+                <ShieldCheck className="size-4" /> <span className="hidden sm:inline">Admin</span>
+              </NavLink>
+            )}
             <Link
               to="/logros"
               className="flex items-center gap-1.5 rounded-full bg-sol-soft px-3 py-1.5 font-display font-semibold text-amber-700 ring-2 ring-sol/30"
@@ -93,6 +108,12 @@ export default function AppLayout() {
           </div>
         </div>
       </header>
+
+      {pausada && (
+        <div className="flex items-center justify-center gap-2 bg-slate-700 px-4 py-2 text-center text-sm font-semibold text-white">
+          <Pause className="size-4 shrink-0" /> Tu cuenta está pausada: puedes jugar, pero no se guardan puntos. Pide ayuda a una persona adulta.
+        </div>
+      )}
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-5 pb-32 md:pb-12">
         <Suspense fallback={<Spinner label="Cargando…" />}>
@@ -126,7 +147,7 @@ export default function AppLayout() {
       </footer>
 
       {/* Edad (la primera vez) y dudas con IA */}
-      {pathname !== '/login' && <PreguntaEdad />}
+      {pathname !== '/login' && !enAdmin && <PreguntaEdad />}
       {mostrarChat && <ChatDikeo tema={tema} />}
 
       {/* Navegación inferior (celular) */}

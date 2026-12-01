@@ -41,14 +41,14 @@ class LimiteError3D extends Component {
 
 function mensajeDikeo({ zonas, actual, todoCompleto }, nuevo) {
   if (nuevo) return nuevo
-  if (todoCompleto) return '¡Completaste todo el mapa! Eres Guardián/a de Dikeo 🏅'
+  if (todoCompleto) return '¡Completaste todo el mapa! Eres Guardián/a de Dikeo.'
   const z = zonas[actual]
   if (!z) return null
   if (z.estado === 'en_progreso') {
     const faltan = z.misiones.filter((m) => !m.hecha && !m.opcional).length
     return `¡Vas muy bien! Te ${faltan === 1 ? 'falta 1 misión' : `faltan ${faltan} misiones`} en ${z.lugar}.`
   }
-  if (actual === 0) return '¡Hola! Soy DIKEO 👋 Toca el Palacio de Justicia para empezar.'
+  if (actual === 0) return '¡Hola! Soy DIKEO. Toca el Palacio de Justicia para empezar.'
   return `¡Sigue el camino naranja hasta ${z.lugar}!`
 }
 
@@ -98,7 +98,7 @@ export default function MisionesPage() {
       setAviso(
         desde < actual
           ? `¡Completaste ${nuevas.at(-1).nombre}! Se desbloqueó ${zonas[actual].nombre}. ¡Vamos!`
-          : `¡Completaste ${nuevas.at(-1).nombre}! 🏅`,
+          : `¡Completaste ${nuevas.at(-1).nombre}!`,
       )
     } else if (desde < actual) {
       setAviso(`¡Se desbloqueó ${zonas[actual].nombre}! ¡Vamos!`)
@@ -403,7 +403,7 @@ export default function MisionesPage() {
           <ol className="mt-3 space-y-2 text-sm text-slate-600">
             <li>
               <b className="text-navy">1.</b> Toca un edificio o su número para ver sus misiones. También puedes llevar a DIKEO
-              caminando: <b>WASD</b> o flechas en la computadora, o el botón 🎮 y el joystick en el celular.
+              caminando: <b>WASD</b> o flechas en la computadora, o el botón <Gamepad2 className="inline size-4 align-text-bottom" /> y el joystick en el celular.
             </li>
             <li>
               <b className="text-navy">2.</b> Completa las misiones con al menos 60 % de aciertos.

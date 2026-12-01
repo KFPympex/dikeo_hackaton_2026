@@ -12,7 +12,7 @@ export const HISTORIA = {
   puntosMax: 6,
   nodos: {
     inicio: {
-      emoji: '🏫',
+      icono: 'School',
       texto:
         'En el recreo ves que un grupo le quita el lonche a Leo, un compañero nuevo, y se burlan de él. Ya pasó la semana pasada también.',
       opciones: [
@@ -22,7 +22,7 @@ export const HISTORIA = {
       ],
     },
     reir: {
-      emoji: '😶',
+      icono: 'Meh',
       texto: 'Leo te mira y se va solo. Al día siguiente no quiere venir a la escuela. ¿Qué haces ahora?',
       opciones: [
         { texto: 'Nada, no es mi problema', ir: 'final_malo', puntos: 0 },
@@ -30,7 +30,7 @@ export const HISTORIA = {
       ],
     },
     pelea: {
-      emoji: '😠',
+      icono: 'Angry',
       texto: 'Se arma una discusión y casi terminan a golpes. Un prefecto los separa a todos. ¿Qué le dices?',
       opciones: [
         { texto: 'Que ellos empezaron y que se lo merecían', ir: 'final_regular', puntos: 0 },
@@ -38,7 +38,7 @@ export const HISTORIA = {
       ],
     },
     apoyo: {
-      emoji: '🤝',
+      icono: 'Handshake',
       texto: 'Leo te cuenta que pasa seguido y que tiene miedo de decirlo. ¿Qué le propones?',
       opciones: [
         { texto: 'Acompañarlo a hablar con un maestro de confianza u orientación', ir: 'reporte', puntos: 2 },
@@ -46,7 +46,7 @@ export const HISTORIA = {
       ],
     },
     reporte: {
-      emoji: '🗣️',
+      icono: 'Megaphone',
       texto: 'La orientadora los escucha. Propone una mediación con el grupo y avisar a las familias. ¿Qué haces?',
       opciones: [
         { texto: 'Participo en la mediación y cuento lo que vi, con respeto', ir: 'final_bueno', puntos: 2 },
@@ -55,19 +55,19 @@ export const HISTORIA = {
     },
     final_bueno: {
       final: true,
-      emoji: '🕊️',
+      icono: 'Bird',
       texto:
         'En la mediación el grupo reconoce el daño y se compromete a parar. Leo ya tiene amigos. Romper el silencio y buscar ayuda fue clave.',
     },
     final_regular: {
       final: true,
-      emoji: '🤔',
+      icono: 'CircleHelp',
       texto:
         'La situación se calma un tiempo, pero el problema sigue. El acoso escolar se detiene cuando alguien habla con un adulto de confianza.',
     },
     final_malo: {
       final: true,
-      emoji: '💔',
+      icono: 'HeartCrack',
       texto:
         'Leo se siente solo y el acoso continúa. Quedarse callado también es una decisión. Siempre puedes cambiarla y buscar ayuda.',
     },

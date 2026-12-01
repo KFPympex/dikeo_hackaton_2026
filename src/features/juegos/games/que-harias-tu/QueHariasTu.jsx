@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useState } from 'react'
 import { Button, Card } from '@/components/ui'
 import { HISTORIA } from './historia'
+import { IconoDato } from '@/components/Icono'
 
 /** Motor de historias ramificadas. El contenido vive en historia.js. */
 export default function QueHariasTu({ onFinish }) {
@@ -13,7 +14,7 @@ export default function QueHariasTu({ onFinish }) {
     <AnimatePresence mode="wait">
       <motion.div key={nodoId} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }}>
         <Card className="space-y-5">
-          <p className="text-5xl">{nodo.emoji}</p>
+          <span className="grid size-16 place-items-center rounded-2xl bg-celeste-soft text-dikeo-azul"><IconoDato n={nodo.icono} className="size-9" /></span>
           <p className="text-lg text-navy">{nodo.texto}</p>
 
           {nodo.final ? (

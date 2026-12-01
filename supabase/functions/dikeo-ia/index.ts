@@ -4,11 +4,13 @@
 //   accion "adaptar_preguntas": reescribe las preguntas de un quiz con palabras
 //     para la edad elegida. NO cambia los datos, el número de opciones ni la
 //     respuesta correcta (se valida aquí; si algo no cuadra se usa el original).
+//   accion "evaluar_respuesta": revisa una respuesta abierta (¿tiene la idea
+//     clave?) y da retroalimentación amable para su edad.
 //   accion "duda": responde una duda sobre derechos, decisiones, paz o justicia
 //     con lenguaje para su edad. Ante señales de riesgo recomienda pedir ayuda.
 //
 // Entrada:  { accion, edad, preguntas? , mensaje?, historial?, tema? }
-// Salida:   { preguntas } | { respuesta, crisis }
+// Salida:   { preguntas } | { correcta, retro } | { respuesta, crisis }
 import { corsHeaders, errorResponse, json } from '../_shared/cors.ts'
 import { chatJSON, MODELS, type ChatMessage } from '../_shared/groq.ts'
 
@@ -20,7 +22,7 @@ const CRISIS_REGEX =
 /** Cómo hablarle a cada edad. */
 function estiloPorEdad(edad: number) {
   if (edad <= 9)
-    return `una niña o niño de ${edad} años: frases muy cortas, palabras sencillas y cotidianas, ejemplos de la casa, la escuela o el juego. Puedes usar un emoji.`
+    return `una niña o niño de ${edad} años: frases muy cortas, palabras sencillas y cotidianas, ejemplos de la casa, la escuela o el juego. No uses emojis.`
   if (edad <= 13)
     return `alguien de ${edad} años: lenguaje claro y amigable, ejemplos de la escuela, amistades e internet.`
   return `un adolescente de ${edad} años: lenguaje directo y respetuoso (sin infantilizar), ejemplos reales de redes sociales, escuela y comunidad; puedes mencionar instituciones.`
@@ -80,6 +82,35 @@ Responde SOLO un JSON: {"preguntas":[{"pregunta":"...","opciones":["..."],"expli
         return valida ? { pregunta: texto(p.pregunta, 300), opciones, correcta: orig.correcta, explicacion: texto(p.explicacion, 400) || orig.explicacion } : orig
       })
       return json({ preguntas: adaptadas, edad })
+    }
+
+    // ------------------------------------------------------------------
+    // Revisar una respuesta abierta
+    // ------------------------------------------------------------------
+    if (cuerpo?.accion === 'evaluar_respuesta') {
+      const respuesta = texto(cuerpo.respuesta, 600)
+      if (!respuesta) return errorResponse('Escribe tu respuesta')
+      const crisis = CRISIS_REGEX.test(respuesta)
+      const salida = await chatJSON<{ correcta?: boolean; retro?: string }>(
+        [
+          {
+            role: 'system',
+            content: `Eres DIKEO y revisas la respuesta escrita de ${estiloPorEdad(edad)}
+Pregunta: "${texto(cuerpo.pregunta, 300)}"
+Idea clave que debe contener (no tiene que ser con las mismas palabras): "${texto(cuerpo.ideaClave, 400)}"
+
+REGLAS:
+- "correcta" es true si la respuesta tiene la idea principal, aunque esté incompleta o con faltas de ortografía. Sé generoso con niñas y niños pequeños.
+- "correcta" es false si no contesta la pregunta, está vacía de sentido o propone algo peligroso o violento.
+- "retro": máximo ${edad <= 9 ? 25 : 40} palabras, cálida, en segunda persona. Si es correcta, felicita y refuerza la idea; si no, da una pista amable sin regañar.
+- Nunca pidas datos personales. ${crisis ? 'La respuesta muestra señales de riesgo: dile que hable con una persona adulta de confianza o llame al 911.' : ''}
+Responde SOLO un JSON: {"correcta": true|false, "retro": "..."}`,
+          },
+          { role: 'user', content: respuesta },
+        ],
+        { model: MODELS.main, temperature: 0.3, maxTokens: 300 },
+      )
+      return json({ correcta: salida?.correcta === true, retro: texto(salida?.retro, 400) || '¡Gracias por tu respuesta!', crisis })
     }
 
     // ------------------------------------------------------------------

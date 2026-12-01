@@ -117,14 +117,17 @@ export function Mascota({ pose = 'principal', className, alt = '' }) {
   return <img src={POSES[pose] ?? POSES.principal} alt={alt} className={cx('pointer-events-none select-none', className)} draggable="false" />
 }
 
+/** Logo de DIKEO (letras y lupa con estrella). `light` usa letras blancas para fondos oscuros. */
 export function Logo({ className, light = false }) {
   return (
-    <span className={cx('flex items-center gap-1.5', className)}>
-      <Mascota pose="saluda" className="size-11 -my-1 drop-shadow" />
-      <span className={cx('font-display text-[1.7rem] leading-none font-bold tracking-wide', light ? 'text-white' : 'text-dikeo-azul')}>
-        DIKE<span className="text-dikeo-naranja">O</span>
-      </span>
-    </span>
+    <img
+      src={light ? '/img/dikeo-logo-blanco.webp' : '/img/dikeo-logo.webp'}
+      alt="DIKEO"
+      width="500"
+      height="168"
+      className={cx('h-10 w-auto select-none sm:h-11', className)}
+      draggable="false"
+    />
   )
 }
 

@@ -74,7 +74,7 @@ export function calcularZonas(resultados) {
       // Una misión se abre cuando terminaste las obligatorias que van antes (las opcionales siempre)
       const bloqueada = !zonaAbierta || (!m.opcional && !obligatoriasPrevias)
       if (!m.opcional && !hecha) obligatoriasPrevias = false
-      return { ...m, titulo: juego?.titulo ?? m.id, emoji: juego?.emoji, xpMax: juego?.xpMax ?? 0, hecha, bloqueada }
+      return { ...m, titulo: juego?.titulo ?? m.id, icono: juego?.icono, xpMax: juego?.xpMax ?? 0, hecha, bloqueada }
     })
     const hechas = misiones.filter((m) => m.hecha).length
     const obligatoriasListas = misiones.every((m) => m.opcional || m.hecha)

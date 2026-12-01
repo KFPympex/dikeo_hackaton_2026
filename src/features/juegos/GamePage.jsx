@@ -7,6 +7,7 @@ import { ZONAS } from '@/features/misiones/zonas'
 import NotFoundPage from '@/pages/NotFoundPage'
 import { getJuego } from './catalogo'
 import GameResult from './components/GameResult'
+import { IconoDato } from '@/components/Icono'
 
 /** Pantalla de una misión: carga el juego y al terminar muestra el resultado. */
 export default function GamePage() {
@@ -46,7 +47,7 @@ export default function GamePage() {
           </p>
         )}
         <h1 className="relative mt-2 flex items-center gap-2 text-3xl font-bold drop-shadow-sm">
-          <span className="text-4xl">{juego.emoji}</span> {juego.titulo}
+          <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-white/20 ring-2 ring-white/30"><IconoDato n={juego.icono} className="size-7" /></span> {juego.titulo}
         </h1>
         <p className="relative mt-1 max-w-sm text-white/90">{juego.descripcion}</p>
       </header>

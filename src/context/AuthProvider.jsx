@@ -13,17 +13,26 @@ const leerEdadLocal = () => {
   }
 }
 
-/** Lee el perfil; si la columna `edad` aún no existe en la BD, lo lee sin ella. */
+const COLUMNAS_PERFIL = 'id, alias, xp, edad, rol, activo, usuario'
+
+/**
+ * Lee el perfil (alias, xp, edad, rol, activo) y le pregunta a la base si la
+ * cuenta es admin con la misma regla que usan los permisos (`es_admin()`).
+ * Si alguna columna aún no existe, se lee sin ella.
+ */
 async function leerPerfil(userId) {
-  const conEdad = await supabase.from('profiles').select('id, alias, xp, edad').eq('id', userId).single()
-  if (!conEdad.error) return conEdad.data
-  const { data } = await supabase.from('profiles').select('id, alias, xp').eq('id', userId).single()
-  return data
+  let { data, error } = await supabase.from('profiles').select(COLUMNAS_PERFIL).eq('id', userId).maybeSingle()
+  if (error) ({ data, error } = await supabase.from('profiles').select('*').eq('id', userId).maybeSingle())
+  if (error) throw new Error(error.message)
+  if (!data) throw new Error('Tu cuenta no tiene perfil todavía.')
+  const rol = String(data.rol ?? 'estudiante').trim().toLowerCase()
+  const { data: admin, error: errAdmin } = await supabase.rpc('es_admin')
+  return { ...data, rol, es_admin: errAdmin ? rol === 'admin' && data.activo !== false : admin === true }
 }
 
 /**
  * Expone la sesión, el perfil (alias, xp) y la edad a toda la app.
- * Uso: const { user, profile, edad, setEdad, signOut } = useAuth()
+ * Uso: const { user, profile, edad, setEdad, esAdmin, signOut } = useAuth()
  *
  * La edad (6 a 17) adapta la IA. Con cuenta se guarda en el perfil; sin
  * cuenta, en este dispositivo.
@@ -31,6 +40,7 @@ async function leerPerfil(userId) {
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(null)
   const [profile, setProfile] = useState(null)
+  const [errorPerfil, setErrorPerfil] = useState(null)
   const [loading, setLoading] = useState(isSupabaseConfigured)
   const [edadLocal, setEdadLocal] = useState(leerEdadLocal)
 
@@ -50,10 +60,27 @@ export function AuthProvider({ children }) {
 
   const userId = session?.user?.id
 
+  const cargarPerfil = useCallback(async (id) => {
+    try {
+      const p = await leerPerfil(id)
+      setProfile(p)
+      setErrorPerfil(null)
+    } catch (error) {
+      console.warn('[DIKEO] No se pudo leer el perfil:', error.message)
+      setErrorPerfil({ id, mensaje: error.message })
+    }
+  }, [])
+
   useEffect(() => {
     if (!userId) return
-    leerPerfil(userId).then(setProfile)
-  }, [userId])
+    cargarPerfil(userId)
+    // Última vez que abrió la app (para el panel de administración)
+    supabase.rpc('marcar_acceso').then(() => {})
+    // Si cambian su rol o estado en Supabase, se aplica al volver a la pestaña
+    const alVolver = () => document.visibilityState === 'visible' && cargarPerfil(userId)
+    document.addEventListener('visibilitychange', alVolver)
+    return () => document.removeEventListener('visibilitychange', alVolver)
+  }, [userId, cargarPerfil])
 
   // Ignora un perfil viejo si la sesión cambió (p. ej. al cerrar sesión)
   const perfilActual = profile?.id === userId ? profile : null
@@ -86,17 +113,22 @@ export function AuthProvider({ children }) {
     [userId],
   )
 
-  const refreshProfile = useCallback(async () => {
-    if (!userId) return
-    setProfile(await leerPerfil(userId))
-  }, [userId])
+  const refreshProfile = useCallback(() => (userId ? cargarPerfil(userId) : Promise.resolve()), [userId, cargarPerfil])
+
+  const fallo = errorPerfil && userId && errorPerfil.id === userId ? errorPerfil.mensaje : null
 
   const value = {
     session,
     user: session?.user ?? null,
     profile: perfilActual,
     loading,
+    // true mientras hay sesión pero el perfil (y el rol) todavía no llega
+    cargandoPerfil: Boolean(userId) && !perfilActual && !fallo,
+    errorPerfil: fallo,
     edad: perfilActual?.edad ?? edadLocal ?? null,
+    rol: perfilActual?.rol ?? 'estudiante',
+    esAdmin: perfilActual?.es_admin === true,
+    pausada: perfilActual?.activo === false,
     setEdad,
     refreshProfile,
     signOut: () => supabase.auth.signOut(),
