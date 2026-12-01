@@ -1,12 +1,12 @@
 import { Html, RoundedBox, useCursor } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { GreaterDepth, LatheGeometry, Vector2, Vector3 } from 'three'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { AlwaysStencilFunc, GreaterDepth, LatheGeometry, NotEqualStencilFunc, ReplaceStencilOp, Vector2, Vector3 } from 'three'
 import { COLORES_DIKEO } from '../components/DikeoAvatar'
 import { ZONAS } from '../zonas'
 import { useCapaHtml } from './capa'
 import { entrada, leerEntrada } from './entrada'
-import { alturaSuelo, curva, LARGO_CAMINO, posDikeo, puedePisar, puntoCamino } from './mundo'
+import { alturaSuelo, chocaConAuto, curva, LARGO_CAMINO, posDikeo, puedePisar, puntoCamino } from './mundo'
 
 const VEL_CAMINO = 3.4 // unidades por segundo en las animaciones automáticas
 const VEL_CAMINAR = 4.6
@@ -17,6 +17,20 @@ const pos = new Vector3()
 const tangente = new Vector3()
 const adelante = new Vector3()
 const deseada = new Vector3()
+
+// Silueta con borde brillante (más fuerte en las orillas, como un contorno)
+const SILUETA_VERTEX = `varying float vBorde;
+  void main(){
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    vec3 n = normalize(normalMatrix * normal);
+    vBorde = 1.0 - abs(dot(n, normalize(-mv.xyz)));
+    gl_Position = projectionMatrix * mv;
+  }`
+const SILUETA_FRAGMENT = `varying float vBorde;
+  void main(){
+    float b = smoothstep(0.25, 0.95, vBorde);
+    gl_FragColor = vec4(mix(vec3(0.55, 0.68, 1.0), vec3(0.9, 0.95, 1.0), b), 0.32 + b * 0.55);
+  }`
 
 /** Ángulo más corto entre dos rotaciones. */
 const difAngulo = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a))
@@ -30,6 +44,7 @@ const difAngulo = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a))
 export default function Dikeo3D({ uInicial, uObjetivo, explorando, mensaje, onLlegada, onCaminando, onTocar, onCerca, celebrar }) {
   const raiz = useRef()
   const cuerpo = useRef()
+  const silueta = useRef()
   const ojos = useRef()
   const brazos = useRef()
   const antena = useRef()
@@ -48,6 +63,18 @@ export default function Dikeo3D({ uInicial, uObjetivo, explorando, mensaje, onLl
   const [hover, setHover] = useState(false)
   useCursor(hover)
   const capa = useCapaHtml()
+
+  // Silueta "rayos X": DIKEO marca sus pixeles visibles en el stencil y la silueta solo se
+  // dibuja donde algo del mundo lo tapa (nunca encima de su propia mochila, brazos o pies).
+  useLayoutEffect(() => {
+    raiz.current.traverse((o) => {
+      if (!o.isMesh || o === silueta.current || o.material.transparent) return
+      o.material.stencilWrite = true
+      o.material.stencilRef = 1
+      o.material.stencilFunc = AlwaysStencilFunc
+      o.material.stencilZPass = ReplaceStencilOp
+    })
+  }, [])
 
   // Posición inicial
   useEffect(() => {
@@ -117,8 +144,10 @@ export default function Dikeo3D({ uInicial, uObjetivo, explorando, mensaje, onLl
 
       const nx = pos.x + vel.current.x * delta
       const nz = pos.z + vel.current.z * delta
-      // Choques: intenta el movimiento completo y si no, se desliza por un eje
-      if (puedePisar(nx, nz)) pos.set(nx, pos.y, nz)
+      // Choques: intenta el movimiento completo y si no, se desliza por un eje.
+      // Si un auto quedó encima de él (p. ej. al aparecer), puede salir caminando.
+      if (chocaConAuto(pos.x, pos.z)) pos.set(nx, pos.y, nz)
+      else if (puedePisar(nx, nz)) pos.set(nx, pos.y, nz)
       else if (puedePisar(nx, pos.z)) pos.x = nx
       else if (puedePisar(pos.x, nz)) pos.z = nz
       else vel.current.set(0, 0, 0)
@@ -243,8 +272,17 @@ export default function Dikeo3D({ uInicial, uObjetivo, explorando, mensaje, onLl
           <meshStandardMaterial color={c.cuerpo} roughness={0.45} />
         </mesh>
         {/* Silueta que se ve a través de los edificios (solo cuando algo lo tapa) */}
-        <mesh geometry={geoCuerpo} renderOrder={10} scale={1.02}>
-          <meshBasicMaterial color="#8fb0ff" transparent opacity={0.55} depthWrite={false} depthFunc={GreaterDepth} />
+        <mesh ref={silueta} geometry={geoCuerpo} scale={1.02} renderOrder={10}>
+          <shaderMaterial
+            transparent
+            depthWrite={false}
+            depthFunc={GreaterDepth}
+            stencilWrite
+            stencilRef={1}
+            stencilFunc={NotEqualStencilFunc}
+            vertexShader={SILUETA_VERTEX}
+            fragmentShader={SILUETA_FRAGMENT}
+          />
         </mesh>
         {/* Pies */}
         {[-0.3, 0.3].map((x) => (
@@ -254,15 +292,15 @@ export default function Dikeo3D({ uInicial, uObjetivo, explorando, mensaje, onLl
           </mesh>
         ))}
         {/* Cara (visor gris-blanco) */}
-        <mesh position={[0, 0.98, 0.43]} scale={[0.5, 0.36, 0.26]}>
-          <sphereGeometry args={[1, 28, 18]} />
+        <mesh position={[0, 0.98, 0.41]} scale={[0.54, 0.4, 0.29]}>
+          <sphereGeometry args={[1, 32, 20]} />
           <meshStandardMaterial color={c.cara} roughness={0.25} />
         </mesh>
-        <group ref={ojos} position={[0, 1.0, 0.66]}>
-          {[-0.17, 0.17].map((x) => (
+        <group ref={ojos} position={[0, 1.01, 0.665]}>
+          {[-0.18, 0.18].map((x) => (
             <group key={x} position={[x, 0, 0]}>
-              <mesh scale={[0.85, 1.2, 0.6]}>
-                <sphereGeometry args={[0.09, 16, 12]} />
+              <mesh scale={[0.85, 1.25, 0.6]}>
+                <sphereGeometry args={[0.1, 16, 12]} />
                 <meshStandardMaterial color="#141414" roughness={0.15} />
               </mesh>
               <mesh position={[0.03, 0.045, 0.05]}>
@@ -302,6 +340,13 @@ export default function Dikeo3D({ uInicial, uObjetivo, explorando, mensaje, onLl
         <RoundedBox args={[0.5, 0.26, 0.1]} radius={0.05} smoothness={2} position={[0, 0.66, -0.8]}>
           <meshStandardMaterial color="#b85d28" roughness={0.6} />
         </RoundedBox>
+        {[-1, 1].map((l) => (
+          // Arco en el plano YZ: sale de la mochila, pasa por el hombro y baja al pecho
+          <mesh key={l} position={[l * 0.43, 0.72, -0.02]} rotation={[0, Math.PI / 2, 0]}>
+            <torusGeometry args={[0.6, 0.045, 8, 24, Math.PI * 0.88]} />
+            <meshStandardMaterial color={c.mochila} roughness={0.55} />
+          </mesh>
+        ))}
         {/* Antena */}
         <group ref={antena} position={[0, 1.48, 0]}>
           <mesh position={[0, 0.17, 0]}>

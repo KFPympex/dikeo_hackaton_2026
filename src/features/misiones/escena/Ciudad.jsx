@@ -2,6 +2,7 @@ import { useFrame } from '@react-three/fiber'
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import { BufferGeometry, Color, DoubleSide, Float32BufferAttribute, Object3D } from 'three'
 import { COLORES } from '../zonas'
+import { texturaAdoquin, texturaAsfalto, texturaPasto } from './texturas'
 import {
   alturaCamino,
   ARBOLES,
@@ -9,6 +10,7 @@ import {
   CRUCE_PUENTE,
   curva,
   EDIFICIOS,
+  LARGO_CAMINO,
   MUESTRAS,
   PARQUES,
   puntoCamino,
@@ -48,7 +50,8 @@ varying vec3 vNormalMundo;`)
         float luz = fract(sin(dot(floor(vec2(h * 1.25, vMundo.y * 1.1)), vec2(12.9898, 78.233))) * 43758.5453);
         vec3 vidrio = mix(vec3(0.62, 0.8, 1.0), vec3(1.0, 0.9, 0.62), step(0.82, luz));
         diffuseColor.rgb = mix(diffuseColor.rgb, vidrio, ventana * 0.85);
-      }`,
+      }
+      if (abs(vNormalMundo.y) < 0.5) diffuseColor.rgb *= mix(0.78, 1.0, smoothstep(0.0, 0.75, vMundo.y));`,
     )
 }
 const color = new Color()
@@ -63,10 +66,7 @@ export default function Ciudad({ sombras }) {
         <Avenida key={`${a.eje}${a.valor}`} {...a} />
       ))}
       {PARQUES.map((p) => (
-        <mesh key={`${p.x},${p.z}`} position={[p.x, 0.015, p.z]} rotation-x={-Math.PI / 2} receiveShadow>
-          <circleGeometry args={[p.r, 32]} />
-          <meshStandardMaterial color="#9fd77f" />
-        </mesh>
+        <Parque key={`${p.x},${p.z}`} {...p} />
       ))}
       <EdificiosRelleno sombras={sombras} />
       <Arboles sombras={sombras} />
@@ -75,12 +75,35 @@ export default function Ciudad({ sombras }) {
   )
 }
 
+/** Copia de una textura con su propia repetición (comparten la misma imagen). */
+function useTextura(base, repetir) {
+  const tex = useMemo(() => {
+    const t = base().clone()
+    t.repeat.set(repetir, repetir)
+    t.needsUpdate = true
+    return t
+  }, [base, repetir])
+  useLayoutEffect(() => () => tex.dispose(), [tex])
+  return tex
+}
+
+function Parque({ x, z, r }) {
+  const pasto = useTextura(texturaPasto, Math.max(1.5, (r / RADIO_ISLA) * 18))
+  return (
+    <mesh position={[x, 0.015, z]} rotation-x={-Math.PI / 2} receiveShadow>
+      <circleGeometry args={[r, 40]} />
+      <meshStandardMaterial color="#9fd77f" map={pasto} roughness={0.95} />
+    </mesh>
+  )
+}
+
 function Isla() {
+  const pasto = useTextura(texturaPasto, 18)
   return (
     <group>
       <mesh rotation-x={-Math.PI / 2} receiveShadow>
-        <circleGeometry args={[RADIO_ISLA, 72]} />
-        <meshStandardMaterial color="#b3db8c" roughness={0.95} />
+        <circleGeometry args={[RADIO_ISLA, 96]} />
+        <meshStandardMaterial color="#b3db8c" map={pasto} roughness={0.95} />
       </mesh>
       <mesh position={[0, -0.25, 0]}>
         <cylinderGeometry args={[RADIO_ISLA, RADIO_ISLA, 0.5, 72]} />
@@ -182,12 +205,26 @@ function Avenida({ eje, valor, ancho }) {
     return Array.from({ length: n }, (_, i) => -largo / 2 + 1 + i * 2)
   }, [largo])
   const cruzaRio = vertical || Math.abs(valor - RIO.z) < 0.1
+  const asfalto = useMemo(() => {
+    const t = texturaAsfalto().clone()
+    t.repeat.set(ancho / 1.5, largo / 1.5)
+    t.needsUpdate = true
+    return t
+  }, [ancho, largo])
+  useLayoutEffect(() => () => asfalto.dispose(), [asfalto])
   return (
     <group position={vertical ? [valor, 0, 0] : [0, 0, valor]} rotation-y={vertical ? 0 : Math.PI / 2}>
       <mesh position={[0, 0.03, 0]} rotation-x={-Math.PI / 2} receiveShadow>
         <planeGeometry args={[ancho, largo]} />
-        <meshStandardMaterial color="#d6dbe5" />
+        <meshStandardMaterial color="#9aa4b6" map={asfalto} roughness={0.9} />
       </mesh>
+      {/* Banquetas a los lados */}
+      {[-1, 1].map((lado) => (
+        <mesh key={lado} position={[lado * (ancho / 2 - 0.13), 0.045, 0]} rotation-x={-Math.PI / 2} receiveShadow>
+          <planeGeometry args={[0.26, largo]} />
+          <meshStandardMaterial color="#eef1f6" roughness={0.8} />
+        </mesh>
+      ))}
       {lineas.map((p) => (
         <mesh key={p} position={[0, 0.04, p]} rotation-x={-Math.PI / 2}>
           <planeGeometry args={[0.14, 0.9]} />
@@ -248,6 +285,7 @@ function EdificiosRelleno({ sombras }) {
 function Arboles({ sombras }) {
   const copas = useRef()
   const troncos = useRef()
+  const manchas = useRef()
   useLayoutEffect(() => {
     ARBOLES.forEach((a, i) => {
       temp.rotation.set(0, i, 0)
@@ -259,8 +297,15 @@ function Arboles({ sombras }) {
       temp.position.set(a.x, 0.35 * a.s, a.z)
       temp.updateMatrix()
       troncos.current.setMatrixAt(i, temp.matrix)
+      if (manchas.current) {
+        temp.position.set(a.x + 0.25, 0.02, a.z + 0.2)
+        temp.rotation.set(-Math.PI / 2, 0, 0)
+        temp.updateMatrix()
+        manchas.current.setMatrixAt(i, temp.matrix)
+      }
     })
-    for (const m of [copas, troncos]) {
+    for (const m of [copas, troncos, manchas]) {
+      if (!m.current) continue
       m.current.instanceMatrix.needsUpdate = true
       if (m.current.instanceColor) m.current.instanceColor.needsUpdate = true
       m.current.computeBoundingSphere()
@@ -276,6 +321,12 @@ function Arboles({ sombras }) {
         <cylinderGeometry args={[0.12, 0.16, 0.7, 6]} />
         <meshStandardMaterial color="#9a6b43" />
       </instancedMesh>
+      {!sombras && (
+        <instancedMesh ref={manchas} args={[undefined, undefined, ARBOLES.length]}>
+          <circleGeometry args={[0.85, 20]} />
+          <meshBasicMaterial color="#2f5d2a" transparent opacity={0.18} depthWrite={false} />
+        </instancedMesh>
+      )}
     </group>
   )
 }
@@ -322,6 +373,7 @@ function Nubes() {
 function cinta(ancho, elevacion, colorEn) {
   const posiciones = []
   const colores = []
+  const uvs = []
   const indices = []
   const n = MUESTRAS.length - 1
   MUESTRAS.forEach((p, i) => {
@@ -334,6 +386,8 @@ function cinta(ancho, elevacion, colorEn) {
     posiciones.push(p.x + (nx * ancho) / 2, y, p.z + (nz * ancho) / 2, p.x - (nx * ancho) / 2, y, p.z - (nz * ancho) / 2)
     color.set(colorEn(u))
     colores.push(color.r, color.g, color.b, color.r, color.g, color.b)
+    const v = (u * LARGO_CAMINO) / ancho // la textura no se estira a lo largo
+    uvs.push(0, v, 1, v)
     if (i < n) {
       const a = i * 2
       indices.push(a, a + 2, a + 1, a + 1, a + 2, a + 3)
@@ -342,6 +396,7 @@ function cinta(ancho, elevacion, colorEn) {
   const g = new BufferGeometry()
   g.setAttribute('position', new Float32BufferAttribute(posiciones, 3))
   g.setAttribute('color', new Float32BufferAttribute(colores, 3))
+  g.setAttribute('uv', new Float32BufferAttribute(uvs, 2))
   g.setIndex(indices)
   g.computeVertexNormals()
   return g
@@ -356,6 +411,7 @@ export function Camino({ uDesde, uHasta }) {
   const centro = useMemo(() => cinta(1.5, 0.05, (u) => (u <= uHasta + 0.004 ? COLORES.naranja : '#ebc2a5')), [uHasta])
   useLayoutEffect(() => () => borde.dispose(), [borde])
   useLayoutEffect(() => () => centro.dispose(), [centro])
+  const adoquin = useMemo(() => texturaAdoquin(), [])
 
   return (
     <group>
@@ -363,7 +419,7 @@ export function Camino({ uDesde, uHasta }) {
         <meshStandardMaterial vertexColors side={DoubleSide} />
       </mesh>
       <mesh geometry={centro} receiveShadow>
-        <meshStandardMaterial vertexColors side={DoubleSide} />
+        <meshStandardMaterial vertexColors map={adoquin} side={DoubleSide} roughness={0.85} />
       </mesh>
       {uHasta > uDesde && <PuntosGuia uDesde={uDesde} uHasta={uHasta} />}
     </group>

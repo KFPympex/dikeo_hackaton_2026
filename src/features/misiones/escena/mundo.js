@@ -216,8 +216,26 @@ function enPuenteCamino(x, z, margenLargo = 0) {
 const enPuenteAvenida = (x, z) =>
   AV_VERTICAL && Math.abs(x - AV_VERTICAL.valor) < AV_VERTICAL.ancho / 2 + 0.1 && Math.abs(z - RIO.z) < (RIO.ancho + 1) / 2
 
+/**
+ * Autos en movimiento: Vida.jsx los actualiza cada cuadro ({ x, z, c, s } =
+ * centro y giro). Sirven para que DIKEO no los atraviese.
+ */
+export const autosVivos = []
+const AUTO = { hx: 0.4, hz: 0.7 } // medio ancho y medio largo de la carrocería
+
+/** ¿Choca DIKEO (radio r) con algún auto en (x, z)? */
+export function chocaConAuto(x, z, r = 0.45) {
+  for (const k of autosVivos) {
+    const dx = x - k.x
+    const dz = z - k.z
+    if (Math.abs(dx * k.c - dz * k.s) < AUTO.hx + r && Math.abs(dx * k.s + dz * k.c) < AUTO.hz + r) return true
+  }
+  return false
+}
+
 /** ¿DIKEO (radio r) cabe en (x, z)? */
 export function puedePisar(x, z, r = 0.45) {
+  if (chocaConAuto(x, z, r)) return false
   if (Math.hypot(x, z) > RADIO_ISLA - 1.1) return false
   if (Math.abs(z - RIO.z) < RIO.ancho / 2 && !enPuenteCamino(x, z) && !enPuenteAvenida(x, z)) return false
   for (const k of COLISIONES.cajas) {

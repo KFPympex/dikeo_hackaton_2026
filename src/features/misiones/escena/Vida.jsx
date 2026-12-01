@@ -2,7 +2,7 @@ import { useFrame } from '@react-three/fiber'
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import { Color, Object3D } from 'three'
 import { COLORES } from '../zonas'
-import { AVENIDAS, curva, distanciaAlCamino, MUESTRAS, PARQUES, RADIO_ISLA, RIO } from './mundo'
+import { autosVivos, AVENIDAS, curva, distanciaAlCamino, MUESTRAS, PARQUES, posDikeo, RADIO_ISLA, RIO } from './mundo'
 
 const temp = new Object3D()
 const color = new Color()
@@ -150,6 +150,7 @@ const N_AUTOS = 8
 function Autos() {
   const carrocerias = useRef()
   const cabinas = useRef()
+  const faros = useRef()
   const autos = useMemo(() => {
     const azar = azarCon(3)
     return Array.from({ length: N_AUTOS }, (_, i) => {
@@ -165,36 +166,83 @@ function Autos() {
       }
     })
   }, [])
+  // Estado de cada auto: distancia recorrida en su avenida y velocidad actual
+  const estadoRef = useRef(null)
 
   useLayoutEffect(() => {
     autos.forEach((a, i) => {
       carrocerias.current.setColorAt(i, color.set(a.color))
     })
     carrocerias.current.instanceColor.needsUpdate = true
+    autosVivos.length = 0
+    return () => {
+      autosVivos.length = 0
+    }
   }, [autos])
 
-  useFrame(({ clock }) => {
+  useFrame((_, dt) => {
+    const delta = Math.min(dt, 0.05)
+    // Se crea en el primer cuadro (fuera del render de React)
+    if (!estadoRef.current) estadoRef.current = autos.map((a) => ({ d: (a.fase - 0.5) * a.largo, v: a.vel }))
+    const estado = estadoRef.current
     autos.forEach((a, i) => {
-      const k = ((clock.elapsedTime * a.vel) / a.largo + a.fase) % 1
-      const d = (k - 0.5) * a.largo * a.sentido
-      const carril = 0.55 * a.sentido
+      const e = estado[i]
       const vertical = a.av.eje === 'x'
-      const x = vertical ? a.av.valor + carril : d
-      const z = vertical ? d : a.av.valor - carril
+      const carril = 0.55 * a.sentido
+      const x = vertical ? a.av.valor + carril : e.d
+      const z = vertical ? e.d : a.av.valor - carril
+
+      // ¿DIKEO está delante, en su carril? Frena y espera a que pase
+      const dx = posDikeo.x - x
+      const dz = posDikeo.z - z
+      const delante = (vertical ? dz : dx) * a.sentido
+      const lateral = Math.abs(vertical ? dx : dz)
+      let frenar = delante > -0.5 && delante < 3 && lateral < 1.05
+      // ¿Hay otro auto muy cerca delante en el mismo carril?
+      if (!frenar) {
+        for (let j = 0; j < autos.length; j++) {
+          const b = autos[j]
+          if (j === i || b.av !== a.av || b.sentido !== a.sentido) continue
+          const hueco = (estado[j].d - e.d) * a.sentido
+          if (hueco > 0 && hueco < 2.2) {
+            frenar = true
+            break
+          }
+        }
+      }
+      const objetivo = frenar ? 0 : a.vel
+      e.v += (objetivo - e.v) * (1 - Math.exp(-delta * (frenar ? 10 : 2.2)))
+      e.d += e.v * delta * a.sentido
+      // Al llegar a la orilla de la isla vuelve a entrar por el otro lado
+      if (e.d > a.largo / 2) e.d -= a.largo
+      else if (e.d < -a.largo / 2) e.d += a.largo
+
+      const nx = vertical ? a.av.valor + carril : e.d
+      const nz = vertical ? e.d : a.av.valor - carril
       const rot = vertical ? (a.sentido > 0 ? 0 : Math.PI) : a.sentido > 0 ? Math.PI / 2 : -Math.PI / 2
       // En el puente de la avenida sube un poco
-      const y = vertical && Math.abs(z - RIO.z) < (RIO.ancho + 1) / 2 ? 0.2 : 0.03
-      temp.position.set(x, y + 0.28, z)
+      const y = vertical && Math.abs(nz - RIO.z) < (RIO.ancho + 1) / 2 ? 0.2 : 0.03
+      temp.position.set(nx, y + 0.28, nz)
       temp.rotation.set(0, rot, 0)
       temp.scale.set(1, 1, 1)
       temp.updateMatrix()
       carrocerias.current.setMatrixAt(i, temp.matrix)
-      temp.position.set(x, y + 0.6, z)
+      temp.position.set(nx, y + 0.6, nz)
       temp.updateMatrix()
       cabinas.current.setMatrixAt(i, temp.matrix)
+      // Faros delanteros (dos por auto)
+      for (const l of [-1, 1]) {
+        temp.position.set(nx, y + 0.3, nz)
+        temp.translateZ(0.66)
+        temp.translateX(l * 0.22)
+        temp.updateMatrix()
+        faros.current.setMatrixAt(i * 2 + (l > 0 ? 1 : 0), temp.matrix)
+      }
+      autosVivos[i] = { x: nx, z: nz, c: Math.cos(rot), s: Math.sin(rot) }
     })
     carrocerias.current.instanceMatrix.needsUpdate = true
     cabinas.current.instanceMatrix.needsUpdate = true
+    faros.current.instanceMatrix.needsUpdate = true
   })
 
   return (
@@ -206,6 +254,10 @@ function Autos() {
       <instancedMesh ref={cabinas} args={[undefined, undefined, N_AUTOS]} frustumCulled={false}>
         <boxGeometry args={[0.6, 0.3, 0.7]} />
         <meshStandardMaterial color="#cfe6ff" roughness={0.15} />
+      </instancedMesh>
+      <instancedMesh ref={faros} args={[undefined, undefined, N_AUTOS * 2]} frustumCulled={false}>
+        <boxGeometry args={[0.14, 0.08, 0.02]} />
+        <meshBasicMaterial color="#fff6c8" />
       </instancedMesh>
     </group>
   )
