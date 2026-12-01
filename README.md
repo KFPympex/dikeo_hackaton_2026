@@ -44,7 +44,7 @@ npm run dev                  # http://localhost:5173
 ### 2. Supabase (lo hace UNA persona: el líder técnico)
 1. Crear el proyecto en [supabase.com](https://supabase.com).
 2. **SQL Editor** → pegar y ejecutar `supabase/migrations/20261130000000_init.sql`.
-3. **SQL Editor** → pegar y ejecutar `supabase/seed.sql`.
+3. **SQL Editor** → pegar y ejecutar `supabase/migrations/20261202000000_limpieza_dikeo.sql` (deja solo `profiles` y `game_progress`).
 4. Compartir la URL y la anon key con el equipo (Project Settings → API).
 
 ### 3. Edge Function (IA con Groq, opcional)
@@ -88,8 +88,8 @@ src/
 public/img/                  # DIKEO ilustrado (principal, saluda, curioso, duerme)
 
 supabase/
-├── migrations/              # esquema, RLS y RPCs (registrar_partida suma XP)
-├── seed.sql                 # datos de ejemplo
+├── migrations/              # profiles, game_progress y registrar_partida (suma XP)
+├── seed.sql                 # (vacío: el progreso se crea al jugar)
 └── functions/
     ├── _shared/             # cors.ts, groq.ts
     └── mediador/            # IA de la misión bonus "Modo Mediador"

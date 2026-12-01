@@ -4,7 +4,7 @@ import { isSupabaseConfigured, supabase } from '@/lib/supabase'
 const AuthContext = createContext(null)
 
 /**
- * Expone la sesión y el perfil (rol, alias, xp) a toda la app.
+ * Expone la sesión y el perfil (alias, xp) a toda la app.
  * Uso: const { user, profile, signOut } = useAuth()
  */
 export function AuthProvider({ children }) {
@@ -32,7 +32,7 @@ export function AuthProvider({ children }) {
     if (!userId) return
     supabase
       .from('profiles')
-      .select('id, alias, role, xp')
+      .select('id, alias, xp')
       .eq('id', userId)
       .single()
       .then(({ data }) => setProfile(data))
@@ -45,11 +45,10 @@ export function AuthProvider({ children }) {
     session,
     user: session?.user ?? null,
     profile: perfilActual,
-    role: perfilActual?.role ?? 'ciudadano',
     loading,
     refreshProfile: async () => {
       if (!userId) return
-      const { data } = await supabase.from('profiles').select('id, alias, role, xp').eq('id', userId).single()
+      const { data } = await supabase.from('profiles').select('id, alias, xp').eq('id', userId).single()
       setProfile(data)
     },
     signOut: () => supabase.auth.signOut(),
