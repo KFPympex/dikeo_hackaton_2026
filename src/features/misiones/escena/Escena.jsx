@@ -1,7 +1,7 @@
 import { Environment, Lightformer, OrbitControls, PerformanceMonitor } from '@react-three/drei'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { BackSide, Color, Vector3 } from 'three'
+import { BackSide, Color, ShaderChunk, Vector3 } from 'three'
 import { CapaHtml } from './capa'
 import Ciudad, { Camino } from './Ciudad'
 import Dikeo3D from './Dikeo3D'
@@ -9,6 +9,15 @@ import { Zona3D } from './Edificios'
 import { escucharTeclado } from './entrada'
 import Vida from './Vida'
 import { LARGO_CAMINO, posDikeo, U_INICIO, U_ZONAS } from './mundo'
+
+// Sombras estables: three r187 rota las muestras de sus sombras PCF con un ruido que
+// depende del pixel de la pantalla. En las orillas de las sombras (árboles, faroles)
+// eso se ve como rayas que aparecen, desaparecen y "nadan" al mover la cámara o a
+// DIKEO. Con un giro fijo las orillas quedan suaves y quietas.
+ShaderChunk.shadowmap_pars_fragment = ShaderChunk.shadowmap_pars_fragment.replaceAll(
+  'float phi = interleavedGradientNoise( gl_FragCoord.xy ) * PI2;',
+  'float phi = 0.7;',
+)
 
 // DIKEO espera un poco después de la puerta para no tapar el edificio
 const U_DIKEO = U_ZONAS.map((u) => Math.min(u + 2.4 / LARGO_CAMINO, 1))
@@ -138,7 +147,7 @@ const Escena = forwardRef(function Escena(
       <Canvas
         frameloop={frameloop}
         dpr={dpr}
-        shadows={calidad.sombras}
+        shadows={calidad.sombras ? 'percentage' : false}
         flat
         camera={{ fov: 40, position: [36, 34, 36], near: 1, far: 260 }}
         gl={{ antialias: true, stencil: true, powerPreference: 'high-performance' }}
@@ -175,6 +184,7 @@ const Escena = forwardRef(function Escena(
           // en el pasto y las paredes que parpadean cuando algo se mueve
           shadow-bias={-0.0004}
           shadow-normalBias={0.045}
+          shadow-radius={2}
         />
 
         <Ciudad sombras={calidad.sombras} />
