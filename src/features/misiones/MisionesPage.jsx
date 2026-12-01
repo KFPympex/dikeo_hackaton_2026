@@ -1,12 +1,13 @@
 import confetti from 'canvas-confetti'
-import { Box, Layers, LocateFixed, Minus, Plus, RotateCcw, RotateCw, Sparkles, Trophy } from 'lucide-react'
-import { AnimatePresence } from 'motion/react'
+import { ArrowUp, Box, DoorOpen, Gamepad2, Layers, LocateFixed, Map as MapIcon, Minus, Plus, RotateCcw, RotateCw, Sparkles, Trophy } from 'lucide-react'
+import { AnimatePresence, motion } from 'motion/react'
 import { Component, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { cx, Mascota } from '@/components/ui'
 import { useAuth } from '@/context/AuthProvider'
 import Mapa2D from './components/Mapa2D'
 import PanelZona from './components/PanelZona'
+import { entrada } from './escena/entrada'
 import { ETIQUETA_ESTADO, ICONOS } from './escena/iconos'
 import { guardarVisto, leerVisto, useProgresoMisiones } from './progreso'
 import { CONSEJOS } from './zonas'
@@ -69,6 +70,13 @@ export default function MisionesPage() {
   const usar3D = vista === '3d' && webgl && !fallo3D
   const escena = useRef()
 
+  // ---- Exploración libre (WASD / joystick) ----
+  const tactil = useMemo(() => window.matchMedia?.('(pointer: coarse)').matches ?? false, [])
+  const [explorando, setExplorando] = useState(false)
+  const [cerca, setCerca] = useState(null) // zona junto a la que está DIKEO
+  const zonaCerca = zonas.find((z) => z.id === cerca) ?? null
+  const empezarExplorar = useCallback(() => setExplorando(true), [])
+
   // ---- DIKEO: dónde estaba la última vez y a dónde debe caminar ----
   const [dikeo, setDikeo] = useState(null) // { desde, hacia }
   const [aviso, setAviso] = useState(null)
@@ -128,7 +136,22 @@ export default function MisionesPage() {
     setConsejo((i) => CONSEJOS[(CONSEJOS.indexOf(i) + 1) % CONSEJOS.length])
   }, [])
 
+  // E / Enter entra a la zona cercana · Esc cierra el panel
+  useEffect(() => {
+    const alTeclear = (e) => {
+      if (/^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(e.target?.tagName)) return
+      if ((e.code === 'KeyE' || e.code === 'Enter') && cerca && !seleccion) {
+        e.preventDefault()
+        seleccionar(cerca)
+      }
+      if (e.code === 'Escape' && seleccion) seleccionar(null)
+    }
+    window.addEventListener('keydown', alTeclear)
+    return () => window.removeEventListener('keydown', alTeclear)
+  }, [cerca, seleccion, seleccionar])
+
   const mensaje = consejo ?? mensajeDikeo(progreso, aviso)
+  const controlesTactiles = usar3D && explorando && tactil && !zonaSel
   const xp = profile?.xp ?? 0
 
   return (
@@ -155,6 +178,9 @@ export default function MisionesPage() {
                 mensaje={mensaje}
                 celebrar={celebrar}
                 onError={() => setFallo3D(true)}
+                explorando={explorando}
+                onExplorar={empezarExplorar}
+                onCerca={setCerca}
               />
             </Suspense>
           </LimiteError3D>
@@ -200,12 +226,32 @@ export default function MisionesPage() {
               zonaSel ? 'top-16 max-md:opacity-0 max-md:pointer-events-none md:right-[384px]' : 'top-16',
             )}
           >
+            <button
+              type="button"
+              onClick={() => setExplorando((v) => !v)}
+              aria-pressed={explorando}
+              title={explorando ? 'Volver a la vista del mapa' : 'Mover a DIKEO por la ciudad'}
+              className={cx(
+                'btn-juego grid size-11 place-items-center rounded-2xl text-white',
+                explorando ? 'bg-dikeo-azul [--sombra:#22356e]' : 'bg-dikeo-naranja [--sombra:#9c4a1c]',
+              )}
+            >
+              {explorando ? <MapIcon className="size-5" /> : <Gamepad2 className="size-5" />}
+              <span className="sr-only">{explorando ? 'Vista de mapa' : 'Explorar con DIKEO'}</span>
+            </button>
             {[
               { icono: Plus, etiqueta: 'Acercar', accion: () => escena.current?.zoom(0.72) },
               { icono: Minus, etiqueta: 'Alejar', accion: () => escena.current?.zoom(1.38) },
               { icono: RotateCcw, etiqueta: 'Girar a la izquierda', accion: () => escena.current?.rotar(-Math.PI / 4) },
               { icono: RotateCw, etiqueta: 'Girar a la derecha', accion: () => escena.current?.rotar(Math.PI / 4) },
-              { icono: LocateFixed, etiqueta: 'Ver toda la ciudad', accion: () => escena.current?.centrar() },
+              {
+                icono: LocateFixed,
+                etiqueta: 'Ver toda la ciudad',
+                accion: () => {
+                  setExplorando(false)
+                  escena.current?.centrar()
+                },
+              },
             ].map(({ icono: Icono, etiqueta, accion }) => (
               <button
                 key={etiqueta}
@@ -222,7 +268,7 @@ export default function MisionesPage() {
         )}
 
         {/* Mensaje de DIKEO (en celular va aquí; en pantallas grandes, sobre su cabeza) */}
-        {!zonaSel && !cargando && mensaje && (
+        {!zonaSel && !cargando && mensaje && !controlesTactiles && !zonaCerca && (
           <button
             type="button"
             onClick={tocarDikeo}
@@ -237,8 +283,72 @@ export default function MisionesPage() {
           </button>
         )}
 
+        {/* Pistas de teclado (computadora) */}
+        {usar3D && !tactil && !zonaSel && !cargando && (
+          <p className="pointer-events-none absolute top-[4.6rem] left-1/2 z-20 hidden -translate-x-1/2 items-center gap-1.5 rounded-full bg-navy/80 px-4 py-2 text-xs font-bold whitespace-nowrap text-white backdrop-blur md:flex">
+            {explorando ? (
+              <>
+                <Tecla>W</Tecla>
+                <Tecla>A</Tecla>
+                <Tecla>S</Tecla>
+                <Tecla>D</Tecla> mover · <Tecla>Shift</Tecla> correr · <Tecla>Espacio</Tecla> saltar · <Tecla>E</Tecla> entrar
+              </>
+            ) : (
+              <>
+                <Gamepad2 className="size-4 text-sol" /> Usa <Tecla>W</Tecla>
+                <Tecla>A</Tecla>
+                <Tecla>S</Tecla>
+                <Tecla>D</Tecla> o las flechas para mover a DIKEO
+              </>
+            )}
+          </p>
+        )}
+
+        {/* Entrar a la zona que DIKEO tiene enfrente */}
+        <AnimatePresence>
+          {usar3D && zonaCerca && !zonaSel && !cargando && (
+            <motion.div
+              key={zonaCerca.id}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 20 }}
+              className={cx(
+                'absolute inset-x-0 z-30 flex justify-center',
+                controlesTactiles ? 'bottom-[8.5rem]' : 'bottom-[4.8rem] sm:bottom-[5.2rem]',
+              )}
+            >
+              <button
+                type="button"
+                onClick={() => seleccionar(zonaCerca.id)}
+                className="btn-juego flex items-center gap-2 rounded-full bg-dikeo-naranja px-5 py-3 font-display text-lg font-semibold whitespace-nowrap text-white [--sombra:#9c4a1c]"
+              >
+                <DoorOpen className="size-5" /> Entrar: {zonaCerca.lugar}
+                {!tactil && <Tecla oscuro>E</Tecla>}
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Controles táctiles: joystick y salto */}
+        {controlesTactiles && (
+          <>
+            <Joystick />
+            <button
+              type="button"
+              onPointerDown={(e) => {
+                e.preventDefault()
+                entrada.saltar = true
+              }}
+              aria-label="Saltar"
+              className="btn-juego absolute right-4 bottom-6 z-20 grid size-20 touch-none place-items-center rounded-full bg-dikeo-azul text-white [--sombra:#22356e]"
+            >
+              <ArrowUp className="size-8" strokeWidth={3} />
+            </button>
+          </>
+        )}
+
         {/* Selector rápido de zonas */}
-        {!zonaSel && !cargando && (
+        {!zonaSel && !cargando && !controlesTactiles && (
           <nav aria-label="Ir a una zona" className="absolute inset-x-2 bottom-2 z-20 flex justify-center sm:bottom-3">
             <ol className="flex gap-1.5 rounded-2xl bg-white/92 p-1.5 shadow-soft backdrop-blur">
               {zonas.map((z) => {
@@ -292,7 +402,8 @@ export default function MisionesPage() {
           <h2 className="text-2xl font-bold text-navy">¿Cómo se juega?</h2>
           <ol className="mt-3 space-y-2 text-sm text-slate-600">
             <li>
-              <b className="text-navy">1.</b> Toca un edificio o su número para ver sus misiones.
+              <b className="text-navy">1.</b> Toca un edificio o su número para ver sus misiones. También puedes llevar a DIKEO
+              caminando: <b>WASD</b> o flechas en la computadora, o el botón 🎮 y el joystick en el celular.
             </li>
             <li>
               <b className="text-navy">2.</b> Completa las misiones con al menos 60 % de aciertos.
@@ -325,6 +436,80 @@ export default function MisionesPage() {
           </div>
         </Link>
       </section>
+    </div>
+  )
+}
+
+function Tecla({ children, oscuro = false }) {
+  return (
+    <kbd
+      className={cx(
+        'rounded-md px-1.5 py-0.5 font-display text-[11px] font-semibold',
+        oscuro ? 'bg-black/20 text-white' : 'bg-white/90 text-navy shadow-[0_2px_0_rgb(0_0_0/0.25)]',
+      )}
+    >
+      {children}
+    </kbd>
+  )
+}
+
+/** Joystick táctil: escribe la dirección en `entrada` (la lee la escena 3D). */
+function Joystick() {
+  const base = useRef(null)
+  const dedo = useRef(null)
+  const [perilla, setPerilla] = useState({ x: 0, y: 0 })
+
+  const mover = (e) => {
+    const r = base.current.getBoundingClientRect()
+    let dx = e.clientX - (r.left + r.width / 2)
+    let dy = e.clientY - (r.top + r.height / 2)
+    const max = r.width / 2
+    const d = Math.hypot(dx, dy)
+    if (d > max) {
+      dx *= max / d
+      dy *= max / d
+    }
+    setPerilla({ x: dx, y: dy })
+    entrada.joyX = dx / max
+    entrada.joyY = -dy / max
+  }
+  const soltar = () => {
+    dedo.current = null
+    setPerilla({ x: 0, y: 0 })
+    entrada.joyX = 0
+    entrada.joyY = 0
+  }
+  useEffect(
+    () => () => {
+      entrada.joyX = 0
+      entrada.joyY = 0
+    },
+    [],
+  )
+
+  return (
+    <div
+      ref={base}
+      role="application"
+      aria-label="Joystick: arrastra para mover a DIKEO"
+      className="absolute bottom-6 left-4 z-20 size-32 touch-none rounded-full bg-white/35 ring-4 ring-white/70 backdrop-blur-sm"
+      onPointerDown={(e) => {
+        try {
+          e.currentTarget.setPointerCapture(e.pointerId)
+        } catch {
+          /* algunos navegadores no permiten capturar: igual funciona */
+        }
+        dedo.current = e.pointerId
+        mover(e)
+      }}
+      onPointerMove={(e) => dedo.current === e.pointerId && mover(e)}
+      onPointerUp={soltar}
+      onPointerCancel={soltar}
+    >
+      <span
+        className="absolute top-1/2 left-1/2 size-14 rounded-full bg-gradient-to-br from-dikeo-naranja to-[#b85d28] shadow-lift ring-4 ring-white"
+        style={{ transform: `translate(calc(-50% + ${perilla.x}px), calc(-50% + ${perilla.y}px))` }}
+      />
     </div>
   )
 }

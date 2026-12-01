@@ -11,6 +11,43 @@ const Quiz = lazy(() => import('./games/quiz/Quiz'))
  */
 export const JUEGOS = [
   {
+    id: 'toma-de-decisiones',
+    titulo: 'Toma de Decisiones Responsables',
+    descripcion: 'Recorre 8 situaciones de la vida real, piensa en las consecuencias y elige con conciencia.',
+    tema: 'Decisiones responsables',
+    emoji: '🛤️',
+    accent: 'celeste',
+    xpMax: 100,
+    estado: 'listo',
+    ancho: 'amplio', // el juego necesita más espacio en pantalla
+    component: lazy(() => import('./games/toma-de-decisiones/TomaDeDecisiones')),
+  },
+  {
+    id: 'villa-dignidad',
+    titulo: 'Villa Dignidad',
+    descripcion: 'Recorre el barrio, escucha a tus vecinos y descubre qué derecho los protege. ¡Ayuda a las 6 personas!',
+    tema: 'Derechos humanos',
+    emoji: '🏘️',
+    accent: 'coral',
+    xpMax: 100,
+    estado: 'listo',
+    ancho: 'amplio',
+    component: lazy(() => import('./games/villa-dignidad/VillaDignidad')),
+  },
+  {
+    id: 'sopa-desigualdad',
+    titulo: 'Sopa de letras',
+    descripcion: 'Encuentra las palabras escondidas y descubre qué significa cada una.',
+    tema: 'Derechos y desigualdad',
+    emoji: '🔤',
+    accent: 'coral',
+    xpMax: 60,
+    estado: 'listo',
+    soloMision: true,
+    props: { tema: 'desigualdad' },
+    component: lazy(() => import('./games/sopa-de-letras/SopaDeLetras')),
+  },
+  {
     id: 'derecho-o-chueco',
     titulo: 'Derecho o Chueco',
     descripcion: '¿Se respeta el derecho o se viola? Desliza cada tarjeta y descúbrelo.',
@@ -57,6 +94,8 @@ export const JUEGOS = [
 
   // ---- Misiones del Mapa de Misiones (no aparecen en la lista de Juegos) ----
   ...[
+    ['quiz-decisiones', 'Preguntas: Decidir bien', 'decisiones', '🤔', 60],
+    ['quiz-desigualdad', 'Preguntas: Derechos e igualdad', 'desigualdad', '🤝', 70],
     ['quiz-justicia', 'Quiz: Acceso a la Justicia', 'justicia', '⚖️', 50],
     ['quiz-denuncias', 'Quiz: Denuncias', 'denuncias', '📣', 50],
     ['quiz-prevencion', 'Quiz: Prevención', 'prevencion', '🛡️', 60],

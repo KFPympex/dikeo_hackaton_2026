@@ -1,17 +1,19 @@
-import { OrbitControls, PerformanceMonitor } from '@react-three/drei'
+import { Environment, Lightformer, OrbitControls, PerformanceMonitor } from '@react-three/drei'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { Vector3 } from 'three'
+import { BackSide, Color, Vector3 } from 'three'
 import { CapaHtml } from './capa'
 import Ciudad, { Camino } from './Ciudad'
 import Dikeo3D from './Dikeo3D'
 import { Zona3D } from './Edificios'
-import { LARGO_CAMINO, U_INICIO, U_ZONAS } from './mundo'
+import { escucharTeclado } from './entrada'
+import Vida from './Vida'
+import { LARGO_CAMINO, posDikeo, U_INICIO, U_ZONAS } from './mundo'
 
 // DIKEO espera un poco después de la puerta para no tapar el edificio
 const U_DIKEO = U_ZONAS.map((u) => Math.min(u + 2.4 / LARGO_CAMINO, 1))
 
-const CIELO = '#bfe6ff'
+const CIELO = '#cfeaff' // color de la niebla (igual al horizonte del cielo)
 
 /** Calidad según el dispositivo: menos píxeles y sin sombras en equipos modestos. */
 function detectarCalidad() {
@@ -22,7 +24,8 @@ function detectarCalidad() {
   return {
     dprMax: Math.min(ratio, modesto ? 1.25 : 1.75),
     sombras: !modesto,
-    mapaSombra: 1024,
+    mapaSombra: 2048,
+    modesto,
   }
 }
 
@@ -75,7 +78,7 @@ function useCicloRender() {
  * pesa), solo cuando alguien abre el mapa.
  */
 const Escena = forwardRef(function Escena(
-  { zonas, actual, seleccion, onSeleccionar, dikeo, onDikeoLlega, onTocarDikeo, mensaje, celebrar, onError },
+  { zonas, actual, seleccion, onSeleccionar, dikeo, onDikeoLlega, onTocarDikeo, mensaje, celebrar, onError, explorando, onExplorar, onCerca },
   ref,
 ) {
   const calidad = useMemo(() => detectarCalidad(), [])
@@ -112,6 +115,20 @@ const Escena = forwardRef(function Escena(
     despertar()
   }, [seleccion, actual, mensaje, celebrar, despertar])
 
+  // WASD / flechas: la primera tecla activa el modo exploración
+  useEffect(() => {
+    return escucharTeclado(() => {
+      despertar()
+      onExplorar?.()
+    })
+  }, [despertar, onExplorar])
+
+  // Mientras se explora, la escena no se pausa
+  useEffect(() => {
+    if (explorando) marcarOcupado(true)
+    return () => marcarOcupado(false)
+  }, [explorando, marcarOcupado])
+
   const uHasta = U_ZONAS[actual]
   const uDesde = actual === 0 ? U_INICIO : U_ZONAS[actual - 1]
 
@@ -133,13 +150,20 @@ const Escena = forwardRef(function Escena(
         }}
       >
         <PerformanceMonitor onDecline={() => setDpr(1)} onIncline={() => setDpr(calidad.dprMax)} flipflops={3} onFallback={() => setDpr(1)} />
-        <color attach="background" args={[CIELO]} />
-        <fog attach="fog" args={[CIELO, 85, 170]} />
+        <Cielo />
+        <fog attach="fog" args={[CIELO, 90, 190]} />
 
-        <hemisphereLight args={['#ffffff', '#9cc987', 1.5]} />
+        {/* Luz suave de ambiente (reflejos) + sol cálido */}
+        <Environment resolution={64} frames={1} environmentIntensity={0.55}>
+          <Lightformer form="rect" intensity={2.4} color="#ffffff" position={[0, 8, 0]} rotation-x={Math.PI / 2} scale={[12, 12, 1]} />
+          <Lightformer form="rect" intensity={1.2} color="#ffd9b8" position={[8, 2, 4]} rotation-y={-Math.PI / 2} scale={[10, 4, 1]} />
+          <Lightformer form="rect" intensity={1} color="#bfe0ff" position={[-8, 2, -4]} rotation-y={Math.PI / 2} scale={[10, 4, 1]} />
+        </Environment>
+        <hemisphereLight args={['#eaf6ff', '#a3d38a', 1.15]} />
         <directionalLight
           position={[18, 30, 14]}
-          intensity={2.1}
+          color="#fff3df"
+          intensity={2.3}
           castShadow={calidad.sombras}
           shadow-mapSize={[calidad.mapaSombra, calidad.mapaSombra]}
           shadow-camera-left={-34}
@@ -151,6 +175,7 @@ const Escena = forwardRef(function Escena(
         />
 
         <Ciudad sombras={calidad.sombras} />
+        <Vida sombras={calidad.sombras} detalle={!calidad.modesto} />
         <Camino uDesde={uDesde} uHasta={uHasta} />
         {zonas.map((z, i) => (
           <Zona3D key={z.id} zona={z} indice={i} esActual={i === actual} seleccionada={seleccion === z.id} onSeleccionar={onSeleccionar} />
@@ -160,11 +185,13 @@ const Escena = forwardRef(function Escena(
           uObjetivo={U_DIKEO[dikeo.hacia] ?? U_INICIO}
           mensaje={seleccion ? null : mensaje}
           celebrar={celebrar}
+          explorando={explorando}
           onCaminando={marcarOcupado}
           onLlegada={onDikeoLlega}
           onTocar={onTocarDikeo}
+          onCerca={onCerca}
         />
-        <CamaraRig ref={rig} zonas={zonas} seleccion={seleccion} onMoviendo={marcarOcupado} />
+        <CamaraRig ref={rig} zonas={zonas} seleccion={seleccion} explorando={explorando} onMoviendo={marcarOcupado} />
       </Canvas>
       </CapaHtml.Provider>
     </div>
@@ -173,15 +200,45 @@ const Escena = forwardRef(function Escena(
 
 export default Escena
 
+/** Cúpula de cielo con degradado: azul arriba, claro en el horizonte, durazno abajo. */
+function Cielo() {
+  const uniforms = useMemo(
+    () => ({
+      arriba: { value: new Color('#5fb2ff') },
+      horizonte: { value: new Color(CIELO) },
+      abajo: { value: new Color('#ffe2c7') },
+    }),
+    [],
+  )
+  return (
+    <mesh scale={220} renderOrder={-1}>
+      <sphereGeometry args={[1, 32, 16]} />
+      <shaderMaterial
+        side={BackSide}
+        depthWrite={false}
+        fog={false}
+        uniforms={uniforms}
+        vertexShader={`varying vec3 vPos; void main(){ vPos = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`}
+        fragmentShader={`uniform vec3 arriba; uniform vec3 horizonte; uniform vec3 abajo; varying vec3 vPos;
+          void main(){
+            float h = vPos.y;
+            vec3 c = h > 0.0 ? mix(horizonte, arriba, pow(smoothstep(0.0, 0.75, h), 0.8)) : mix(horizonte, abajo, smoothstep(0.0, -0.35, h));
+            gl_FragColor = vec4(c, 1.0);
+          }`}
+      />
+    </mesh>
+  )
+}
+
 // ----------------------------------------------------------------------
 // Cámara: vista isométrica, vuelos suaves y controles táctiles
 // ----------------------------------------------------------------------
 
 const ARRIBA = new Vector3(0, 1, 0)
-const DIST_MIN = 12
+const DIST_MIN = 8
 const DIST_MAX = 125
 
-const CamaraRig = forwardRef(function CamaraRig({ zonas, seleccion, onMoviendo }, ref) {
+const CamaraRig = forwardRef(function CamaraRig({ zonas, seleccion, explorando, onMoviendo }, ref) {
   const controles = useRef()
   const { camera, size } = useThree()
   const destino = useRef(null)
@@ -241,6 +298,16 @@ const CamaraRig = forwardRef(function CamaraRig({ zonas, seleccion, onMoviendo }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [seleccion])
 
+  // Al explorar (o al cerrar el panel mientras se explora) la cámara va con DIKEO
+  useEffect(() => {
+    if (!explorando || seleccion || !controles.current) return
+    const target = posDikeo.clone().add(new Vector3(0, 1.2, 0))
+    const haciaCamara = camera.position.clone().sub(controles.current.target).setY(0).normalize()
+    const pos = target.clone().addScaledVector(haciaCamara, angosto ? 12 : 11).add(new Vector3(0, angosto ? 17 : 14, 0))
+    volar(target, pos)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [explorando, seleccion])
+
   useImperativeHandle(ref, () => ({
     zoom(factor) {
       const c = controles.current
@@ -259,9 +326,25 @@ const CamaraRig = forwardRef(function CamaraRig({ zonas, seleccion, onMoviendo }
     },
   }))
 
+  const seguir = useMemo(() => new Vector3(), [])
   useFrame((_, dt) => {
     const d = destino.current
-    if (!d || !controles.current) return
+    if (!controles.current) return
+    // Seguir a DIKEO: se mueven juntos la cámara y su centro (se conserva el giro del usuario)
+    if (explorando && !seleccion) {
+      const t = controles.current.target
+      seguir.copy(posDikeo).setY(posDikeo.y + 1.2).sub(d ? d.target : t)
+      seguir.multiplyScalar(1 - Math.exp(-Math.min(dt, 0.05) * 7))
+      if (d) {
+        d.target.add(seguir)
+        d.pos.add(seguir)
+      } else {
+        t.add(seguir)
+        camera.position.add(seguir)
+        controles.current.update()
+      }
+    }
+    if (!d) return
     const k = 1 - Math.exp(-Math.min(dt, 0.05) * 4.5)
     camera.position.lerp(d.pos, k)
     controles.current.target.lerp(d.target, k)

@@ -4,6 +4,112 @@
  * Pareja D: si cambian un dato legal, verifiquen la fuente oficial.
  */
 export const BANCOS = {
+  decisiones: [
+    {
+      pregunta: '¿Qué es tomar una decisión responsable?',
+      opciones: [
+        'Hacer lo que todos hacen para no quedar mal',
+        'Pensar en las consecuencias y elegir lo que te cuida a ti y a los demás',
+        'Decidir rápido sin pensar',
+      ],
+      correcta: 1,
+      explicacion: 'Decidir con responsabilidad es detenerte, pensar qué puede pasar y elegir lo mejor para ti y para otras personas.',
+    },
+    {
+      pregunta: 'Tus amigos te presionan para hacer un reto peligroso. ¿Cuál es el primer paso?',
+      opciones: ['Hacerlo rápido para terminar', 'Hacer una pausa y pensar si hay riesgo', 'Grabarlo para redes'],
+      correcta: 1,
+      explicacion: 'Una pausa de unos segundos te ayuda a no actuar por presión y a ver los riesgos.',
+    },
+    {
+      pregunta: '¿Cuál es una forma asertiva de decir que no?',
+      opciones: ['"Prefiero no hacerlo, me voy"', '"¡Eres un tonto por pedírmelo!"', 'Quedarte callado y hacerlo'],
+      correcta: 0,
+      explicacion: 'Ser asertivo es decir lo que piensas con firmeza y respeto, sin agredir.',
+    },
+    {
+      pregunta: 'Antes de decidir, ¿qué te conviene preguntarte?',
+      opciones: ['¿Qué dirán los demás?', '¿Qué puede pasar después y a quién puede afectar?', '¿Cuántos likes tendré?'],
+      correcta: 1,
+      explicacion: 'Pensar en las consecuencias para ti y para otros es la clave de una buena decisión.',
+    },
+    {
+      pregunta: 'Si no sabes qué hacer en una situación difícil, ¿qué es mejor?',
+      opciones: ['Pedir consejo a una persona adulta de confianza', 'Elegir al azar', 'No contarle a nadie'],
+      correcta: 0,
+      explicacion: 'Pedir ayuda también es una decisión responsable: no tienes que resolver todo solo.',
+    },
+    {
+      pregunta: 'Alguien en internet te pide tu ubicación. ¿Qué decisión te cuida?',
+      opciones: ['Mandarla para que deje de insistir', 'No enviarla, bloquear y avisar a un adulto', 'Publicarla en tu perfil'],
+      correcta: 1,
+      explicacion: 'Tus datos personales son tuyos: protegerlos es decidir con responsabilidad.',
+    },
+  ],
+
+  desigualdad: [
+    {
+      pregunta: '¿Qué significa que todas las personas tenemos los mismos derechos?',
+      opciones: [
+        'Que solo algunos pueden ir a la escuela',
+        'Que nadie vale más que otra persona y todos merecemos respeto',
+        'Que los adultos tienen más derechos que los niños',
+      ],
+      correcta: 1,
+      explicacion: 'Los derechos humanos son para todas las personas, sin importar su edad, origen o apariencia.',
+    },
+    {
+      pregunta: '¿Qué es la desigualdad?',
+      opciones: [
+        'Cuando unas personas tienen menos oportunidades que otras por cosas injustas',
+        'Cuando todos tienen lo mismo',
+        'Cuando alguien gana un juego',
+      ],
+      correcta: 0,
+      explicacion: 'Hay desigualdad cuando por pobreza, origen, género u otra razón alguien no puede ejercer sus derechos.',
+    },
+    {
+      pregunta: 'A una niña no la dejan jugar futbol "por ser niña". ¿Qué es eso?',
+      opciones: ['Una regla normal', 'Discriminación por género', 'Un premio'],
+      correcta: 1,
+      explicacion: 'Nadie debe quedarse fuera de una actividad por ser niña o niño: todos tenemos el mismo derecho a jugar.',
+    },
+    {
+      pregunta: '¿Cuál es la diferencia entre igualdad y equidad?',
+      opciones: [
+        'Son exactamente lo mismo',
+        'Equidad es dar a cada quien lo que necesita para tener las mismas oportunidades',
+        'Equidad es darle todo a una sola persona',
+      ],
+      correcta: 1,
+      explicacion: 'Igualdad es dar lo mismo a todos; equidad es ayudar más a quien lo necesita para que todos lleguen a la meta.',
+    },
+    {
+      pregunta: 'En tu salón llega un compañero que habla una lengua indígena. ¿Qué haces?',
+      opciones: ['Burlarte de cómo habla', 'Incluirlo y aprender palabras de su lengua', 'Ignorarlo'],
+      correcta: 1,
+      explicacion: 'La diversidad nos enriquece. Incluir a todas las personas es una forma de combatir la desigualdad.',
+    },
+    {
+      pregunta: '¿Qué artículo de la Constitución prohíbe la discriminación?',
+      opciones: ['Artículo 1', 'Artículo 50', 'Artículo 115'],
+      correcta: 0,
+      explicacion: 'El artículo 1 prohíbe discriminar por origen, género, edad, discapacidad, condición social y más.',
+    },
+    {
+      pregunta: 'Una escuela no tiene rampa y un niño en silla de ruedas no puede entrar. ¿Qué derecho se afecta?',
+      opciones: ['Ninguno', 'Su derecho a la educación y a la inclusión', 'Solo su derecho a jugar'],
+      correcta: 1,
+      explicacion: 'Los espacios deben ser accesibles para que todas las personas puedan estudiar y participar.',
+    },
+    {
+      pregunta: 'Si ves que discriminan a alguien, ¿qué puedes hacer?',
+      opciones: ['Reírte con los demás', 'Apoyarlo y contarlo a una persona adulta o a una institución', 'Grabarlo y subirlo'],
+      correcta: 1,
+      explicacion: 'Apoyar a la persona y avisar a quien puede ayudar (como CONAPRED o tu escuela) frena la discriminación.',
+    },
+  ],
+
   justicia: [
     {
       pregunta: '¿Qué significa "acceso a la justicia"?',

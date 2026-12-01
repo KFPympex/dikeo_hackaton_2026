@@ -1,39 +1,63 @@
-import { Html, useCursor } from '@react-three/drei'
+import { Html, RoundedBox, useCursor } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
-import { useEffect, useRef, useState } from 'react'
-import { Vector3 } from 'three'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { GreaterDepth, LatheGeometry, Vector2, Vector3 } from 'three'
 import { COLORES_DIKEO } from '../components/DikeoAvatar'
+import { ZONAS } from '../zonas'
 import { useCapaHtml } from './capa'
-import { curva, LARGO_CAMINO, puntoCamino } from './mundo'
+import { entrada, leerEntrada } from './entrada'
+import { alturaSuelo, curva, LARGO_CAMINO, posDikeo, puedePisar, puntoCamino } from './mundo'
 
-const VELOCIDAD = 3.4 // unidades por segundo
+const VEL_CAMINO = 3.4 // unidades por segundo en las animaciones automáticas
+const VEL_CAMINAR = 4.6
+const VEL_CORRER = 8
+const GRAVEDAD = 22
+
 const pos = new Vector3()
 const tangente = new Vector3()
+const adelante = new Vector3()
+const deseada = new Vector3()
 
 /** Ángulo más corto entre dos rotaciones. */
 const difAngulo = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a))
 
 /**
- * DIKEO en 3D, hecho con geometría simple (pocos polígonos).
- * Camina por el camino desde `uInicial` hasta `uObjetivo`; cuando está
- * quieto, voltea hacia la cámara, parpadea y "respira".
+ * DIKEO en 3D.
+ *  - Modo "camino": camina solo por el camino naranja (al desbloquear una zona).
+ *  - Modo "libre": lo controla el jugador con WASD / flechas o el joystick.
+ * Cuando está cerca de una zona avisa con `onCerca(zonaId)`.
  */
-export default function Dikeo3D({ uInicial, uObjetivo, mensaje, onLlegada, onCaminando, onTocar, celebrar }) {
+export default function Dikeo3D({ uInicial, uObjetivo, explorando, mensaje, onLlegada, onCaminando, onTocar, onCerca, celebrar }) {
   const raiz = useRef()
   const cuerpo = useRef()
   const ojos = useRef()
   const brazos = useRef()
   const antena = useRef()
   const u = useRef(uInicial)
+  const modo = useRef('camino')
+  const vel = useRef(new Vector3())
+  const altura = useRef(0) // altura del salto sobre el suelo
+  const velY = useRef(0)
   const angulo = useRef(0)
-  const salto = useRef(0)
+  const salto = useRef(0) // animación de festejo
+  const quieto = useRef(0) // segundos sin moverse
+  const cercaDe = useRef(null)
+  const reloj = useRef(0)
   const [caminando, setCaminando] = useState(uInicial !== uObjetivo)
+  const [moviendose, setMoviendose] = useState(false)
   const [hover, setHover] = useState(false)
   useCursor(hover)
   const capa = useCapaHtml()
 
+  // Posición inicial
+  useEffect(() => {
+    puntoCamino(u.current, pos)
+    posDikeo.copy(pos)
+  }, [])
+
   useEffect(() => {
     const mueve = Math.abs(u.current - uObjetivo) > 0.0005
+    if (mueve) modo.current = 'camino'
     setCaminando(mueve)
     onCaminando?.(mueve)
   }, [uObjetivo, onCaminando])
@@ -45,65 +69,161 @@ export default function Dikeo3D({ uInicial, uObjetivo, mensaje, onLlegada, onCam
   useFrame(({ clock, camera }, dt) => {
     const tiempo = clock.elapsedTime
     const delta = Math.min(dt, 0.05)
-    const falta = uObjetivo - u.current
-    const avanza = Math.abs(falta) > 0.0005
+    const pedido = leerEntrada()
+    const quiereMover = explorando && Math.hypot(pedido.x, pedido.y) > 0.08
+    const enDestino = Math.abs(uObjetivo - u.current) <= 0.0005
+    let velocidad = 0
 
-    if (avanza) {
-      const paso = Math.sign(falta) * Math.min(Math.abs(falta), (delta * VELOCIDAD) / LARGO_CAMINO)
-      u.current += paso
-      if (Math.abs(uObjetivo - u.current) <= 0.0005) {
-        u.current = uObjetivo
+    // ---------------- Modo camino ----------------
+    if (modo.current === 'camino') {
+      const falta = uObjetivo - u.current
+      if (!enDestino && quiereMover) {
+        // El jugador toma el control a mitad de la caminata
+        modo.current = 'libre'
         setCaminando(false)
         onCaminando?.(false)
-        salto.current = 1
         onLlegada?.()
+      } else if (!enDestino) {
+        const paso = Math.sign(falta) * Math.min(Math.abs(falta), (delta * VEL_CAMINO) / LARGO_CAMINO)
+        u.current += paso
+        puntoCamino(u.current, pos)
+        curva.getTangentAt(Math.min(Math.max(u.current, 0), 1), tangente)
+        const objetivo = Math.atan2(tangente.x * Math.sign(falta), tangente.z * Math.sign(falta))
+        angulo.current += difAngulo(angulo.current, objetivo) * (1 - Math.exp(-delta * 8))
+        velocidad = VEL_CAMINO
+        if (Math.abs(uObjetivo - u.current) <= 0.0005) {
+          u.current = uObjetivo
+          setCaminando(false)
+          onCaminando?.(false)
+          salto.current = 1
+          onLlegada?.()
+        }
+      } else if (quiereMover) {
+        modo.current = 'libre'
       }
     }
 
-    puntoCamino(u.current, pos)
-    raiz.current.position.copy(pos)
+    // ---------------- Modo libre ----------------
+    if (modo.current === 'libre') {
+      if (quiereMover) {
+        // Adelante = hacia donde mira la cámara (proyectado al piso)
+        camera.getWorldDirection(adelante).setY(0).normalize()
+        deseada.set(-adelante.z, 0, adelante.x).multiplyScalar(pedido.x).addScaledVector(adelante, pedido.y)
+        deseada.multiplyScalar(pedido.correr ? VEL_CORRER : VEL_CAMINAR)
+        vel.current.lerp(deseada, 1 - Math.exp(-delta * 10))
+      } else {
+        vel.current.multiplyScalar(Math.exp(-delta * 12))
+      }
 
-    // Orientación: hacia donde camina, o hacia la cámara si está quieto
-    let objetivoAngulo
-    if (avanza) {
-      curva.getTangentAt(Math.min(Math.max(u.current, 0), 1), tangente)
-      objetivoAngulo = Math.atan2(tangente.x * Math.sign(falta), tangente.z * Math.sign(falta))
-    } else {
-      objetivoAngulo = Math.atan2(camera.position.x - pos.x, camera.position.z - pos.z)
+      const nx = pos.x + vel.current.x * delta
+      const nz = pos.z + vel.current.z * delta
+      // Choques: intenta el movimiento completo y si no, se desliza por un eje
+      if (puedePisar(nx, nz)) pos.set(nx, pos.y, nz)
+      else if (puedePisar(nx, pos.z)) pos.x = nx
+      else if (puedePisar(pos.x, nz)) pos.z = nz
+      else vel.current.set(0, 0, 0)
+
+      const suelo = alturaSuelo(pos.x, pos.z)
+      pos.y += (suelo - pos.y) * (1 - Math.exp(-delta * 14))
+
+      velocidad = Math.hypot(vel.current.x, vel.current.z)
+      if (velocidad > 0.4) {
+        angulo.current += difAngulo(angulo.current, Math.atan2(vel.current.x, vel.current.z)) * (1 - Math.exp(-delta * 12))
+      }
     }
-    angulo.current += difAngulo(angulo.current, objetivoAngulo) * (1 - Math.exp(-delta * 8))
-    raiz.current.rotation.y = angulo.current
 
-    // Rebote al caminar, respiración en reposo, salto al celebrar
-    let y = 0
-    if (avanza) y = Math.abs(Math.sin(tiempo * 11)) * 0.18
+    // Salto (barra espaciadora o botón)
+    if (entrada.saltar) {
+      entrada.saltar = false
+      if (altura.current <= 0.001 && explorando) velY.current = 7.5
+    }
+    if (velY.current !== 0 || altura.current > 0) {
+      velY.current -= GRAVEDAD * delta
+      altura.current = Math.max(0, altura.current + velY.current * delta)
+      if (altura.current === 0) velY.current = 0
+    }
+
+    // Quieto un rato → voltea a la cámara para saludar
+    quieto.current = velocidad > 0.3 ? 0 : quieto.current + delta
+    if (quieto.current > 1.2) {
+      const haciaCamara = Math.atan2(camera.position.x - pos.x, camera.position.z - pos.z)
+      angulo.current += difAngulo(angulo.current, haciaCamara) * (1 - Math.exp(-delta * 4))
+    }
+
+    raiz.current.position.set(pos.x, pos.y + altura.current, pos.z)
+    raiz.current.rotation.y = angulo.current
+    posDikeo.copy(pos)
+
+    const enMovimiento = velocidad > 0.3
+    if (enMovimiento !== moviendose) setMoviendose(enMovimiento)
+
+    // ---------------- Animación del cuerpo ----------------
+    const ritmo = velocidad > VEL_CAMINAR + 0.5 ? 16 : 11
+    let y = enMovimiento && altura.current === 0 ? Math.abs(Math.sin(tiempo * ritmo)) * 0.16 : 0
     if (salto.current > 0) {
       salto.current = Math.max(0, salto.current - delta * 1.6)
       y += Math.sin((1 - salto.current) * Math.PI * 2) ** 2 * 0.9
     }
     cuerpo.current.position.y = y
-    const respira = avanza ? 1 : 1 + Math.sin(tiempo * 2.2) * 0.025
+    const respira = enMovimiento ? 1 : 1 + Math.sin(tiempo * 2.2) * 0.025
     cuerpo.current.scale.set(1 / Math.sqrt(respira), respira, 1 / Math.sqrt(respira))
-    cuerpo.current.rotation.z = avanza ? Math.sin(tiempo * 11) * 0.06 : 0
+    cuerpo.current.rotation.z = enMovimiento ? Math.sin(tiempo * ritmo) * 0.07 : 0
+    cuerpo.current.rotation.x = enMovimiento ? Math.min(velocidad / VEL_CORRER, 1) * 0.18 : 0
 
-    // Brazos y antena
-    const swing = avanza ? Math.sin(tiempo * 11) * 0.7 : Math.sin(tiempo * 1.5) * 0.08
+    const swing = enMovimiento ? Math.sin(tiempo * ritmo) * 0.8 : Math.sin(tiempo * 1.5) * 0.08
     brazos.current.children[0].rotation.x = swing
     brazos.current.children[1].rotation.x = -swing
-    antena.current.rotation.z = Math.sin(tiempo * 3) * 0.12 + (avanza ? Math.sin(tiempo * 11) * 0.1 : 0)
+    antena.current.rotation.z = Math.sin(tiempo * 3) * 0.12 + (enMovimiento ? Math.sin(tiempo * ritmo) * 0.12 : 0)
+    antena.current.rotation.x = altura.current > 0 ? -0.4 : 0
 
-    // Parpadeo cada ~3.5 s; ojos felices (entrecerrados) al celebrar
     const parpadeo = tiempo % 3.5 > 3.38 ? 0.12 : 1
-    ojos.current.scale.y = salto.current > 0 ? 0.3 : parpadeo
+    ojos.current.scale.y = salto.current > 0 || altura.current > 0.3 ? 0.3 : parpadeo
+
+    // ¿Está cerca de alguna zona? (se revisa 5 veces por segundo)
+    reloj.current += delta
+    if (reloj.current > 0.2) {
+      reloj.current = 0
+      let cerca = null
+      if (modo.current === 'libre' || enDestino) {
+        let mejor = 4.2
+        for (const z of ZONAS) {
+          const d = Math.min(Math.hypot(pos.x - z.puerta[0], pos.z - z.puerta[1]), Math.hypot(pos.x - z.pos[0], pos.z - z.pos[1]) - 2.2)
+          if (d < mejor) {
+            mejor = d
+            cerca = z.id
+          }
+        }
+      }
+      if (cerca !== cercaDe.current) {
+        cercaDe.current = cerca
+        onCerca?.(cerca)
+      }
+    }
   })
 
   const c = COLORES_DIKEO
+  // Cuerpo en forma de gomita: base ancha y cúpula redonda
+  const geoCuerpo = useMemo(() => {
+    const perfil = [
+      [0, 0.12],
+      [0.5, 0.12],
+      [0.64, 0.22],
+      [0.68, 0.45],
+      [0.67, 0.8],
+      [0.6, 1.08],
+      [0.47, 1.3],
+      [0.28, 1.45],
+      [0, 1.5],
+    ].map(([x, yy]) => new Vector2(x, yy))
+    return new LatheGeometry(perfil, 32)
+  }, [])
+
   return (
     <group ref={raiz} scale={1.15}>
       {/* Sombra de contacto */}
       <mesh position={[0, 0.03, 0]} rotation-x={-Math.PI / 2}>
-        <circleGeometry args={[0.65, 20]} />
-        <meshBasicMaterial color="#000000" transparent opacity={0.18} depthWrite={false} />
+        <circleGeometry args={[0.7, 24]} />
+        <meshBasicMaterial color="#1d2b5e" transparent opacity={0.2} depthWrite={false} />
       </mesh>
 
       <group
@@ -119,82 +239,85 @@ export default function Dikeo3D({ uInicial, uObjetivo, mensaje, onLlegada, onCam
         }}
         onPointerOut={() => setHover(false)}
       >
-        {/* Cuerpo: cúpula + cilindro */}
-        <mesh position={[0, 0.95, 0]} castShadow>
-          <sphereGeometry args={[0.62, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2]} />
-          <meshStandardMaterial color={c.cuerpo} roughness={0.55} />
+        <mesh geometry={geoCuerpo} castShadow>
+          <meshStandardMaterial color={c.cuerpo} roughness={0.45} />
         </mesh>
-        <mesh position={[0, 0.6, 0]} castShadow>
-          <cylinderGeometry args={[0.62, 0.6, 0.7, 24]} />
-          <meshStandardMaterial color={c.cuerpo} roughness={0.55} />
+        {/* Silueta que se ve a través de los edificios (solo cuando algo lo tapa) */}
+        <mesh geometry={geoCuerpo} renderOrder={10} scale={1.02}>
+          <meshBasicMaterial color="#8fb0ff" transparent opacity={0.55} depthWrite={false} depthFunc={GreaterDepth} />
         </mesh>
         {/* Pies */}
         {[-0.3, 0.3].map((x) => (
-          <mesh key={x} position={[x, 0.2, 0.05]} scale={[1, 0.75, 1.15]} castShadow>
-            <sphereGeometry args={[0.24, 14, 10]} />
-            <meshStandardMaterial color={c.cuerpo} roughness={0.55} />
+          <mesh key={x} position={[x, 0.13, 0.08]} scale={[1, 0.62, 1.25]} castShadow>
+            <sphereGeometry args={[0.24, 16, 12]} />
+            <meshStandardMaterial color={c.cuerpo} roughness={0.45} />
           </mesh>
         ))}
-        {/* Cara */}
-        <mesh position={[0, 0.95, 0.42]} scale={[0.46, 0.34, 0.24]}>
-          <sphereGeometry args={[1, 24, 16]} />
-          <meshStandardMaterial color={c.cara} roughness={0.35} />
+        {/* Cara (visor gris-blanco) */}
+        <mesh position={[0, 0.98, 0.43]} scale={[0.5, 0.36, 0.26]}>
+          <sphereGeometry args={[1, 28, 18]} />
+          <meshStandardMaterial color={c.cara} roughness={0.25} />
         </mesh>
-        <group ref={ojos} position={[0, 0.98, 0.64]}>
-          {[-0.16, 0.16].map((x) => (
+        <group ref={ojos} position={[0, 1.0, 0.66]}>
+          {[-0.17, 0.17].map((x) => (
             <group key={x} position={[x, 0, 0]}>
-              <mesh scale={[0.85, 1.15, 0.6]}>
-                <sphereGeometry args={[0.085, 14, 10]} />
-                <meshStandardMaterial color="#141414" roughness={0.2} />
+              <mesh scale={[0.85, 1.2, 0.6]}>
+                <sphereGeometry args={[0.09, 16, 12]} />
+                <meshStandardMaterial color="#141414" roughness={0.15} />
               </mesh>
-              <mesh position={[0.025, 0.04, 0.05]}>
-                <sphereGeometry args={[0.022, 8, 6]} />
+              <mesh position={[0.03, 0.045, 0.05]}>
+                <sphereGeometry args={[0.025, 8, 6]} />
                 <meshBasicMaterial color="#ffffff" />
               </mesh>
             </group>
           ))}
         </group>
-        {/* Pico / pañoleta naranja */}
-        <mesh position={[0, 0.66, 0.6]} rotation-x={Math.PI / 2 + 0.25} scale={[1, 1, 0.6]}>
-          <coneGeometry args={[0.12, 0.22, 3]} />
-          <meshStandardMaterial color={c.acento} roughness={0.5} />
+        {/* Mejillas */}
+        {[-0.33, 0.33].map((x) => (
+          <mesh key={x} position={[x, 0.86, 0.58]} rotation-y={x * 1.2} scale={[1, 0.6, 0.3]}>
+            <sphereGeometry args={[0.06, 10, 8]} />
+            <meshBasicMaterial color="#ff9d8a" transparent opacity={0.7} />
+          </mesh>
+        ))}
+        {/* Pico naranja */}
+        <mesh position={[0, 0.66, 0.64]} rotation-x={Math.PI / 2 + 0.3} scale={[1.1, 1, 0.55]}>
+          <coneGeometry args={[0.13, 0.24, 3]} />
+          <meshStandardMaterial color={c.acento} roughness={0.4} />
         </mesh>
         {/* Brazos */}
         <group ref={brazos}>
           {[-1, 1].map((l) => (
-            <group key={l} position={[l * 0.62, 0.72, 0]}>
-              <mesh position={[l * 0.05, -0.12, 0]} rotation-z={l * 0.35}>
-                <capsuleGeometry args={[0.11, 0.2, 4, 10]} />
-                <meshStandardMaterial color={c.cuerpo} roughness={0.55} />
+            <group key={l} position={[l * 0.64, 0.74, 0.05]}>
+              <mesh position={[l * 0.06, -0.14, 0]} rotation-z={l * 0.35}>
+                <capsuleGeometry args={[0.12, 0.22, 6, 12]} />
+                <meshStandardMaterial color={c.cuerpo} roughness={0.45} />
               </mesh>
             </group>
           ))}
         </group>
         {/* Mochila */}
-        <mesh position={[0, 0.78, -0.62]} castShadow>
-          <boxGeometry args={[0.7, 0.62, 0.3]} />
-          <meshStandardMaterial color={c.mochila} roughness={0.6} />
-        </mesh>
-        <mesh position={[0, 0.66, -0.79]}>
-          <boxGeometry args={[0.5, 0.26, 0.08]} />
-          <meshStandardMaterial color={c.mochila} roughness={0.6} />
-        </mesh>
+        <RoundedBox args={[0.72, 0.66, 0.32]} radius={0.12} smoothness={3} position={[0, 0.8, -0.62]} castShadow>
+          <meshStandardMaterial color={c.mochila} roughness={0.55} />
+        </RoundedBox>
+        <RoundedBox args={[0.5, 0.26, 0.1]} radius={0.05} smoothness={2} position={[0, 0.66, -0.8]}>
+          <meshStandardMaterial color="#b85d28" roughness={0.6} />
+        </RoundedBox>
         {/* Antena */}
-        <group ref={antena} position={[0, 1.5, 0]}>
+        <group ref={antena} position={[0, 1.48, 0]}>
           <mesh position={[0, 0.17, 0]}>
-            <cylinderGeometry args={[0.035, 0.035, 0.34, 8]} />
+            <cylinderGeometry args={[0.035, 0.04, 0.34, 8]} />
             <meshStandardMaterial color={c.acento} />
           </mesh>
           <mesh position={[0, 0.4, 0]} castShadow>
-            <sphereGeometry args={[0.13, 14, 10]} />
-            <meshStandardMaterial color={c.acento} roughness={0.45} />
+            <sphereGeometry args={[0.14, 16, 12]} />
+            <meshStandardMaterial color={c.acento} roughness={0.35} emissive={c.acento} emissiveIntensity={0.15} />
           </mesh>
         </group>
       </group>
 
-      {mensaje && !caminando && (
-        <Html portal={capa} position={[0, 2.5, 0]} center zIndexRange={[15, 0]}>
-          <div className="dikeo-burbuja pointer-events-none w-max max-md:hidden max-w-[190px] rounded-2xl bg-white px-3 py-2 text-center text-xs font-semibold text-navy shadow-lift sm:max-w-[230px] sm:text-sm">
+      {mensaje && !caminando && !moviendose && (
+        <Html portal={capa} position={[0, 2.6, 0]} center zIndexRange={[15, 0]}>
+          <div className="dikeo-burbuja pointer-events-none w-max max-w-[230px] rounded-2xl bg-white px-3 py-2 text-center font-display text-sm font-medium text-navy shadow-lift max-md:hidden">
             {mensaje}
           </div>
         </Html>

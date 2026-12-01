@@ -17,6 +17,40 @@ import {
 } from './mundo'
 
 const temp = new Object3D()
+
+/**
+ * Dibuja ventanas en las paredes con coordenadas del mundo, así no se
+ * estiran aunque cada edificio tenga otro tamaño. Algunas tienen la luz prendida.
+ */
+function conVentanasShader(shader) {
+  shader.vertexShader = shader.vertexShader
+    .replace('#include <common>', `#include <common>
+varying vec3 vMundo;
+varying vec3 vNormalMundo;`)
+    .replace(
+      '#include <worldpos_vertex>',
+      `#include <worldpos_vertex>
+      vec4 mundoV = modelMatrix * instanceMatrix * vec4(transformed, 1.0);
+      vMundo = mundoV.xyz;
+      vNormalMundo = normalize(mat3(modelMatrix * instanceMatrix) * objectNormal);`,
+    )
+  shader.fragmentShader = shader.fragmentShader
+    .replace('#include <common>', `#include <common>
+varying vec3 vMundo;
+varying vec3 vNormalMundo;`)
+    .replace(
+      '#include <color_fragment>',
+      `#include <color_fragment>
+      if (abs(vNormalMundo.y) < 0.5 && vMundo.y > 0.55) {
+        float h = abs(vNormalMundo.x) > abs(vNormalMundo.z) ? vMundo.z : vMundo.x;
+        vec2 celda = fract(vec2(h * 1.25, (vMundo.y - 0.55) * 1.1));
+        float ventana = step(0.22, celda.x) * step(celda.x, 0.78) * step(0.25, celda.y) * step(celda.y, 0.8);
+        float luz = fract(sin(dot(floor(vec2(h * 1.25, vMundo.y * 1.1)), vec2(12.9898, 78.233))) * 43758.5453);
+        vec3 vidrio = mix(vec3(0.62, 0.8, 1.0), vec3(1.0, 0.9, 0.62), step(0.82, luz));
+        diffuseColor.rgb = mix(diffuseColor.rgb, vidrio, ventana * 0.85);
+      }`,
+    )
+}
 const color = new Color()
 
 /** Isla flotante con césped, río, avenidas, parques y edificios de relleno. */
@@ -46,7 +80,7 @@ function Isla() {
     <group>
       <mesh rotation-x={-Math.PI / 2} receiveShadow>
         <circleGeometry args={[RADIO_ISLA, 72]} />
-        <meshStandardMaterial color="#c4e7a0" />
+        <meshStandardMaterial color="#b3db8c" roughness={0.95} />
       </mesh>
       <mesh position={[0, -0.25, 0]}>
         <cylinderGeometry args={[RADIO_ISLA, RADIO_ISLA, 0.5, 72]} />
@@ -70,10 +104,7 @@ function Rio() {
   const largo = mitadCuerda(RIO.z) * 2
   return (
     <group>
-      <mesh position={[0, 0.02, RIO.z]} rotation-x={-Math.PI / 2}>
-        <planeGeometry args={[largo, RIO.ancho]} />
-        <meshStandardMaterial color="#6fc3ee" roughness={0.3} />
-      </mesh>
+      <Agua largo={largo} />
       {/* Orillas */}
       {[-1, 1].map((lado) => (
         <mesh key={lado} position={[0, 0.03, RIO.z + lado * (RIO.ancho / 2 + 0.12)]} rotation-x={-Math.PI / 2}>
@@ -83,6 +114,38 @@ function Rio() {
       ))}
       {CRUCE_PUENTE && <Puente {...CRUCE_PUENTE} largo={RIO.ancho + 2.2} ancho={2.4} alto={0.5} />}
     </group>
+  )
+}
+
+/** Agua con corriente y destellos (shader muy ligero). */
+function Agua({ largo }) {
+  const mat = useRef()
+  const uniforms = useMemo(() => ({ tiempo: { value: 0 } }), [])
+  useFrame(({ clock }) => {
+    mat.current.uniforms.tiempo.value = clock.elapsedTime
+  })
+  return (
+    <mesh position={[0, 0.02, RIO.z]} rotation-x={-Math.PI / 2}>
+      <planeGeometry args={[largo, RIO.ancho]} />
+      <shaderMaterial
+        ref={mat}
+        uniforms={uniforms}
+        vertexShader={`varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`}
+        fragmentShader={`uniform float tiempo; varying vec2 vUv;
+          void main(){
+            vec2 p = vec2(vUv.x * 60.0, vUv.y * 3.2);
+            float ola = sin(p.x * 1.3 - tiempo * 2.2 + sin(p.y * 6.0 + tiempo) * 1.5) * 0.5 + 0.5;
+            float ola2 = sin(p.x * 0.7 + tiempo * 1.4 + p.y * 9.0) * 0.5 + 0.5;
+            float borde = smoothstep(0.0, 0.18, vUv.y) * smoothstep(1.0, 0.82, vUv.y);
+            vec3 hondo = vec3(0.30, 0.66, 0.92);
+            vec3 claro = vec3(0.55, 0.85, 1.0);
+            vec3 c = mix(claro, hondo, borde);
+            float brillo = smoothstep(0.93, 1.0, ola * ola2);
+            c = mix(c, vec3(1.0), brillo * 0.85);
+            gl_FragColor = vec4(c, 1.0);
+          }`}
+      />
+    </mesh>
   )
 }
 
@@ -144,8 +207,6 @@ function Avenida({ eje, valor, ancho }) {
 function EdificiosRelleno({ sombras }) {
   const cuerpos = useRef()
   const techos = useRef()
-  const ventanas = useRef()
-  const conVentanas = useMemo(() => EDIFICIOS.filter((e) => e.alto > 2.2), [])
 
   useLayoutEffect(() => {
     EDIFICIOS.forEach((e, i) => {
@@ -162,35 +223,24 @@ function EdificiosRelleno({ sombras }) {
       techos.current.setMatrixAt(i, temp.matrix)
       techos.current.setColorAt(i, color.set(e.techo))
     })
-    // Franja de ventanas al frente de los edificios altos
-    conVentanas.forEach((e, i) => {
-      temp.position.set(e.x, e.alto * 0.55, e.z)
-      temp.rotation.set(0, e.rot, 0)
-      temp.scale.set(e.ancho * 0.72, e.alto * 0.6, e.fondo + 0.04)
-      temp.updateMatrix()
-      ventanas.current.setMatrixAt(i, temp.matrix)
-    })
-    for (const m of [cuerpos, techos, ventanas]) {
+    for (const m of [cuerpos, techos]) {
       m.current.instanceMatrix.needsUpdate = true
       if (m.current.instanceColor) m.current.instanceColor.needsUpdate = true
       m.current.computeBoundingSphere()
     }
-  }, [conVentanas])
+  }, [])
 
   return (
     <group>
       <instancedMesh ref={cuerpos} args={[undefined, undefined, EDIFICIOS.length]} castShadow={sombras} receiveShadow>
         <boxGeometry />
-        <meshStandardMaterial />
+        <meshStandardMaterial onBeforeCompile={conVentanasShader} roughness={0.8} />
       </instancedMesh>
       <instancedMesh ref={techos} args={[undefined, undefined, EDIFICIOS.length]}>
         <boxGeometry />
         <meshStandardMaterial />
       </instancedMesh>
-      <instancedMesh ref={ventanas} args={[undefined, undefined, conVentanas.length]}>
-        <boxGeometry />
-        <meshStandardMaterial color="#9fc4ff" transparent opacity={0.55} />
-      </instancedMesh>
+
     </group>
   )
 }

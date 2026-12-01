@@ -1,7 +1,8 @@
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Lock } from 'lucide-react'
 import { Suspense, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { ACCENTS, cx, Mascota, Spinner } from '@/components/ui'
+import { useProgresoMisiones } from '@/features/misiones/progreso'
 import { ZONAS } from '@/features/misiones/zonas'
 import NotFoundPage from '@/pages/NotFoundPage'
 import { getJuego } from './catalogo'
@@ -14,15 +15,21 @@ export default function GamePage() {
   const juego = getJuego(gameId)
   const [resultado, setResultado] = useState(null)
   const [partida, setPartida] = useState(0) // cambia la key para reiniciar el juego
+  const progreso = useProgresoMisiones()
 
   if (!juego) return <NotFoundPage />
   const Juego = juego.component
   // La zona viene en la URL o se deduce de la misión
-  const zona = ZONAS.find((z) => z.id === params.get('mision')) ?? ZONAS.find((z) => z.misiones.some((m) => m.id === gameId))
+  const zona = ZONAS.find((z) => z.id === params.get('mision')) ?? ZONAS.find((z) => z.juego === gameId || z.misiones.some((m) => m.id === gameId))
   const a = ACCENTS[zona?.acento ?? 'violeta']
+  // Las misiones van en orden: si esta todavía no se abre, se avisa qué falta
+  const zonaProgreso = progreso.zonas.find((z) => z.id === zona?.id)
+  const mision = zonaProgreso?.misiones.find((m) => m.id === gameId)
+  const bloqueada = !progreso.cargando && mision?.bloqueada && !resultado
+  const pendiente = zonaProgreso?.siguienteMision
 
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className={cx('mx-auto', juego.ancho === 'amplio' ? 'max-w-5xl' : 'max-w-2xl')}>
       <Link
         to={zona ? `/misiones?zona=${zona.id}` : '/misiones'}
         className="mb-4 inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 font-display font-semibold text-dikeo-azul shadow-soft transition hover:-translate-x-0.5"
@@ -44,8 +51,28 @@ export default function GamePage() {
         <p className="relative mt-1 max-w-sm text-white/90">{juego.descripcion}</p>
       </header>
 
-      <div className="tarjeta p-4 sm:p-6">
-        {resultado ? (
+      <div className={cx('tarjeta', juego.ancho === 'amplio' ? 'p-2 sm:p-4' : 'p-4 sm:p-6')}>
+        {bloqueada ? (
+          <div className="flex flex-col items-center gap-3 py-8 text-center">
+            <span className="grid size-16 place-items-center rounded-full bg-slate-100 text-slate-400">
+              <Lock className="size-8" />
+            </span>
+            <h2 className="text-2xl font-bold text-navy">Esta misión todavía está bloqueada</h2>
+            <p className="max-w-sm">
+              {zonaProgreso?.estado === 'bloqueada'
+                ? 'Primero completa la zona anterior en el mapa.'
+                : 'Termina primero las preguntas y la práctica de esta lección, en orden.'}
+            </p>
+            {pendiente && zonaProgreso?.estado !== 'bloqueada' && (
+              <Link
+                to={`/juegos/${pendiente.id}?mision=${zona.id}`}
+                className="btn-juego inline-flex items-center gap-2 rounded-full bg-dikeo-naranja px-6 py-3 font-display text-lg font-semibold text-white [--sombra:#9c4a1c]"
+              >
+                Ir a: {pendiente.titulo}
+              </Link>
+            )}
+          </div>
+        ) : resultado ? (
           <GameResult
             juego={juego}
             resultado={resultado}

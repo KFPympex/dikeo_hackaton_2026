@@ -1,7 +1,13 @@
 /**
  * Mapa de Misiones · definición de las cinco zonas.
  *
- * Cada misión es un juego del catálogo (src/features/juegos/catalogo.js).
+ * Cada zona es una lección con:
+ *   - `juego`: el JUEGO PRINCIPAL de la lección (id del catálogo). Si todavía
+ *     no existe, déjenlo en null y el mapa muestra el espacio reservado.
+ *   - `misiones`: preguntas y misiones de práctica, que se juegan EN ORDEN.
+ *     El juego principal se desbloquea al terminarlas (las `opcional` no
+ *     bloquean nada: son bonus).
+ * Todas son juegos del catálogo (src/features/juegos/catalogo.js).
  * Una misión se cuenta como completada cuando se obtiene al menos el 60 %
  * de aciertos. La zona siguiente se desbloquea al completar todas las
  * misiones obligatorias de la zona anterior (las `opcional` son bonus).
@@ -25,13 +31,14 @@ export const ZONAS = [
     id: 'justicia',
     acento: 'celeste', // color de la interfaz (tarjetas, logros)
     numero: 1,
-    nombre: 'Acceso a la Justicia',
+    nombre: 'Decisiones Responsables',
     lugar: 'Palacio de Justicia',
     icono: 'Scale',
     descripcion:
-      'Todas las personas, sin importar su edad o de dónde vengan, pueden pedir a las autoridades que respeten sus derechos. Aquí aprendes cuáles son y qué pasa si alguien no los respeta.',
+      'Antes de actuar, detente, piensa en las consecuencias y elige lo que te cuida a ti y a los demás. Aprende a decidir con conciencia y a reconocer tus derechos en cada situación.',
     dificultad: 'Fácil',
-    misiones: [{ id: 'derecho-o-chueco' }, { id: 'quiz-justicia' }],
+    juego: 'toma-de-decisiones',
+    misiones: [{ id: 'quiz-decisiones' }, { id: 'derecho-o-chueco' }],
     pos: [-13, 11],
     puerta: [-12.5, 6.6],
     altura: 6.2,
@@ -40,13 +47,14 @@ export const ZONAS = [
     id: 'denuncias',
     acento: 'coral', // color de la interfaz (tarjetas, logros)
     numero: 2,
-    nombre: 'Denuncias',
+    nombre: 'Derechos y Desigualdad',
     lugar: 'Centro de Orientación',
-    icono: 'Megaphone',
+    icono: 'Users',
     descripcion:
-      'Si ves o vives algo injusto, puedes contarlo. Descubre a quién acudir, cómo se hace un reporte y qué números marcar en una emergencia.',
+      'Todas las personas valemos lo mismo, pero no todas tienen las mismas oportunidades. Descubre qué son la igualdad, la equidad y la discriminación, y cómo defender los derechos de todos.',
     dificultad: 'Fácil',
-    misiones: [{ id: 'a-quien-acudo' }, { id: 'quiz-denuncias' }],
+    juego: 'villa-dignidad',
+    misiones: [{ id: 'quiz-desigualdad' }, { id: 'sopa-desigualdad' }, { id: 'quiz-justicia', opcional: true }],
     pos: [5, 13],
     puerta: [4.5, 8.4],
     altura: 7,
@@ -61,7 +69,14 @@ export const ZONAS = [
     descripcion:
       'Prevenir es actuar antes de que algo malo pase. Aprende a reconocer señales de riesgo, a cuidarte en internet y a manejar tus emociones.',
     dificultad: 'Media',
-    misiones: [{ id: 'que-harias-tu' }, { id: 'quiz-prevencion' }],
+    juego: null, // espacio reservado para el juego de esta lección
+    // Las misiones de denuncia (antes zona 2) quedan aquí como bonus
+    misiones: [
+      { id: 'que-harias-tu' },
+      { id: 'quiz-prevencion' },
+      { id: 'a-quien-acudo', opcional: true },
+      { id: 'quiz-denuncias', opcional: true },
+    ],
     pos: [17, -3],
     puerta: [12.4, -2.6],
     altura: 6.4,
@@ -76,6 +91,7 @@ export const ZONAS = [
     descripcion:
       'La paz se construye entre todas y todos. Practica cómo escuchar, dialogar y ayudar a que otras personas resuelvan sus conflictos sin violencia.',
     dificultad: 'Media',
+    juego: null, // espacio reservado para el juego de esta lección
     misiones: [{ id: 'quiz-paz' }, { id: 'modo-mediador', opcional: true }],
     pos: [1, -9],
     puerta: [4.6, -6.2],
@@ -91,6 +107,7 @@ export const ZONAS = [
     descripcion:
       'Tienes derecho a aprender, a opinar y a que te escuchen. Demuestra todo lo que aprendiste en el reto final y conviértete en Guardián/a de Dikeo.',
     dificultad: 'Difícil',
+    juego: null, // espacio reservado para el juego de esta lección
     misiones: [{ id: 'quiz-educacion' }, { id: 'reto-final' }],
     pos: [-15, -12],
     puerta: [-10.4, -11],

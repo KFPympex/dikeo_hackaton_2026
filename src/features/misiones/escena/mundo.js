@@ -8,6 +8,9 @@ import { CAMINO, ZONAS } from '../zonas'
 
 export const RADIO_ISLA = 30
 
+/** Dónde está DIKEO ahora (la cámara lo sigue en modo exploración). */
+export const posDikeo = new Vector3()
+
 // ---- Río (franja horizontal) y avenidas ----
 export const RIO = { z: 0.6, ancho: 3.2 }
 export const AVENIDAS = [
@@ -167,3 +170,71 @@ export const { EDIFICIOS, ARBOLES } = (() => {
   }
   return { EDIFICIOS: edificios, ARBOLES: arboles }
 })()
+
+// ----------------------------------------------------------------------
+// Exploración libre: dónde puede caminar DIKEO
+// ----------------------------------------------------------------------
+
+/** Medio ancho y medio fondo de cada edificio de zona (o radio si es redondo). */
+const HUELLAS = {
+  justicia: { hx: 3.1, hz: 2.5 },
+  denuncias: { hx: 2.4, hz: 1.9 },
+  prevencion: { hx: 2.4, hz: 1.9 },
+  paz: { r: 1.75 }, // solo el kiosco: la plaza se puede recorrer
+  educacion: { hx: 3.3, hz: 1.7 },
+}
+
+const caja = (x, z, hx, hz, rot) => ({ x, z, hx, hz, c: Math.cos(rot), s: Math.sin(rot) })
+
+export const COLISIONES = {
+  cajas: [
+    ...ZONAS.filter((z) => HUELLAS[z.id].hx).map((z) =>
+      caja(z.pos[0], z.pos[1], HUELLAS[z.id].hx, HUELLAS[z.id].hz, ROT_ZONAS[ZONAS.indexOf(z)]),
+    ),
+    ...EDIFICIOS.map((e) => caja(e.x, e.z, e.ancho / 2 + 0.1, e.fondo / 2 + 0.1, e.rot)),
+  ],
+  circulos: [
+    ...ZONAS.filter((z) => HUELLAS[z.id].r).map((z) => ({ x: z.pos[0], z: z.pos[1], r: HUELLAS[z.id].r })),
+    ...ARBOLES.map((a) => ({ x: a.x, z: a.z, r: 0.35 * a.s })),
+  ],
+}
+
+const PLAZA = ZONAS.find((z) => z.id === 'paz')
+const AV_VERTICAL = AVENIDAS.find((a) => a.eje === 'x')
+
+/** Coordenadas locales respecto al puente del camino (lx: a lo ancho, lz: a lo largo). */
+function enPuenteCamino(x, z, margenLargo = 0) {
+  if (!CRUCE_PUENTE) return false
+  const dx = x - CRUCE_PUENTE.x
+  const dz = z - CRUCE_PUENTE.z
+  const c = Math.cos(CRUCE_PUENTE.rot)
+  const s = Math.sin(CRUCE_PUENTE.rot)
+  const lx = dx * c - dz * s
+  const lz = dx * s + dz * c
+  return Math.abs(lx) < 1.05 && Math.abs(lz) < (RIO.ancho + 2.2) / 2 + margenLargo
+}
+const enPuenteAvenida = (x, z) =>
+  AV_VERTICAL && Math.abs(x - AV_VERTICAL.valor) < AV_VERTICAL.ancho / 2 + 0.1 && Math.abs(z - RIO.z) < (RIO.ancho + 1) / 2
+
+/** ¿DIKEO (radio r) cabe en (x, z)? */
+export function puedePisar(x, z, r = 0.45) {
+  if (Math.hypot(x, z) > RADIO_ISLA - 1.1) return false
+  if (Math.abs(z - RIO.z) < RIO.ancho / 2 && !enPuenteCamino(x, z) && !enPuenteAvenida(x, z)) return false
+  for (const k of COLISIONES.cajas) {
+    const dx = x - k.x
+    const dz = z - k.z
+    if (Math.abs(dx * k.c - dz * k.s) < k.hx + r && Math.abs(dx * k.s + dz * k.c) < k.hz + r) return false
+  }
+  for (const o of COLISIONES.circulos) {
+    if ((x - o.x) ** 2 + (z - o.z) ** 2 < (o.r + r) ** 2) return false
+  }
+  return true
+}
+
+/** Altura del suelo: sube en los puentes y en la plaza. */
+export function alturaSuelo(x, z) {
+  if (enPuenteCamino(x, z, 1.8)) return alturaCamino(z)
+  if (enPuenteAvenida(x, z)) return 0.22
+  if (PLAZA && Math.hypot(x - PLAZA.pos[0], z - PLAZA.pos[1]) < 3.75) return 0.25
+  return 0.06
+}
