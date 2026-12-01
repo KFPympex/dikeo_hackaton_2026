@@ -458,16 +458,21 @@ function AnilloEstado({ estado }) {
   )
 }
 
-/** Columna de luz suave sobre la misión que toca jugar. */
+/** Columna de luz suave sobre la misión que toca jugar (se desvanece si la cámara se acerca). */
 function HazDeLuz() {
   const ref = useRef()
-  useFrame(({ clock }) => {
-    ref.current.material.opacity = 0.1 + ((Math.sin(clock.elapsedTime * 2) + 1) / 2) * 0.1
+  const mundo = useMemo(() => new Vector3(), [])
+  useFrame(({ clock, camera }) => {
+    ref.current.getWorldPosition(mundo)
+    const dist = Math.hypot(camera.position.x - mundo.x, camera.position.z - mundo.z)
+    const lejos = Math.min(Math.max((dist - 8) / 14, 0), 1)
+    ref.current.material.opacity = (0.1 + ((Math.sin(clock.elapsedTime * 2) + 1) / 2) * 0.1) * lejos
+    ref.current.visible = lejos > 0.02
   })
   return (
     <mesh ref={ref} position={[0, 6, 0]}>
       <cylinderGeometry args={[2.6, 3.8, 12, 24, 1, true]} />
-      <meshBasicMaterial color="#ffb37a" transparent opacity={0.15} side={DoubleSide} depthWrite={false} blending={AdditiveBlending} />
+      <meshBasicMaterial color="#ffb37a" transparent opacity={0.15} depthWrite={false} blending={AdditiveBlending} />
     </mesh>
   )
 }

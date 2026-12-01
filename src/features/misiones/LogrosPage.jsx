@@ -185,6 +185,12 @@ export default function LogrosPage() {
                   </p>
                 </div>
                 <ul className="divide-y-2 divide-slate-100 px-2">
+                  {z.juegoPendiente && (
+                    <li className="flex items-center gap-3 px-3 py-3 text-slate-400">
+                      <span className="text-2xl grayscale">🎮</span>
+                      <span className="font-display font-semibold">Juego de la lección · ¡muy pronto!</span>
+                    </li>
+                  )}
                   {z.misiones.map((m) => {
                     const r = resultados[m.id]
                     const n = estrellas(r)
@@ -192,7 +198,12 @@ export default function LogrosPage() {
                       <li key={m.id} className="flex items-center gap-3 px-3 py-3">
                         <span className="text-2xl">{m.emoji}</span>
                         <span className="min-w-0 flex-1">
-                          <span className={cx('block truncate font-display font-semibold', bloqueada ? 'text-slate-400' : 'text-navy')}>{m.titulo}</span>
+                          <span className={cx('block truncate font-display font-semibold', bloqueada ? 'text-slate-400' : 'text-navy')}>
+                            {m.principal && (
+                              <span className="mr-1.5 rounded-full bg-dikeo-azul px-2 py-0.5 align-middle text-[10px] text-white">JUEGO</span>
+                            )}
+                            {m.titulo}
+                          </span>
                           <span className="flex items-center gap-0.5" aria-label={`${n} de 3 estrellas`}>
                             {[1, 2, 3].map((k) => (
                               <Star key={k} className={cx('size-4', k <= n ? 'fill-sol text-sol' : 'text-slate-300')} />
@@ -200,7 +211,8 @@ export default function LogrosPage() {
                             {r && <span className="ml-1.5 text-xs font-bold text-slate-400">mejor: {r.score}/{r.total}</span>}
                           </span>
                         </span>
-                        {!bloqueada && (
+                        {m.bloqueada && !bloqueada && <Lock className="size-5 shrink-0 text-slate-300" aria-label="Bloqueada" />}
+                        {!m.bloqueada && (
                           <Link
                             to={`/juegos/${m.id}?mision=${z.id}`}
                             className={cx(

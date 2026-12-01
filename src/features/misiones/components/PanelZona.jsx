@@ -1,4 +1,4 @@
-import { Check, Lock, Play, RotateCcw, Sparkles, Star, X } from 'lucide-react'
+import { Check, Gamepad2, Hammer, Lock, Play, RotateCcw, Sparkles, Star, X } from 'lucide-react'
 import { motion } from 'motion/react'
 import { Link } from 'react-router-dom'
 import { cx } from '@/components/ui'
@@ -110,30 +110,112 @@ export default function PanelZona({ zona, zonaAnterior, onCerrar }) {
         )}
       </div>
 
-      <ul className="mt-4 space-y-1.5">
-        {zona.misiones.map((m) => (
-          <li key={m.id} className="flex items-center gap-2.5 rounded-xl px-2 py-1.5 text-sm">
-            <span
-              className={cx(
-                'grid size-6 shrink-0 place-items-center rounded-full text-xs',
-                m.hecha ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-500',
-              )}
-            >
-              {m.hecha ? <Check className="size-3.5" /> : m.emoji}
-            </span>
-            <span className={cx('flex-1 font-semibold', m.hecha ? 'text-slate-500 line-through decoration-slate-300' : 'text-navy')}>
-              {m.titulo}
-            </span>
-            {m.opcional && (
-              <span className="flex items-center gap-0.5 rounded-full bg-violeta-soft px-2 py-0.5 text-[10px] font-bold text-violeta">
-                <Sparkles className="size-3" /> Bonus IA
-              </span>
-            )}
-            <span className="text-xs font-bold text-amber-600">+{m.xpMax}</span>
-          </li>
-        ))}
-      </ul>
+      {/* Paso a paso: preguntas y práctica en orden; el juego al final */}
+      <p className="mt-4 mb-1.5 px-1 font-display text-sm font-semibold text-slate-400">Tu ruta en esta lección</p>
+      <ol className="space-y-1.5">
+        {zona.misiones
+          .filter((m) => !m.principal)
+          .map((m, i) => {
+            const fila = (
+              <>
+                <span
+                  className={cx(
+                    'grid size-7 shrink-0 place-items-center rounded-full font-display text-xs font-bold',
+                    m.hecha ? 'bg-emerald-500 text-white' : m.bloqueada ? 'bg-slate-200 text-slate-400' : 'bg-dikeo-naranja text-white',
+                  )}
+                >
+                  {m.hecha ? <Check className="size-4" /> : m.bloqueada ? <Lock className="size-3.5" /> : m.opcional ? '★' : i + 1}
+                </span>
+                <span className="mr-0.5 text-base">{m.emoji}</span>
+                <span
+                  className={cx(
+                    'min-w-0 flex-1 font-semibold',
+                    m.hecha ? 'text-slate-500 line-through decoration-slate-300' : m.bloqueada ? 'text-slate-400' : 'text-navy',
+                  )}
+                >
+                  {m.titulo}
+                </span>
+                {m.opcional && (
+                  <span className="flex shrink-0 items-center gap-0.5 rounded-full bg-violeta-soft px-2 py-0.5 text-[10px] font-bold text-violeta">
+                    <Sparkles className="size-3" /> Bonus{m.id === 'modo-mediador' ? ' IA' : ''}
+                  </span>
+                )}
+                <span className="shrink-0 text-xs font-bold text-amber-600">+{m.xpMax}</span>
+              </>
+            )
+            const clases = 'flex items-center gap-2.5 rounded-xl px-2 py-1.5 text-sm'
+            return (
+              <li key={m.id}>
+                {m.bloqueada ? (
+                  <div className={clases}>{fila}</div>
+                ) : (
+                  <Link to={`/juegos/${m.id}?mision=${zona.id}`} className={cx(clases, 'transition hover:bg-slate-50')}>
+                    {fila}
+                  </Link>
+                )}
+              </li>
+            )
+          })}
+      </ol>
+
+      {/* Juego principal de la lección (o su espacio reservado) */}
+      <JuegoDeLeccion zona={zona} />
 
     </motion.section>
+  )
+}
+
+/** Tarjeta del juego principal de la zona; si aún no existe, muestra el espacio reservado. */
+function JuegoDeLeccion({ zona }) {
+  const juego = zona.misiones.find((m) => m.principal)
+  const bloqueada = juego?.bloqueada ?? zona.estado === 'bloqueada'
+
+  if (!juego) {
+    return (
+      <div className="mt-4 flex items-center gap-3 rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 p-3">
+        <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-slate-200 text-slate-400">
+          <Hammer className="size-6" />
+        </span>
+        <span>
+          <span className="block font-display text-xs font-semibold tracking-wide text-slate-400 uppercase">Juego de la lección</span>
+          <span className="block font-display text-base font-semibold text-slate-500">¡Muy pronto! Lo estamos construyendo.</span>
+        </span>
+      </div>
+    )
+  }
+
+  const contenido = (
+    <>
+      <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-white/20 text-3xl ring-2 ring-white/30">{juego.emoji}</span>
+      <span className="min-w-0 flex-1">
+        <span className="flex items-center gap-1 font-display text-xs font-semibold tracking-wide text-white/80 uppercase">
+          <Gamepad2 className="size-3.5" /> Juego de la lección
+        </span>
+        <span className="block font-display text-lg leading-tight font-semibold">{juego.titulo}</span>
+        <span className="text-xs font-bold text-white/85">
+          {juego.hecha
+            ? '✅ Completado'
+            : bloqueada && zona.estado !== 'bloqueada'
+              ? '🔒 Se desbloquea al terminar las preguntas y la práctica'
+              : `+${juego.xpMax} XP`}
+        </span>
+      </span>
+      {!bloqueada && (
+        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white text-dikeo-azul">
+          {juego.hecha ? <RotateCcw className="size-5" /> : <Play className="size-5 fill-dikeo-azul" />}
+        </span>
+      )}
+    </>
+  )
+  const clases = cx(
+    'mt-4 flex items-center gap-3 rounded-2xl p-3 text-white shadow-soft',
+    bloqueada ? 'bg-slate-400' : 'bg-gradient-to-br from-dikeo-azul to-[#4f6fd0] transition hover:-translate-y-0.5',
+  )
+  return bloqueada ? (
+    <div className={clases}>{contenido}</div>
+  ) : (
+    <Link to={`/juegos/${juego.id}?mision=${zona.id}`} className={clases}>
+      {contenido}
+    </Link>
   )
 }

@@ -64,9 +64,17 @@ export const misionCompletada = (resultados, gameId) => {
 export function calcularZonas(resultados) {
   let anteriorCompleta = true
   const zonas = ZONAS.map((zona) => {
-    const misiones = zona.misiones.map((m) => {
+    // Orden de la lección: preguntas y práctica primero; el juego principal al final
+    const lista = zona.juego ? [...zona.misiones, { id: zona.juego, principal: true }] : zona.misiones
+    const zonaAbierta = anteriorCompleta
+    let obligatoriasPrevias = true // ¿ya terminó todas las obligatorias anteriores?
+    const misiones = lista.map((m) => {
       const juego = getJuego(m.id)
-      return { ...m, titulo: juego?.titulo ?? m.id, emoji: juego?.emoji, xpMax: juego?.xpMax ?? 0, hecha: misionCompletada(resultados, m.id) }
+      const hecha = misionCompletada(resultados, m.id)
+      // Una misión se abre cuando terminaste las obligatorias que van antes (las opcionales siempre)
+      const bloqueada = !zonaAbierta || (!m.opcional && !obligatoriasPrevias)
+      if (!m.opcional && !hecha) obligatoriasPrevias = false
+      return { ...m, titulo: juego?.titulo ?? m.id, emoji: juego?.emoji, xpMax: juego?.xpMax ?? 0, hecha, bloqueada }
     })
     const hechas = misiones.filter((m) => m.hecha).length
     const obligatoriasListas = misiones.every((m) => m.opcional || m.hecha)
@@ -84,7 +92,10 @@ export function calcularZonas(resultados) {
       hechas,
       total: misiones.length,
       xp: misiones.reduce((s, m) => s + m.xpMax, 0),
-      siguienteMision: misiones.find((m) => !m.hecha) ?? null,
+      // La siguiente: la primera obligatoria abierta sin terminar (o cualquiera pendiente)
+      siguienteMision:
+        misiones.find((m) => !m.hecha && !m.bloqueada && !m.opcional) ?? misiones.find((m) => !m.hecha && !m.bloqueada) ?? null,
+      juegoPendiente: !zona.juego, // la lección todavía no tiene su juego principal
     }
   })
 
