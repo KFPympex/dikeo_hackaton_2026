@@ -19,11 +19,23 @@ const PESTANAS = [
  * vuelve a revisarlo en cada consulta).
  */
 export default function AdminPage() {
-  const { user, profile, loading, esAdmin } = useAuth()
+  const { user, profile, loading, cargandoPerfil, errorPerfil, refreshProfile, esAdmin } = useAuth()
   const [pestana, setPestana] = useState('resumen')
 
-  if (loading || (user && !profile)) return <Spinner label="Revisando permisos…" />
-  if (!user) return <Navigate to="/login" replace />
+  if (loading || cargandoPerfil) return <Spinner label="Revisando permisos…" />
+  if (!user) return <Navigate to="/login" replace state={{ desde: '/admin' }} />
+  if (errorPerfil) {
+    return (
+      <div className="tarjeta mx-auto max-w-md p-8 text-center">
+        <Mascota pose="curioso" className="mx-auto w-28" />
+        <h1 className="mt-3 text-2xl font-bold text-navy">No pude leer tu perfil</h1>
+        <p className="mt-2 text-sm text-slate-600">{errorPerfil}</p>
+        <Button className="mt-4" onClick={refreshProfile}>
+          <RefreshCw className="size-4" /> Intentar de nuevo
+        </Button>
+      </div>
+    )
+  }
   if (!esAdmin) {
     return (
       <div className="tarjeta mx-auto max-w-md p-8 text-center">
@@ -32,6 +44,13 @@ export default function AdminPage() {
           <Lock className="size-6" /> Solo administración
         </h1>
         <p className="mt-2 text-slate-600">Esta sección es para el personal que administra DIKEO. Si necesitas acceso, pídelo a quien administra tu escuela.</p>
+        <p className="mt-3 rounded-2xl bg-slate-50 p-3 text-sm text-slate-600">
+          Tu cuenta ({profile?.alias}) tiene el rol <b className="text-navy">{ROLES[profile?.rol] ?? profile?.rol ?? 'sin rol'}</b>
+          {profile?.activo === false && ' y está pausada'}.
+        </p>
+        <Button variant="outline" size="sm" className="mt-3" onClick={refreshProfile}>
+          <RefreshCw className="size-4" /> Ya me dieron acceso, revisar otra vez
+        </Button>
         <Link to="/" className="mt-4 inline-block font-display font-semibold text-dikeo-naranja hover:underline">
           Volver al inicio
         </Link>

@@ -1,8 +1,8 @@
 import { ArrowLeft, ArrowRight, Check, Eye, EyeOff, KeyRound, LogIn, ShieldCheck, UserRound, UserRoundPlus, Users } from 'lucide-react'
 import { useState } from 'react'
-import { Navigate } from 'react-router-dom'
+import { Navigate, useLocation } from 'react-router-dom'
 import { toast } from 'sonner'
-import { Button, Card, cx, Field, inputClass, Logo, Mascota } from '@/components/ui'
+import { Button, Card, cx, Field, inputClass, Logo, Mascota, Spinner } from '@/components/ui'
 import { BotonesEdad } from '@/components/SelectorEdad'
 import { useAuth } from '@/context/AuthProvider'
 import { correoDeAcceso, fuerzaPassword } from '@/lib/cuentas'
@@ -56,7 +56,8 @@ function CampoPassword({ value, onChange, autoComplete, invalido }) {
  * el panel de administración entran con su nombre de usuario.
  */
 export default function LoginPage() {
-  const { user, edad: edadGuardada, setEdad } = useAuth()
+  const { user, edad: edadGuardada, setEdad, esAdmin, cargandoPerfil } = useAuth()
+  const location = useLocation()
   const [modo, setModo] = useState('entrar') // 'entrar' | 'registro' | 'recuperar'
   const [paso, setPaso] = useState(0)
   const [acceso, setAcceso] = useState('') // correo o usuario
@@ -68,7 +69,12 @@ export default function LoginPage() {
   const [cargando, setCargando] = useState(false)
   const [enviado, setEnviado] = useState(false)
 
-  if (user) return <Navigate to="/" replace />
+  // Ya con sesión: se espera a saber el rol. Admin → panel; si venía de otra página, regresa ahí.
+  if (user) {
+    if (cargandoPerfil) return <Spinner label="Entrando…" />
+    const desde = location.state?.desde
+    return <Navigate to={desde ?? (esAdmin ? '/admin' : '/')} replace />
+  }
 
   const fuerza = fuerzaPassword(password)
   const correoValido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(acceso.trim())
