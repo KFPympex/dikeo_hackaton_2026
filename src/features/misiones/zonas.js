@@ -1,0 +1,150 @@
+/**
+ * Mapa de Misiones · definición de las cinco zonas.
+ *
+ * Cada misión es un juego del catálogo (src/features/juegos/catalogo.js).
+ * Una misión se cuenta como completada cuando se obtiene al menos el 60 %
+ * de aciertos. La zona siguiente se desbloquea al completar todas las
+ * misiones obligatorias de la zona anterior (las `opcional` son bonus).
+ *
+ * Coordenadas en el mundo 3D (x, z). `puerta` es el punto del camino
+ * naranja frente al edificio; el edificio se orienta solo hacia ella.
+ */
+
+/** Paleta oficial de Dikeo. */
+export const COLORES = {
+  azul: '#354f98',
+  naranja: '#ce6d33',
+  gris: '#ebeef1',
+}
+
+/** Porcentaje mínimo de aciertos para dar una misión por completada. */
+export const UMBRAL_MISION = 0.6
+
+export const ZONAS = [
+  {
+    id: 'justicia',
+    acento: 'celeste', // color de la interfaz (tarjetas, logros)
+    numero: 1,
+    nombre: 'Acceso a la Justicia',
+    lugar: 'Palacio de Justicia',
+    icono: 'Scale',
+    descripcion:
+      'Todas las personas, sin importar su edad o de dónde vengan, pueden pedir a las autoridades que respeten sus derechos. Aquí aprendes cuáles son y qué pasa si alguien no los respeta.',
+    dificultad: 'Fácil',
+    misiones: [{ id: 'derecho-o-chueco' }, { id: 'quiz-justicia' }],
+    pos: [-13, 11],
+    puerta: [-12.5, 6.6],
+    altura: 6.2,
+  },
+  {
+    id: 'denuncias',
+    acento: 'coral', // color de la interfaz (tarjetas, logros)
+    numero: 2,
+    nombre: 'Denuncias',
+    lugar: 'Centro de Orientación',
+    icono: 'Megaphone',
+    descripcion:
+      'Si ves o vives algo injusto, puedes contarlo. Descubre a quién acudir, cómo se hace un reporte y qué números marcar en una emergencia.',
+    dificultad: 'Fácil',
+    misiones: [{ id: 'a-quien-acudo' }, { id: 'quiz-denuncias' }],
+    pos: [5, 13],
+    puerta: [4.5, 8.4],
+    altura: 7,
+  },
+  {
+    id: 'prevencion',
+    acento: 'turquesa', // color de la interfaz (tarjetas, logros)
+    numero: 3,
+    nombre: 'Prevención',
+    lugar: 'Centro Comunitario',
+    icono: 'ShieldCheck',
+    descripcion:
+      'Prevenir es actuar antes de que algo malo pase. Aprende a reconocer señales de riesgo, a cuidarte en internet y a manejar tus emociones.',
+    dificultad: 'Media',
+    misiones: [{ id: 'que-harias-tu' }, { id: 'quiz-prevencion' }],
+    pos: [17, -3],
+    puerta: [12.4, -2.6],
+    altura: 6.4,
+  },
+  {
+    id: 'paz',
+    acento: 'violeta', // color de la interfaz (tarjetas, logros)
+    numero: 4,
+    nombre: 'Red para la Paz',
+    lugar: 'Plaza de Convivencia',
+    icono: 'HeartHandshake',
+    descripcion:
+      'La paz se construye entre todas y todos. Practica cómo escuchar, dialogar y ayudar a que otras personas resuelvan sus conflictos sin violencia.',
+    dificultad: 'Media',
+    misiones: [{ id: 'quiz-paz' }, { id: 'modo-mediador', opcional: true }],
+    pos: [1, -9],
+    puerta: [4.6, -6.2],
+    altura: 5.6,
+  },
+  {
+    id: 'educacion',
+    acento: 'sol', // color de la interfaz (tarjetas, logros)
+    numero: 5,
+    nombre: 'Educación',
+    lugar: 'Escuela y Biblioteca',
+    icono: 'GraduationCap',
+    descripcion:
+      'Tienes derecho a aprender, a opinar y a que te escuchen. Demuestra todo lo que aprendiste en el reto final y conviértete en Guardián/a de Dikeo.',
+    dificultad: 'Difícil',
+    misiones: [{ id: 'quiz-educacion' }, { id: 'reto-final' }],
+    pos: [-15, -12],
+    puerta: [-10.4, -11],
+    altura: 7.6,
+  },
+]
+
+/**
+ * Puntos por donde pasa el camino naranja (x, z), en orden.
+ * Pasa por la puerta de cada zona; cruza el río por un puente.
+ */
+export const CAMINO = [
+  [-22, 6.2],
+  [-17, 6.4],
+  [-12.5, 6.6],
+  [-4, 7.6],
+  [4.5, 8.4],
+  [10, 6.2],
+  [12.2, 2],
+  [12.4, -2.6],
+  [9, -5.4],
+  [4.6, -6.2],
+  [-1, -4.4],
+  [-6, -6.6],
+  [-10.4, -11],
+  [-13, -17],
+]
+
+/** Niveles por XP acumulado. */
+export const NIVELES = [
+  { xp: 0, titulo: 'Explorador/a' },
+  { xp: 100, titulo: 'Aprendiz de la paz' },
+  { xp: 250, titulo: 'Defensor/a de derechos' },
+  { xp: 400, titulo: 'Constructor/a de paz' },
+  { xp: 550, titulo: 'Guardián/a de DIKEO' },
+]
+
+export function nivelPorXp(xp) {
+  let i = 0
+  NIVELES.forEach((n, idx) => {
+    if (xp >= n.xp) i = idx
+  })
+  const actual = NIVELES[i]
+  const siguiente = NIVELES[i + 1] ?? null
+  const avance = siguiente ? (xp - actual.xp) / (siguiente.xp - actual.xp) : 1
+  return { numero: i + 1, titulo: actual.titulo, siguiente, avance: Math.min(Math.max(avance, 0), 1) }
+}
+
+/** Consejos que DIKEO comparte al tocarlo. */
+export const CONSEJOS = [
+  'Si estás en peligro, llama al 911. ¡Es gratis!',
+  'Puedes hacer una denuncia anónima llamando al 089.',
+  'Tus derechos no se negocian: son tuyos desde que naces.',
+  'Si algo te incomoda, cuéntaselo a un adulto de confianza.',
+  'Escuchar sin interrumpir es el primer paso para resolver un conflicto.',
+  'Nunca compartas tu dirección ni contraseñas en internet.',
+]

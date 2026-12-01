@@ -1,11 +1,13 @@
 import { lazy } from 'react'
 
+const Quiz = lazy(() => import('./games/quiz/Quiz'))
+
 /**
  * Catálogo de juegos. Para agregar uno nuevo:
  *   1. Crea la carpeta src/features/juegos/games/<id>/
  *   2. Exporta por default un componente que reciba { onFinish }
  *      y llame onFinish({ score, total }) al terminar.
- *   3. Regístralo aquí.
+ *   3. Regístralo aquí. Con `props` le pasas datos extra al componente.
  */
 export const JUEGOS = [
   {
@@ -52,6 +54,28 @@ export const JUEGOS = [
     estado: 'extra',
     component: lazy(() => import('./games/modo-mediador/ModoMediador')),
   },
+
+  // ---- Misiones del Mapa de Misiones (no aparecen en la lista de Juegos) ----
+  ...[
+    ['quiz-justicia', 'Quiz: Acceso a la Justicia', 'justicia', '⚖️', 50],
+    ['quiz-denuncias', 'Quiz: Denuncias', 'denuncias', '📣', 50],
+    ['quiz-prevencion', 'Quiz: Prevención', 'prevencion', '🛡️', 60],
+    ['quiz-paz', 'Quiz: Red para la Paz', 'paz', '🕊️', 60],
+    ['quiz-educacion', 'Quiz: Educación', 'educacion', '🎓', 70],
+    ['reto-final', 'Reto final de Dikeo', 'reto', '🏅', 100],
+  ].map(([id, titulo, banco, emoji, xpMax]) => ({
+    id,
+    titulo,
+    descripcion: 'Responde las preguntas y completa la misión.',
+    tema: 'Misión',
+    emoji,
+    accent: 'sol',
+    xpMax,
+    estado: 'listo',
+    soloMision: true,
+    props: { banco },
+    component: Quiz,
+  })),
 ]
 
 export const getJuego = (id) => JUEGOS.find((j) => j.id === id)

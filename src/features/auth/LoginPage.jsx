@@ -8,7 +8,8 @@ import { supabase } from '@/lib/supabase'
 
 /**
  * Registro e inicio de sesión con correo y contraseña (Supabase Auth).
- * Iniciar sesión es opcional: el orientador, el buzón y el mapa funcionan sin cuenta.
+ * Es opcional: sin cuenta, el progreso se guarda en el dispositivo y se sube
+ * a la cuenta en cuanto se inicia sesión.
  */
 export default function LoginPage() {
   const { user } = useAuth()
@@ -18,7 +19,7 @@ export default function LoginPage() {
   const [alias, setAlias] = useState('')
   const [cargando, setCargando] = useState(false)
 
-  if (user) return <Navigate to="/juegos" replace />
+  if (user) return <Navigate to="/" replace />
 
   async function onSubmit(e) {
     e.preventDefault()
@@ -43,11 +44,20 @@ export default function LoginPage() {
 
   return (
     <div className="mx-auto max-w-md">
-      <PageHeader icon={LogIn} title={modo === 'entrar' ? 'Entrar' : 'Crear cuenta'} subtitle="Guarda tu XP, insignias y tus folios." />
+      <PageHeader
+        icon={LogIn}
+        accent="celeste"
+        pose="saluda"
+        title={modo === 'entrar' ? '¡Hola de nuevo!' : 'Crea tu cuenta'}
+        subtitle="Guarda tus misiones, XP y medallas para no perderlas."
+      />
+      <p className="mb-4 rounded-3xl bg-sol-soft px-4 py-3 text-sm text-amber-900 ring-2 ring-sol/30">
+        👨‍👩‍👧 Si eres menor de edad, pide a una persona adulta que te ayude a crear tu cuenta.
+      </p>
       <Card>
         <form onSubmit={onSubmit} className="space-y-4">
           {modo === 'registro' && (
-            <Field label="Apodo" hint="No uses tu nombre real. Así te verán en los juegos.">
+            <Field label="Apodo" hint="No uses tu nombre real. Así te saludará DIKEO.">
               <input value={alias} onChange={(e) => setAlias(e.target.value)} className={inputClass} maxLength={30} />
             </Field>
           )}
@@ -63,7 +73,7 @@ export default function LoginPage() {
         </form>
         <button
           onClick={() => setModo((m) => (m === 'entrar' ? 'registro' : 'entrar'))}
-          className="mt-4 w-full text-center text-sm text-turquesa-dark hover:underline"
+          className="mt-4 w-full text-center font-display font-semibold text-dikeo-naranja hover:underline"
         >
           {modo === 'entrar' ? '¿No tienes cuenta? Regístrate' : '¿Ya tienes cuenta? Entra'}
         </button>

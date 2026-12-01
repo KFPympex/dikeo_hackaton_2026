@@ -6,7 +6,6 @@ const GROQ_URL = 'https://api.groq.com/openai/v1'
 export const MODELS = {
   main: Deno.env.get('GROQ_MODEL') ?? 'openai/gpt-oss-120b',
   fast: Deno.env.get('GROQ_FAST_MODEL') ?? 'openai/gpt-oss-20b',
-  whisper: Deno.env.get('GROQ_WHISPER_MODEL') ?? 'whisper-large-v3-turbo',
 }
 
 // Los modelos gpt-oss razonan antes de responder y ese razonamiento gasta tokens.
@@ -76,22 +75,4 @@ export async function chatJSON<T = Record<string, unknown>>(
     console.error('JSON inválido de Groq', content)
     throw new Error('La IA respondió en un formato inesperado.')
   }
-}
-
-/** Transcribe audio a texto en español con Whisper. */
-export async function transcribe(file: File): Promise<string> {
-  const form = new FormData()
-  form.append('file', file, file.name || 'audio.webm')
-  form.append('model', MODELS.whisper)
-  form.append('language', 'es')
-  form.append('response_format', 'json')
-
-  const res = await fetch(`${GROQ_URL}/audio/transcriptions`, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${apiKey()}` },
-    body: form,
-  })
-  if (!res.ok) throw await groqError(res, MODELS.whisper)
-  const data = await res.json()
-  return (data.text ?? '').trim()
 }

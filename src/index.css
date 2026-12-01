@@ -1,14 +1,14 @@
 @import 'tailwindcss';
 
 /*
-  Sistema visual de Dikeo.
-  Base: azul marino, celeste, blanco y turquesa.
-  Acentos (para dar energía a módulos y juegos): violeta, coral y sol.
-  Úsenlos como clases de Tailwind: bg-navy, text-turquesa, from-violeta, etc.
+  Sistema visual de DIKEO (para niñas, niños y adolescentes de 6 a 17 años).
+  Colores de la mascota: azul #354f98, naranja #ce6d33 y gris-blanco #ebeef1.
+  Acentos alegres: turquesa, violeta, coral y sol.
+  Tipografía redonda: Fredoka (títulos) y Nunito (texto).
 */
 @theme {
-  --color-navy: #0a1a33;
-  --color-navy-light: #142c52;
+  --color-navy: #1d2b5e;
+  --color-navy-light: #2a3b78;
   --color-celeste: #4ea8ff;
   --color-celeste-soft: #e9f4ff;
   --color-turquesa: #19d3b8;
@@ -23,8 +23,15 @@
   --color-alerta: #e5484d;
   --color-aviso: #f5a524;
 
-  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Bricolage Grotesque', 'Plus Jakarta Sans', ui-sans-serif, sans-serif;
+  /* Paleta de la mascota DIKEO */
+  --color-dikeo-azul: #354f98;
+  --color-dikeo-azul-dark: #273c78;
+  --color-dikeo-naranja: #ce6d33;
+  --color-dikeo-naranja-soft: #fbeee6;
+  --color-dikeo-gris: #ebeef1;
+
+  --font-sans: 'Nunito', ui-rounded, ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Fredoka', 'Nunito', ui-rounded, ui-sans-serif, sans-serif;
 
   --shadow-soft: 0 1px 2px rgb(10 26 51 / 0.04), 0 8px 24px -8px rgb(10 26 51 / 0.12);
   --shadow-lift: 0 2px 4px rgb(10 26 51 / 0.05), 0 20px 40px -12px rgb(10 26 51 / 0.22);
@@ -60,11 +67,13 @@ body,
 }
 
 body {
-  @apply bg-slate-50 font-sans text-slate-700 antialiased;
-  /* Brillos suaves de fondo */
+  @apply font-sans font-semibold text-slate-600 antialiased;
+  /* Cielo suave: azul arriba, durazno abajo */
+  background-color: #f4f8ff;
   background-image:
-    radial-gradient(60rem 30rem at 110% -10%, rgb(78 168 255 / 0.10), transparent 60%),
-    radial-gradient(50rem 30rem at -10% 10%, rgb(25 211 184 / 0.08), transparent 60%);
+    radial-gradient(48rem 26rem at 105% -5%, rgb(53 79 152 / 0.13), transparent 60%),
+    radial-gradient(40rem 26rem at -10% 30%, rgb(25 211 184 / 0.10), transparent 60%),
+    radial-gradient(50rem 30rem at 50% 115%, rgb(206 109 51 / 0.12), transparent 60%);
   background-attachment: fixed;
 }
 
@@ -73,16 +82,108 @@ h2,
 h3,
 .font-display {
   font-family: var(--font-display);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
 }
 
 ::selection {
-  background: rgb(25 211 184 / 0.35);
+  background: rgb(206 109 51 / 0.3);
+}
+
+/* Botones "de juego": se hunden al presionarlos */
+.btn-juego {
+  box-shadow: 0 5px 0 var(--sombra, rgb(0 0 0 / 0.18));
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease,
+    filter 0.15s ease;
+}
+.btn-juego:hover {
+  filter: brightness(1.05);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 0 var(--sombra, rgb(0 0 0 / 0.18));
+}
+.btn-juego:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 var(--sombra, rgb(0 0 0 / 0.18));
+}
+
+/* Listas que se deslizan con el dedo, sin barra visible */
+.sin-scrollbar {
+  scrollbar-width: none;
+}
+.sin-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Tarjeta acolchada */
+.tarjeta {
+  border-radius: 1.75rem;
+  background: #fff;
+  border: 2px solid rgb(53 79 152 / 0.08);
+  box-shadow: 0 6px 0 rgb(53 79 152 / 0.08), 0 18px 40px -20px rgb(29 43 94 / 0.25);
+}
+
+/* Movimientos simpáticos */
+@keyframes rebote {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+  50% {
+    transform: translateY(-10px) rotate(-2deg);
+  }
+}
+.animate-rebote {
+  animation: rebote 3.2s ease-in-out infinite;
+}
+@keyframes brillo {
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+.animate-brillo {
+  animation: brillo 2.4s ease-in-out infinite;
+}
+@keyframes saludo {
+  0%,
+  60%,
+  100% {
+    transform: rotate(0);
+  }
+  10%,
+  30% {
+    transform: rotate(16deg);
+  }
+  20%,
+  40% {
+    transform: rotate(-8deg);
+  }
+}
+.animate-saludo {
+  animation: saludo 2.2s ease-in-out infinite;
+}
+@keyframes sacudida {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-6px);
+  }
+  75% {
+    transform: translateX(6px);
+  }
 }
 
 /* Texto con degradado para palabras destacadas */
 .text-gradient {
-  background: linear-gradient(90deg, var(--color-turquesa), var(--color-celeste) 55%, var(--color-violeta));
+  background: linear-gradient(90deg, var(--color-dikeo-naranja), #f0a33a 50%, var(--color-dikeo-azul));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -94,16 +195,6 @@ h3,
   background-size: 18px 18px;
 }
 
-/* Mapa 3D (MapLibre): debajo de la barra superior y con la tipografía de la app */
-.maplibregl-map {
-  font-family: var(--font-sans);
-}
-.maplibregl-ctrl-group {
-  border-radius: 14px !important;
-  overflow: hidden;
-  box-shadow: var(--shadow-soft) !important;
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -111,5 +202,57 @@ h3,
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---------- Mapa de Misiones ---------- */
+@keyframes pin-flota {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+.pin-flota {
+  animation: pin-flota 1.6s ease-in-out infinite;
+}
+@keyframes carga-barra {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+.carga-barra {
+  animation: carga-barra 1.2s ease-in-out infinite;
+}
+.dikeo-burbuja {
+  position: relative;
+  animation: burbuja-entra 0.35s ease-out;
+}
+.dikeo-burbuja::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  translate: -50% 0;
+  border: 7px solid transparent;
+  border-bottom: 0;
+  border-top-color: #fff;
+}
+@keyframes burbuja-entra {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.9);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pin-flota,
+  .carga-barra,
+  .dikeo-burbuja {
+    animation: none;
   }
 }
