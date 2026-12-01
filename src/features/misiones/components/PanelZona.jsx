@@ -1,8 +1,9 @@
-import { Check, Gamepad2, Hammer, Lock, Play, RotateCcw, Sparkles, Star, X } from 'lucide-react'
+import { Check, Gamepad2, Hammer, Lock, Medal, Play, RotateCcw, Sparkles, Star, X } from 'lucide-react'
 import { motion } from 'motion/react'
 import { Link } from 'react-router-dom'
 import { cx } from '@/components/ui'
 import { ETIQUETA_ESTADO, ICONOS } from '../escena/iconos'
+import { IconoDato } from '@/components/Icono'
 
 const TONO_ESTADO = {
   bloqueada: 'bg-slate-200 text-slate-600',
@@ -62,7 +63,7 @@ export default function PanelZona({ zona, zonaAnterior, onCerrar }) {
       </div>
 
       <span className={cx('mt-3 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold', TONO_ESTADO[zona.estado])}>
-        {zona.estado === 'completada' && '🏅 '}
+        {zona.estado === 'completada' && <Medal className="size-3.5" />}
         {ETIQUETA_ESTADO[zona.estado]}
       </span>
 
@@ -124,9 +125,9 @@ export default function PanelZona({ zona, zonaAnterior, onCerrar }) {
                     m.hecha ? 'bg-emerald-500 text-white' : m.bloqueada ? 'bg-slate-200 text-slate-400' : 'bg-dikeo-naranja text-white',
                   )}
                 >
-                  {m.hecha ? <Check className="size-4" /> : m.bloqueada ? <Lock className="size-3.5" /> : m.opcional ? '★' : i + 1}
+                  {m.hecha ? <Check className="size-4" /> : m.bloqueada ? <Lock className="size-3.5" /> : m.opcional ? <Star className="size-3.5 fill-current" /> : i + 1}
                 </span>
-                <span className="mr-0.5 text-base">{m.emoji}</span>
+                <IconoDato n={m.icono} className={cx('size-4 shrink-0', m.bloqueada ? 'text-slate-300' : 'text-dikeo-azul')} />
                 <span
                   className={cx(
                     'min-w-0 flex-1 font-semibold',
@@ -186,7 +187,7 @@ function JuegoDeLeccion({ zona }) {
 
   const contenido = (
     <>
-      <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-white/20 text-3xl ring-2 ring-white/30">{juego.emoji}</span>
+      <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-white/20 text-3xl ring-2 ring-white/30"><IconoDato n={juego.icono} className="size-8" /></span>
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-1 font-display text-xs font-semibold tracking-wide text-white/80 uppercase">
           <Gamepad2 className="size-3.5" /> Juego de la lección
@@ -194,9 +195,9 @@ function JuegoDeLeccion({ zona }) {
         <span className="block font-display text-lg leading-tight font-semibold">{juego.titulo}</span>
         <span className="text-xs font-bold text-white/85">
           {juego.hecha
-            ? '✅ Completado'
+            ? 'Completado'
             : bloqueada && zona.estado !== 'bloqueada'
-              ? '🔒 Se desbloquea al terminar las preguntas y la práctica'
+              ? 'Se desbloquea al terminar las preguntas y la práctica'
               : `+${juego.xpMax} XP`}
         </span>
       </span>

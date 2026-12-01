@@ -7,6 +7,7 @@ import { INSIGNIAS } from '@/features/juegos/catalogo'
 import { ICONOS } from '@/features/misiones/escena/iconos'
 import { useProgresoMisiones } from '@/features/misiones/progreso'
 import { CONSEJOS, nivelPorXp } from '@/features/misiones/zonas'
+import { IconoDato } from '@/components/Icono'
 
 const aparecer = (i = 0) => ({
   initial: { opacity: 0, y: 24 },
@@ -39,8 +40,7 @@ export default function HomePage() {
             </p>
             <h1 className="mt-3 text-4xl leading-[1.05] font-bold sm:text-5xl lg:text-6xl">
               {empezando ? '¡Hola' : '¡Qué bueno verte'}
-              {nombre ? `, ${nombre}` : ''}!{' '}
-              <span className="animate-saludo inline-block origin-[70%_70%]">👋</span>
+              {nombre ? `, ${nombre}` : ''}!
             </h1>
             <p className="mt-3 max-w-md text-lg text-white/90">
               {todoCompleto
@@ -88,7 +88,7 @@ export default function HomePage() {
           <div className="relative order-1 mx-auto w-44 sm:w-56 md:order-2 md:w-72">
             <div className="absolute inset-x-6 bottom-1 h-6 rounded-[50%] bg-black/25 blur-md" />
             <Mascota pose={todoCompleto ? 'saluda' : 'principal'} alt="DIKEO, la mascota" className="animate-rebote relative w-full drop-shadow-2xl" />
-            <Globo className="absolute -top-2 -left-10 sm:-left-16">{todoCompleto ? '¡Lo lograste! 🏅' : empezando ? '¡Vamos juntos!' : '¡Tú puedes!'}</Globo>
+            <Globo className="absolute -top-2 -left-10 sm:-left-16">{todoCompleto ? '¡Lo lograste!' : empezando ? '¡Vamos juntos!' : '¡Tú puedes!'}</Globo>
           </div>
         </div>
       </motion.section>
@@ -128,7 +128,7 @@ export default function HomePage() {
                   )}
                 >
                   <span className={cx('grid size-14 place-items-center rounded-full text-3xl', ganada ? 'bg-white shadow-soft' : 'bg-slate-200 grayscale')}>
-                    {ganada ? ins.emoji : <Lock className="size-6 text-slate-400" />}
+                    {ganada ? <IconoDato n={ins.icono} className="size-7 text-amber-500" /> : <Lock className="size-6 text-slate-400" />}
                   </span>
                   <span className={cx('font-display text-sm leading-tight font-semibold', ganada ? 'text-navy' : 'text-slate-400')}>{ins.nombre}</span>
                   <span className="text-[11px] font-bold text-slate-400">{ins.xp} XP</span>

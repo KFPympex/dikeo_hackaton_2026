@@ -2,6 +2,7 @@ import { DndContext, PointerSensor, TouchSensor, useDraggable, useDroppable, use
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { INSTITUCIONES, PROBLEMAS } from './datos'
+import { IconoDato } from '@/components/Icono'
 
 /**
  * Versión base funcional con dnd-kit. Pareja C: pulir animaciones,
@@ -71,7 +72,7 @@ function Zona({ institucion }) {
         isOver ? 'border-turquesa bg-celeste-soft' : 'border-slate-300 bg-white'
       }`}
     >
-      <span className="text-3xl">{institucion.emoji}</span>
+      <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-celeste-soft text-dikeo-azul"><IconoDato n={institucion.icono} className="size-6" /></span>
       <span className="font-semibold text-navy">{institucion.nombre}</span>
     </div>
   )

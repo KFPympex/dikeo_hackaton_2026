@@ -1,4 +1,4 @@
-import { Check, Lock, Medal, Play, RotateCcw, Sparkles, Star, Trophy } from 'lucide-react'
+import { Check, Gamepad2, Lock, Medal, Play, RotateCcw, Sparkles, Star, Trophy } from 'lucide-react'
 import { motion } from 'motion/react'
 import { Link } from 'react-router-dom'
 import { ACCENTS, cx, Mascota, PageHeader } from '@/components/ui'
@@ -8,6 +8,7 @@ import { INSIGNIAS } from '@/features/juegos/catalogo'
 import { ICONOS } from './escena/iconos'
 import { useProgresoMisiones } from './progreso'
 import { NIVELES, nivelPorXp } from './zonas'
+import { IconoDato } from '@/components/Icono'
 
 /** Estrellas de una misión según su mejor resultado. */
 function estrellas(r) {
@@ -142,7 +143,11 @@ export default function LogrosPage() {
                   >
                     {ganada ? <Icono className="size-9 drop-shadow" /> : <Lock className="size-7" />}
                   </span>
-                  {ganada && <span className="absolute -top-1 -right-1 text-2xl">🏅</span>}
+                  {ganada && (
+                    <span className="absolute -top-1 -right-1 grid size-8 place-items-center rounded-full bg-white text-amber-500 shadow-soft">
+                      <Medal className="size-5" />
+                    </span>
+                  )}
                 </span>
                 <span className={cx('mt-3 font-display text-base leading-tight font-semibold', ganada ? 'text-navy' : 'text-slate-400')}>{z.nombre}</span>
                 <span className="text-xs font-bold text-slate-400">{ganada ? '¡Conseguida!' : `${z.hechas}/${z.total} misiones`}</span>
@@ -164,7 +169,7 @@ export default function LogrosPage() {
                 className={cx('flex items-center gap-3 rounded-3xl p-3', ganada ? 'bg-sol-soft ring-2 ring-sol/40' : 'bg-slate-50 ring-2 ring-slate-100')}
               >
                 <span className={cx('grid size-12 shrink-0 place-items-center rounded-full text-2xl', ganada ? 'bg-white shadow-soft' : 'bg-slate-200')}>
-                  {ganada ? ins.emoji : <Lock className="size-5 text-slate-400" />}
+                  {ganada ? <IconoDato n={ins.icono} className="size-6 text-amber-500" /> : <Lock className="size-5 text-slate-400" />}
                 </span>
                 <span>
                   <span className={cx('block font-display leading-tight font-semibold', ganada ? 'text-navy' : 'text-slate-400')}>{ins.nombre}</span>
@@ -195,7 +200,7 @@ export default function LogrosPage() {
                 <ul className="divide-y-2 divide-slate-100 px-2">
                   {z.juegoPendiente && (
                     <li className="flex items-center gap-3 px-3 py-3 text-slate-400">
-                      <span className="text-2xl grayscale">🎮</span>
+                      <Gamepad2 className="size-6 shrink-0" />
                       <span className="font-display font-semibold">Juego de la lección · ¡muy pronto!</span>
                     </li>
                   )}
@@ -204,7 +209,7 @@ export default function LogrosPage() {
                     const n = estrellas(r)
                     return (
                       <li key={m.id} className="flex items-center gap-3 px-3 py-3">
-                        <span className="text-2xl">{m.emoji}</span>
+                        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-slate-100"><IconoDato n={m.icono} className={cx('size-5', bloqueada ? 'text-slate-300' : 'text-dikeo-azul')} /></span>
                         <span className="min-w-0 flex-1">
                           <span className={cx('block truncate font-display font-semibold', bloqueada ? 'text-slate-400' : 'text-navy')}>
                             {m.principal && (

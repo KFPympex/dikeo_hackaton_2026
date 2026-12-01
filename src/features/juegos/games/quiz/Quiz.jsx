@@ -39,7 +39,7 @@ export default function Quiz({ banco, onFinish }) {
       <div className="flex flex-col items-center gap-3 py-10 text-center" role="status">
         <Mascota pose="curioso" className="animate-rebote w-28" />
         <p className="font-display text-lg font-semibold text-dikeo-azul">DIKEO está preparando tus preguntas…</p>
-        {edad && <p className="text-sm">Con palabras para {edad} años ✨</p>}
+        {edad && <p className="text-sm">Con palabras para {edad} años</p>}
       </div>
     )
   }

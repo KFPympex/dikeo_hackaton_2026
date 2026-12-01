@@ -13,17 +13,15 @@ const leerEdadLocal = () => {
   }
 }
 
-/** Lee el perfil; si la columna `edad` aún no existe en la BD, lo lee sin ella. */
+/** Lee el perfil completo (alias, xp, edad, rol, activo…). Las columnas que aún no existan simplemente no vienen. */
 async function leerPerfil(userId) {
-  const conEdad = await supabase.from('profiles').select('id, alias, xp, edad').eq('id', userId).single()
-  if (!conEdad.error) return conEdad.data
-  const { data } = await supabase.from('profiles').select('id, alias, xp').eq('id', userId).single()
+  const { data } = await supabase.from('profiles').select('*').eq('id', userId).single()
   return data
 }
 
 /**
  * Expone la sesión, el perfil (alias, xp) y la edad a toda la app.
- * Uso: const { user, profile, edad, setEdad, signOut } = useAuth()
+ * Uso: const { user, profile, edad, setEdad, esAdmin, signOut } = useAuth()
  *
  * La edad (6 a 17) adapta la IA. Con cuenta se guarda en el perfil; sin
  * cuenta, en este dispositivo.
@@ -53,6 +51,8 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     if (!userId) return
     leerPerfil(userId).then(setProfile)
+    // Última vez que abrió la app (para el panel de administración)
+    supabase.rpc('marcar_acceso').then(() => {})
   }, [userId])
 
   // Ignora un perfil viejo si la sesión cambió (p. ej. al cerrar sesión)
@@ -97,6 +97,9 @@ export function AuthProvider({ children }) {
     profile: perfilActual,
     loading,
     edad: perfilActual?.edad ?? edadLocal ?? null,
+    rol: perfilActual?.rol ?? 'estudiante',
+    esAdmin: perfilActual?.rol === 'admin' && perfilActual?.activo !== false,
+    pausada: perfilActual?.activo === false,
     setEdad,
     refreshProfile,
     signOut: () => supabase.auth.signOut(),

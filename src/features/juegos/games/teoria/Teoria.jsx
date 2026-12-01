@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useState } from 'react'
 import { ACCENTS, cx, Mascota } from '@/components/ui'
 import { TEORIA } from './temas'
+import { IconoDato } from '@/components/Icono'
 
 const POSES = ['saluda', 'curioso', 'principal']
 
@@ -80,7 +81,7 @@ export default function Teoria({ tema, onFinish }) {
             {/* Ilustración */}
             <div className={cx('relative grid h-36 place-items-center overflow-hidden rounded-3xl bg-gradient-to-br', a.tile)}>
               <div className="bg-dots absolute inset-0 opacity-50" />
-              <span className="relative text-7xl drop-shadow-lg">{tarjeta.emoji}</span>
+              <span className="relative grid size-24 place-items-center rounded-full bg-white/85 text-dikeo-azul shadow-lift"><IconoDato n={tarjeta.icono} className="size-14" /></span>
               <Mascota pose={POSES[i % POSES.length]} className="absolute -right-1 -bottom-3 w-20" />
             </div>
 

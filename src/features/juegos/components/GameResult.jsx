@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import confetti from 'canvas-confetti'
-import { Map as MapIcon, RotateCcw, Sparkles, Star } from 'lucide-react'
+import { CircleCheck, Map as MapIcon, RotateCcw, Sparkles, Star } from 'lucide-react'
 import { motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -81,7 +81,7 @@ export default function GameResult({ juego, resultado, onReintentar, mision }) {
 
       <div className="flex flex-wrap justify-center gap-2">
         {mision && misionLograda && (
-          <span className="rounded-full bg-emerald-100 px-4 py-1.5 font-display font-semibold text-emerald-700">✅ ¡Misión completada!</span>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-4 py-1.5 font-display font-semibold text-emerald-700"><CircleCheck className="size-4" /> ¡Misión completada!</span>
         )}
         {xpMostrado !== null && xpMostrado > 0 && (
           <span className="flex items-center gap-1 rounded-full bg-sol-soft px-4 py-1.5 font-display font-semibold text-amber-700 ring-2 ring-sol/30">

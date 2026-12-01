@@ -9,6 +9,7 @@ const MisionesPage = lazy(() => import('@/features/misiones/MisionesPage'))
 const LogrosPage = lazy(() => import('@/features/misiones/LogrosPage'))
 const GamePage = lazy(() => import('@/features/juegos/GamePage'))
 const LoginPage = lazy(() => import('@/features/auth/LoginPage'))
+const AdminPage = lazy(() => import('@/features/admin/AdminPage'))
 
 /**
  * Rutas de DIKEO. La app gira alrededor del Mapa de Misiones:
@@ -16,6 +17,7 @@ const LoginPage = lazy(() => import('@/features/auth/LoginPage'))
  *   /misiones    → mapa 3D con las cinco zonas
  *   /juegos/:id  → una misión (juego o quiz)
  *   /logros      → nivel, medallas e insignias
+ *   /admin       → panel de administración (solo rol admin)
  */
 export default function App() {
   return (
@@ -26,6 +28,7 @@ export default function App() {
         <Route path="juegos/:gameId" element={<GamePage />} />
         <Route path="logros" element={<LogrosPage />} />
         <Route path="login" element={<LoginPage />} />
+        <Route path="admin" element={<AdminPage />} />
 
         {/* Rutas de la versión anterior: llevan al mapa */}
         <Route path="juegos" element={<Navigate to="/misiones" replace />} />

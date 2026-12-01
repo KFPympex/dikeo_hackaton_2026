@@ -10,7 +10,7 @@
 -- Se eliminan las tablas, funciones y tipos de la versión anterior
 -- (orientador, buzón ciudadano y panel de administración).
 --
--- ⚠️ BORRA DATOS: reportes, historial, adjuntos, artículos legales,
+-- ATENCIÓN: BORRA DATOS: reportes, historial, adjuntos, artículos legales,
 --    instituciones y la bitácora. No se puede deshacer.
 --    El progreso de juego y los perfiles NO se tocan.
 --

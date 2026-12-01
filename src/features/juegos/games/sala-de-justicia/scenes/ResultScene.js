@@ -21,7 +21,7 @@ export class ResultScene {
     const actions = element('div', '', 'actions');
     if (cases.hasPending()) actions.append(button('Siguiente caso →', () => this.game.startCase(), 'button primary'));
     // DIKEO: al resolver todos los expedientes se puede cerrar la misión
-    else if (this.game.onFinish) actions.append(button('Terminar misión ✓', () => this.game.finishMission(), 'button primary'));
+    else if (this.game.onFinish) actions.append(button('Terminar misión', () => this.game.finishMission(), 'button primary'));
     actions.append(button('Volver al menú', () => this.game.toMenu()));
     const law = laws.get(this.caseData.lawId);
     const { responsibleIds } = this.caseData;

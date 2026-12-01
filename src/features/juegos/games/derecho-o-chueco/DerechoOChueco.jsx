@@ -50,7 +50,9 @@ export default function DerechoOChueco({ onFinish }) {
 
         {feedback && (
           <Card className={`absolute inset-0 flex flex-col justify-center gap-3 text-center ${feedback.correcta ? 'border-turquesa' : 'border-alerta'}`}>
-            <p className="text-4xl">{feedback.correcta ? '✅' : '❌'}</p>
+            <span className={`mx-auto grid size-14 place-items-center rounded-full text-white ${feedback.correcta ? 'bg-emerald-500' : 'bg-rose-500'}`}>
+              {feedback.correcta ? <Check className="size-8" strokeWidth={3} /> : <X className="size-8" strokeWidth={3} />}
+            </span>
             <p className="font-bold text-navy">
               {feedback.correcta ? '¡Bien!' : 'No exactamente'} · Es{' '}
               {feedback.tarjeta.respuesta === 'derecho' ? 'CORRECTO' : 'INCORRECTO'}

@@ -22,7 +22,7 @@ const CRISIS_REGEX =
 /** Cómo hablarle a cada edad. */
 function estiloPorEdad(edad: number) {
   if (edad <= 9)
-    return `una niña o niño de ${edad} años: frases muy cortas, palabras sencillas y cotidianas, ejemplos de la casa, la escuela o el juego. Puedes usar un emoji.`
+    return `una niña o niño de ${edad} años: frases muy cortas, palabras sencillas y cotidianas, ejemplos de la casa, la escuela o el juego. No uses emojis.`
   if (edad <= 13)
     return `alguien de ${edad} años: lenguaje claro y amigable, ejemplos de la escuela, amistades e internet.`
   return `un adolescente de ${edad} años: lenguaje directo y respetuoso (sin infantilizar), ejemplos reales de redes sociales, escuela y comunidad; puedes mencionar instituciones.`

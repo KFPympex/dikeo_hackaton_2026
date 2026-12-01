@@ -42,7 +42,7 @@ export default function ChatDikeo({ tema }) {
     } catch {
       setMensajes((m) => [
         ...m,
-        { role: 'assistant', content: 'Uy, ahorita no puedo pensar bien 😅. Intenta otra vez en un ratito. Si necesitas ayuda urgente, llama al 911.' },
+        { role: 'assistant', content: 'Uy, ahorita no puedo pensar bien. Intenta otra vez en un ratito. Si necesitas ayuda urgente, llama al 911.' },
       ])
     } finally {
       setPensando(false)
@@ -87,7 +87,7 @@ export default function ChatDikeo({ tema }) {
               {mensajes.length === 0 && (
                 <div className="space-y-2">
                   <p className="rounded-2xl rounded-tl-sm bg-celeste-soft p-3 text-sm text-navy">
-                    ¡Hola! 👋 Pregúntame lo que quieras sobre tus derechos, cómo decidir bien o cómo resolver un problema sin pelear.
+                    ¡Hola! Pregúntame lo que quieras sobre tus derechos, cómo decidir bien o cómo resolver un problema sin pelear.
                   </p>
                   {(SUGERENCIAS[grupo?.id] ?? SUGERENCIAS.medianos).map((s) => (
                     <button

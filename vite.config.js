@@ -13,7 +13,7 @@ export default defineConfig({
     // (el progreso de invitado vive en el dispositivo).
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg', 'favicon.ico', 'apple-touch-icon-180x180.png'],
+      includeAssets: ['favicon.ico', 'favicon-64.png', 'apple-touch-icon-180x180.png'],
       manifest: {
         name: 'DIKEO · Misiones por la paz',
         short_name: 'DIKEO',
@@ -36,7 +36,7 @@ export default defineConfig({
       },
       workbox: {
         // El código de la app (incluido three.js) queda en caché para abrir sin red.
-        globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,webp,ico,woff2}'],
         // Las imágenes y audio de los juegos grandes se guardan al jugarlos, no al instalar
         globIgnores: ['juegos/**'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,

@@ -4,10 +4,10 @@
  * (deben coincidir con las del mapa de red de apoyo).
  */
 export const INSTITUCIONES = [
-  { id: 'cdh', nombre: 'Comisión de Derechos Humanos', emoji: '🛡️' },
-  { id: 'fiscalia', nombre: 'Fiscalía (Ministerio Público)', emoji: '⚖️' },
-  { id: 'dif', nombre: 'DIF / Procuraduría de Protección de Niñas, Niños y Adolescentes', emoji: '👨‍👩‍👧' },
-  { id: 'anticorrupcion', nombre: 'Órgano de control / Anticorrupción', emoji: '💸' },
+  { id: 'cdh', nombre: 'Comisión de Derechos Humanos', icono: 'ShieldCheck' },
+  { id: 'fiscalia', nombre: 'Fiscalía (Ministerio Público)', icono: 'Scale' },
+  { id: 'dif', nombre: 'DIF / Procuraduría de Protección de Niñas, Niños y Adolescentes', icono: 'Users' },
+  { id: 'anticorrupcion', nombre: 'Órgano de control / Anticorrupción', icono: 'Banknote' },
 ]
 
 export const PROBLEMAS = [
