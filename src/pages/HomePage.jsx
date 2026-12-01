@@ -1,314 +1,277 @@
-import { ArrowRight, BadgeCheck, CircleCheck, EyeOff, Gamepad2, Heart, MapPin, Megaphone, MessageCircle, Mic, Scale } from 'lucide-react'
+import { ArrowRight, Check, Lock, Map as MapIcon, Medal, Phone, Play, Sparkles, Star } from 'lucide-react'
 import { motion } from 'motion/react'
 import { Link } from 'react-router-dom'
-import { ACCENTS, cx, IconTile, SoundWave } from '@/components/ui'
+import { ACCENTS, cx, Mascota } from '@/components/ui'
+import { useAuth } from '@/context/AuthProvider'
+import { INSIGNIAS } from '@/features/juegos/catalogo'
+import { ICONOS } from '@/features/misiones/escena/iconos'
+import { useProgresoMisiones } from '@/features/misiones/progreso'
+import { CONSEJOS, nivelPorXp } from '@/features/misiones/zonas'
 
-const fadeUp = {
-  hidden: { opacity: 0, y: 24 },
-  show: (i = 0) => ({ opacity: 1, y: 0, transition: { duration: 0.5, delay: i * 0.08, ease: 'easeOut' } }),
-}
+const aparecer = (i = 0) => ({
+  initial: { opacity: 0, y: 24 },
+  animate: { opacity: 1, y: 0 },
+  transition: { delay: i * 0.08, duration: 0.45, ease: 'easeOut' },
+})
 
-const PASOS = [
-  { n: '01', titulo: 'Conoce', texto: 'Entiende qué derecho está en juego, explicado sin palabras raras.', accent: 'turquesa' },
-  { n: '02', titulo: 'Actúa', texto: 'Recibe tu ruta: a dónde ir, qué llevar y un escrito listo para presentar.', accent: 'coral' },
-  { n: '03', titulo: 'Participa', texto: 'Reporta lo que pasa en tu comunidad y aprende jugando a construir paz.', accent: 'violeta' },
-]
-
-const MODULOS = [
-  {
-    to: '/orientador',
-    icon: MessageCircle,
-    accent: 'turquesa',
-    titulo: 'Orientador con IA',
-    texto: 'Cuéntale lo que pasó, escribiendo o con tu voz. Te dice qué derecho se violó y qué hacer.',
-    visual: <VisualOrientador />,
-  },
-  {
-    to: '/buzon',
-    icon: Megaphone,
-    accent: 'coral',
-    titulo: 'Buzón ciudadano',
-    texto: 'Reporta corrupción o problemas de tu colonia, de forma anónima si quieres, y sigue tu folio.',
-    visual: <VisualBuzon />,
-  },
-  {
-    to: '/juegos',
-    icon: Gamepad2,
-    accent: 'violeta',
-    titulo: 'Juegos',
-    texto: 'Aprende tus derechos y a resolver conflictos jugando. Gana XP e insignias.',
-    visual: <VisualJuegos />,
-  },
-  {
-    to: '/mapa',
-    icon: MapPin,
-    accent: 'celeste',
-    titulo: 'Mapa 3D de tu comunidad',
-    texto: 'Toca tu estado y tu municipio para conocer a tus diputados y encontrar apoyo cerca de ti.',
-    visual: <VisualMapa />,
-  },
-]
-
+/** Inicio: tu progreso, la misión que sigue, zonas, insignias y un consejo. */
 export default function HomePage() {
+  const { profile } = useAuth()
+  const { zonas, actual, completadas, todoCompleto, xp, misionesHechas, misionesTotales, cargando } = useProgresoMisiones()
+  const nivel = nivelPorXp(xp)
+  const zona = zonas[actual]
+  const empezando = misionesHechas === 0
+  const consejo = CONSEJOS[new Date().getDate() % CONSEJOS.length]
+  const nombre = profile?.alias && profile.alias !== 'Anónimo' ? profile.alias : null
+
   return (
-    <div className="space-y-16 sm:space-y-20">
-      {/* ---------- HERO ---------- */}
-      <section className="relative overflow-hidden rounded-[2rem] bg-navy px-6 py-10 text-white sm:px-10 sm:py-14 lg:py-16">
-        <div className="bg-dots pointer-events-none absolute inset-0 opacity-60" />
-        <div className="pointer-events-none absolute -top-24 -left-24 size-80 rounded-full bg-turquesa/30 blur-3xl" />
-        <div className="pointer-events-none absolute -right-20 -bottom-32 size-96 rounded-full bg-violeta/30 blur-3xl" />
-
-        <div className="relative grid items-center gap-10 lg:grid-cols-[1.1fr_1fr]">
-          <motion.div initial="hidden" animate="show" className="space-y-6">
-            <motion.span
-              variants={fadeUp}
-              className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold tracking-wide text-turquesa ring-1 ring-white/15"
-            >
-              <Scale className="size-3.5" /> ODS 16 · Paz, Justicia e Instituciones Sólidas
-            </motion.span>
-
-            <motion.h1 variants={fadeUp} custom={1} className="text-4xl leading-[1.05] font-extrabold sm:text-5xl lg:text-6xl">
-              Tu voz <span className="text-gradient">cambia las cosas.</span>
-            </motion.h1>
-
-            <motion.p variants={fadeUp} custom={2} className="max-w-lg text-lg text-white/75">
-              Conoce tus derechos, descubre a quién acudir y participa en tu comunidad. Sin rodeos, sin miedo y gratis.
-            </motion.p>
-
-            <motion.div variants={fadeUp} custom={3} className="flex flex-wrap gap-3">
-              <Link
-                to="/orientador"
-                className="group inline-flex items-center gap-2 rounded-full bg-turquesa px-6 py-3.5 font-semibold text-navy shadow-glow transition hover:-translate-y-0.5 hover:bg-turquesa-dark"
-              >
-                Me pasó algo injusto <ArrowRight className="size-4 transition group-hover:translate-x-1" />
-              </Link>
-              <Link
-                to="/juegos"
-                className="inline-flex items-center gap-2 rounded-full bg-white/10 px-6 py-3.5 font-semibold text-white ring-1 ring-white/20 backdrop-blur transition hover:bg-white/20"
-              >
-                <Gamepad2 className="size-4" /> Aprender jugando
-              </Link>
-            </motion.div>
-
-            <motion.ul variants={fadeUp} custom={4} className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-white/70">
-              <li className="flex items-center gap-1.5">
-                <EyeOff className="size-4 text-turquesa" /> Anónimo si quieres
-              </li>
-              <li className="flex items-center gap-1.5">
-                <BadgeCheck className="size-4 text-turquesa" /> Basado en leyes mexicanas
-              </li>
-              <li className="flex items-center gap-1.5">
-                <Heart className="size-4 text-turquesa" /> Gratis para jóvenes
-              </li>
-            </motion.ul>
-          </motion.div>
-
-          <HeroPreview />
-        </div>
-      </section>
-
-      {/* ---------- CONOCE · ACTÚA · PARTICIPA ---------- */}
-      <section>
-        <SectionTitle kicker="Cómo funciona" title="Conoce. Actúa. Participa." />
-        <div className="grid gap-4 md:grid-cols-3">
-          {PASOS.map((p, i) => (
-            <motion.div
-              key={p.n}
-              variants={fadeUp}
-              custom={i}
-              initial="hidden"
-              whileInView="show"
-              viewport={{ once: true, margin: '-60px' }}
-              className="relative overflow-hidden rounded-3xl border border-slate-200/70 bg-white p-6 shadow-soft"
-            >
-              <span className={cx('font-display text-6xl font-extrabold opacity-15', ACCENTS[p.accent].text)}>{p.n}</span>
-              <h3 className="-mt-6 text-2xl font-extrabold text-navy">{p.titulo}</h3>
-              <p className="mt-2 text-slate-600">{p.texto}</p>
-              <div className={cx('absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r', ACCENTS[p.accent].tile)} />
-            </motion.div>
-          ))}
-        </div>
-      </section>
-
-      {/* ---------- MÓDULOS ---------- */}
-      <section>
-        <SectionTitle kicker="Todo en un solo lugar" title="Herramientas para alzar la voz" />
-        <div className="grid gap-4 sm:grid-cols-2">
-          {MODULOS.map((m, i) => (
-            <motion.div key={m.to} variants={fadeUp} custom={i} initial="hidden" whileInView="show" viewport={{ once: true, margin: '-60px' }}>
-              <Link
-                to={m.to}
-                className={cx(
-                  'group flex h-full flex-col overflow-hidden rounded-3xl border border-slate-200/70 bg-white shadow-soft transition duration-300 hover:-translate-y-1 hover:shadow-lift',
-                  ACCENTS[m.accent].ring,
-                )}
-              >
-                <div className={cx('relative h-40 overflow-hidden', ACCENTS[m.accent].soft)}>{m.visual}</div>
-                <div className="flex flex-1 flex-col p-6">
-                  <div className="flex items-center gap-3">
-                    <IconTile icon={m.icon} accent={m.accent} size="sm" />
-                    <h3 className="text-xl font-extrabold text-navy">{m.titulo}</h3>
-                  </div>
-                  <p className="mt-3 flex-1 text-slate-600">{m.texto}</p>
-                  <span className={cx('mt-4 inline-flex items-center gap-1 text-sm font-bold', ACCENTS[m.accent].text)}>
-                    Entrar <ArrowRight className="size-4 transition group-hover:translate-x-1" />
-                  </span>
-                </div>
-              </Link>
-            </motion.div>
-          ))}
-        </div>
-      </section>
-
-      {/* ---------- CTA FINAL ---------- */}
+    <div className="space-y-6">
+      {/* ---------- Bienvenida ---------- */}
       <motion.section
-        variants={fadeUp}
-        initial="hidden"
-        whileInView="show"
-        viewport={{ once: true }}
-        className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-turquesa via-celeste to-violeta p-8 text-navy sm:p-12"
+        {...aparecer()}
+        className="relative overflow-hidden rounded-[2.25rem] bg-gradient-to-br from-[#4f6fd0] via-dikeo-azul to-[#2a3f86] px-5 pt-6 pb-6 text-white shadow-lift sm:px-9 sm:py-10"
       >
-        <div className="bg-dots pointer-events-none absolute inset-0 opacity-40" />
-        <div className="relative flex flex-wrap items-center justify-between gap-6">
-          <div className="max-w-xl">
-            <h2 className="text-3xl font-extrabold sm:text-4xl">¿Viste algo que no está bien?</h2>
-            <p className="mt-2 text-lg text-navy/80">Repórtalo en menos de 2 minutos. Tú decides si das tus datos.</p>
+        <Decoracion />
+        <div className="relative grid items-center gap-4 md:grid-cols-[1.2fr_1fr]">
+          <div className="order-2 md:order-1">
+            <p className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 font-display text-sm font-semibold ring-2 ring-white/20">
+              <Star className="size-4 fill-sol text-sol" /> Nivel {nivel.numero} · {nivel.titulo}
+            </p>
+            <h1 className="mt-3 text-4xl leading-[1.05] font-bold sm:text-5xl lg:text-6xl">
+              {empezando ? '¡Hola' : '¡Qué bueno verte'}
+              {nombre ? `, ${nombre}` : ''}!{' '}
+              <span className="animate-saludo inline-block origin-[70%_70%]">👋</span>
+            </h1>
+            <p className="mt-3 max-w-md text-lg text-white/90">
+              {todoCompleto
+                ? '¡Completaste todas las misiones! Eres un verdadero Guardián/a de DIKEO.'
+                : empezando
+                  ? 'Soy DIKEO. Acompáñame por la ciudad: completa misiones, gana XP y aprende tus derechos jugando.'
+                  : `Vas en la zona ${zona?.numero}: ${zona?.nombre}. ¡Sigamos!`}
+            </p>
+
+            {/* Barra de nivel */}
+            <div className="mt-5 max-w-md">
+              <div className="mb-1.5 flex justify-between font-display text-sm">
+                <span className="flex items-center gap-1">
+                  <Sparkles className="size-4 text-sol" /> {xp} XP
+                </span>
+                <span className="text-white/75">{nivel.siguiente ? `Nivel ${nivel.numero + 1}: ${nivel.siguiente.xp} XP` : '¡Nivel máximo!'}</span>
+              </div>
+              <div className="h-4 overflow-hidden rounded-full bg-white/15 p-0.5 ring-2 ring-white/20">
+                <motion.div
+                  className="h-full rounded-full bg-gradient-to-r from-sol to-dikeo-naranja"
+                  initial={{ width: 0 }}
+                  animate={{ width: `${Math.max(nivel.avance * 100, 4)}%` }}
+                  transition={{ duration: 1, ease: 'easeOut', delay: 0.3 }}
+                />
+              </div>
+            </div>
+
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link
+                to={zona && !todoCompleto ? `/misiones?zona=${zona.id}` : '/misiones'}
+                className="btn-juego inline-flex items-center gap-2 rounded-full bg-dikeo-naranja px-7 py-4 font-display text-xl font-semibold text-white [--sombra:#9c4a1c]"
+              >
+                <Play className="size-5 fill-white" />
+                {todoCompleto ? 'Volver a jugar' : empezando ? '¡Empezar aventura!' : 'Continuar misión'}
+              </Link>
+              <Link
+                to="/misiones"
+                className="inline-flex items-center gap-2 rounded-full bg-white/15 px-5 py-4 font-display text-lg font-semibold ring-2 ring-white/25 transition hover:bg-white/25"
+              >
+                <MapIcon className="size-5" /> Ver mapa
+              </Link>
+            </div>
           </div>
-          <Link
-            to="/buzon"
-            className="inline-flex items-center gap-2 rounded-full bg-navy px-6 py-3.5 font-semibold text-white transition hover:-translate-y-0.5 hover:bg-navy-light"
-          >
-            <Megaphone className="size-4" /> Hacer un reporte
-          </Link>
+
+          <div className="relative order-1 mx-auto w-44 sm:w-56 md:order-2 md:w-72">
+            <div className="absolute inset-x-6 bottom-1 h-6 rounded-[50%] bg-black/25 blur-md" />
+            <Mascota pose={todoCompleto ? 'saluda' : 'principal'} alt="DIKEO, la mascota" className="animate-rebote relative w-full drop-shadow-2xl" />
+            <Globo className="absolute -top-2 -left-10 sm:-left-16">{todoCompleto ? '¡Lo lograste! 🏅' : empezando ? '¡Vamos juntos!' : '¡Tú puedes!'}</Globo>
+          </div>
         </div>
       </motion.section>
-    </div>
-  )
-}
 
-function SectionTitle({ kicker, title }) {
-  return (
-    <div className="mb-6 text-center sm:mb-8">
-      <p className="text-sm font-bold tracking-widest text-turquesa-dark uppercase">{kicker}</p>
-      <h2 className="mt-2 text-3xl font-extrabold text-navy sm:text-4xl">{title}</h2>
-    </div>
-  )
-}
+      {/* ---------- Resumen ---------- */}
+      <motion.section {...aparecer(1)} className="grid grid-cols-3 gap-3">
+        <Dato icono={MapIcon} valor={`${completadas}/${zonas.length}`} etiqueta="Zonas" tono="bg-dikeo-azul" />
+        <Dato icono={Check} valor={`${misionesHechas}/${misionesTotales}`} etiqueta="Misiones" tono="bg-turquesa" />
+        <Dato icono={Sparkles} valor={xp} etiqueta="XP" tono="bg-sol" />
+      </motion.section>
 
-/* ---------- Vista previa animada del orientador (hero) ---------- */
-function HeroPreview() {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 30, rotate: 2 }}
-      animate={{ opacity: 1, y: 0, rotate: 0 }}
-      transition={{ duration: 0.7, delay: 0.3, ease: 'easeOut' }}
-      className="relative mx-auto w-full max-w-md"
-    >
-      <div className="animate-float space-y-3 rounded-[1.75rem] bg-white/95 p-4 text-navy shadow-2xl ring-1 ring-white/40 sm:p-5">
-        <div className="flex items-center gap-3 rounded-2xl bg-navy px-4 py-3 text-white">
-          <div className="grid size-9 place-items-center rounded-full bg-coral">
-            <Mic className="size-4" />
-          </div>
-          <SoundWave bars={7} className="h-6" />
-          <span className="ml-auto text-xs text-white/60">0:12</span>
-        </div>
-        <p className="ml-auto max-w-[85%] rounded-2xl rounded-br-md bg-celeste-soft px-4 py-2.5 text-sm">
-          Un policía me pidió dinero para no llevarme 😟
-        </p>
-        <div className="rounded-2xl border border-turquesa/40 bg-turquesa-soft/60 p-4">
-          <p className="font-display text-sm font-bold">Tu ruta de acción</p>
-          <ul className="mt-2 space-y-1.5 text-sm">
-            {['Eso se llama cohecho y es ilegal', 'Anota hora, lugar y número de patrulla', 'Puedes denunciarlo, incluso anónimo'].map((t) => (
-              <li key={t} className="flex items-start gap-2">
-                <CircleCheck className="mt-0.5 size-4 shrink-0 text-turquesa-dark" /> {t}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-      <div className="absolute -top-4 -right-3 rotate-6 rounded-2xl bg-sol px-3 py-1.5 text-xs font-bold text-navy shadow-lift">+80 XP 🏆</div>
-      <div className="absolute -bottom-4 -left-3 -rotate-3 rounded-2xl bg-white px-3 py-1.5 font-mono text-xs font-bold text-navy shadow-lift">
-        Folio ALV-2026-00042
-      </div>
-    </motion.div>
-  )
-}
-
-/* ---------- Mini ilustraciones de cada módulo ---------- */
-function VisualOrientador() {
-  return (
-    <div className="absolute inset-0 flex flex-col justify-center gap-2 px-6">
-      <div className="ml-auto flex items-center gap-2 rounded-2xl rounded-br-md bg-white px-3 py-2 shadow-soft">
-        <Mic className="size-4 text-coral" />
-        <SoundWave bars={6} className="h-4" />
-      </div>
-      <div className="w-4/5 rounded-2xl rounded-bl-md bg-white px-3 py-2 text-xs text-slate-600 shadow-soft">
-        Tienes derecho a no ser molestado sin motivo legal. Esto puedes hacer…
-      </div>
-    </div>
-  )
-}
-
-function VisualBuzon() {
-  return (
-    <div className="absolute inset-0 grid place-items-center">
-      <div className="w-56 rotate-[-4deg] rounded-2xl bg-white p-4 shadow-lift transition duration-300 group-hover:rotate-0">
-        <p className="text-[11px] font-semibold text-slate-400 uppercase">Tu folio</p>
-        <p className="font-mono text-lg font-bold text-navy">ALV-2026-00042</p>
-        <div className="mt-2 grid grid-cols-5 gap-1">
-          {[1, 1, 1, 0, 0].map((on, i) => (
-            <span key={i} className={cx('h-1.5 rounded-full', on ? 'bg-coral' : 'bg-slate-200')} />
+      {/* ---------- Tu viaje ---------- */}
+      <motion.section {...aparecer(2)}>
+        <Titulo accion={{ to: '/misiones', texto: 'Ir al mapa' }}>Tu viaje por la ciudad</Titulo>
+        <ol className="sin-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pt-4 pb-3 sm:mx-0 sm:grid sm:grid-cols-5 sm:overflow-visible sm:px-0">
+          {(cargando ? [] : zonas).map((z) => (
+            <li key={z.id} className="w-40 shrink-0 snap-start sm:w-auto">
+              <TarjetaZona zona={z} actual={z.numero === actual + 1} />
+            </li>
           ))}
+        </ol>
+      </motion.section>
+
+      <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+        {/* ---------- Insignias ---------- */}
+        <motion.section {...aparecer(3)} className="tarjeta p-5 sm:p-6">
+          <Titulo accion={{ to: '/logros', texto: 'Ver logros' }}>Tus insignias</Titulo>
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {INSIGNIAS.map((ins) => {
+              const ganada = xp >= ins.xp
+              return (
+                <li
+                  key={ins.nombre}
+                  className={cx(
+                    'flex flex-col items-center gap-1.5 rounded-3xl p-3 text-center',
+                    ganada ? 'bg-gradient-to-b from-sol-soft to-white ring-2 ring-sol/40' : 'bg-slate-50 ring-2 ring-slate-100',
+                  )}
+                >
+                  <span className={cx('grid size-14 place-items-center rounded-full text-3xl', ganada ? 'bg-white shadow-soft' : 'bg-slate-200 grayscale')}>
+                    {ganada ? ins.emoji : <Lock className="size-6 text-slate-400" />}
+                  </span>
+                  <span className={cx('font-display text-sm leading-tight font-semibold', ganada ? 'text-navy' : 'text-slate-400')}>{ins.nombre}</span>
+                  <span className="text-[11px] font-bold text-slate-400">{ins.xp} XP</span>
+                </li>
+              )
+            })}
+          </ul>
+        </motion.section>
+
+        <div className="space-y-6">
+          {/* ---------- Consejo del día ---------- */}
+          <motion.section {...aparecer(4)} className="tarjeta relative overflow-hidden bg-gradient-to-br from-turquesa-soft to-white p-5 pr-28">
+            <Mascota pose="curioso" className="absolute -right-1 -bottom-2 w-28" />
+            <p className="font-display text-sm font-semibold tracking-wide text-turquesa-dark uppercase">Consejo de DIKEO</p>
+            <p className="mt-1 font-display text-xl leading-snug font-semibold text-navy">{consejo}</p>
+          </motion.section>
+
+          {/* ---------- Ayuda ---------- */}
+          <motion.section {...aparecer(5)} className="tarjeta border-coral/20 bg-coral-soft p-5">
+            <p className="font-display text-lg font-semibold text-navy">¿Algo te preocupa ahora mismo?</p>
+            <p className="mt-1 text-sm">Cuéntale a una persona adulta de confianza. Si estás en peligro:</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <a href="tel:911" className="btn-juego inline-flex items-center gap-2 rounded-full bg-coral px-5 py-2.5 font-display font-semibold text-white [--sombra:#c94535]">
+                <Phone className="size-4" /> 911
+              </a>
+              <a
+                href="tel:089"
+                className="btn-juego inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 font-display font-semibold text-coral [--sombra:rgb(255_107_91/0.25)]"
+              >
+                <Phone className="size-4" /> 089 anónimo
+              </a>
+            </div>
+          </motion.section>
         </div>
-        <p className="mt-1.5 text-[11px] font-semibold text-coral">Canalizado</p>
       </div>
     </div>
   )
 }
 
-function VisualJuegos() {
+function TarjetaZona({ zona, actual }) {
+  const Icono = ICONOS[zona.icono]
+  const a = ACCENTS[zona.acento]
+  const bloqueada = zona.estado === 'bloqueada'
+  const completada = zona.estado === 'completada'
   return (
-    <div className="absolute inset-0 flex items-center justify-center gap-3">
-      {['⚖️', '🧭', '🕊️'].map((e, i) => (
-        <div
-          key={e}
-          className={cx(
-            'grid size-16 place-items-center rounded-2xl bg-white text-3xl shadow-lift transition duration-300',
-            i === 1 ? '-translate-y-2 group-hover:-translate-y-4' : 'group-hover:-translate-y-1',
-          )}
-        >
-          {e}
-        </div>
-      ))}
-      <div className="absolute right-5 bottom-4 left-5 h-2 overflow-hidden rounded-full bg-white">
-        <div className="h-full w-2/3 rounded-full bg-gradient-to-r from-violeta to-celeste" />
-      </div>
+    <Link
+      to={`/misiones?zona=${zona.id}`}
+      className={cx(
+        'group relative flex h-full flex-col items-center rounded-[1.75rem] p-4 text-center transition hover:-translate-y-1',
+        bloqueada ? 'bg-slate-100 text-slate-400' : 'tarjeta',
+        actual && !completada && 'ring-4 ring-dikeo-naranja/60',
+      )}
+    >
+      {actual && !completada && (
+        <span className="absolute -top-2.5 rounded-full bg-dikeo-naranja px-2.5 py-0.5 font-display text-xs font-semibold text-white shadow">¡Aquí vas!</span>
+      )}
+      <span
+        className={cx(
+          'relative grid size-16 place-items-center rounded-2xl text-white shadow-soft transition group-hover:scale-105 group-hover:-rotate-3',
+          bloqueada ? 'bg-slate-300' : cx('bg-gradient-to-br', a.tile),
+        )}
+      >
+        {bloqueada ? <Lock className="size-7" /> : <Icono className="size-8" />}
+        {completada && (
+          <span className="absolute -right-2 -bottom-2 grid size-7 place-items-center rounded-full bg-amber-400 ring-3 ring-white">
+            <Medal className="size-4 text-white" />
+          </span>
+        )}
+      </span>
+      <span className="mt-3 font-display text-xs font-semibold tracking-wide uppercase opacity-70">Zona {zona.numero}</span>
+      <span className={cx('font-display text-base leading-tight font-semibold', bloqueada ? 'text-slate-400' : 'text-navy')}>{zona.nombre}</span>
+      <span className="mt-2 flex gap-1" aria-label={`${zona.hechas} de ${zona.total} misiones`}>
+        {zona.misiones.map((m) => (
+          <span key={m.id} className={cx('size-2.5 rounded-full', m.hecha ? 'bg-dikeo-naranja' : 'bg-slate-200')} />
+        ))}
+      </span>
+    </Link>
+  )
+}
+
+function Dato({ icono: Icono, valor, etiqueta, tono }) {
+  return (
+    <div className="tarjeta flex flex-col items-center gap-1 p-3 sm:flex-row sm:gap-3 sm:p-4">
+      <span className={cx('grid size-11 shrink-0 place-items-center rounded-2xl text-white shadow-soft', tono)}>
+        <Icono className="size-5" />
+      </span>
+      <span className="text-center sm:text-left">
+        <span className="block font-display text-2xl leading-none font-bold text-navy">{valor}</span>
+        <span className="text-xs font-bold text-slate-500">{etiqueta}</span>
+      </span>
     </div>
   )
 }
 
-function VisualMapa() {
-  const pins = [
-    ['22%', '35%'],
-    ['48%', '58%'],
-    ['70%', '30%'],
-    ['82%', '64%'],
-    ['35%', '72%'],
-  ]
+function Titulo({ children, accion }) {
   return (
-    <div className="absolute inset-0">
-      <svg className="absolute inset-0 size-full text-celeste/25" preserveAspectRatio="none" viewBox="0 0 100 100" aria-hidden="true">
-        <path d="M0 70 Q 25 40 50 60 T 100 45" fill="none" stroke="currentColor" strokeWidth="2" />
-        <path d="M0 30 Q 30 55 60 30 T 100 70" fill="none" stroke="currentColor" strokeWidth="1.5" />
-      </svg>
-      {pins.map(([left, top], i) => (
-        <span key={i} className="absolute -translate-x-1/2 -translate-y-full" style={{ left, top }}>
-          <MapPin
-            className={cx('size-7 drop-shadow transition duration-300 group-hover:-translate-y-1', i % 2 ? 'text-turquesa-dark' : 'text-navy')}
-            fill="white"
-          />
-        </span>
-      ))}
+    <div className="mb-3 flex items-end justify-between gap-2">
+      <h2 className="text-2xl font-bold text-navy">{children}</h2>
+      {accion && (
+        <Link to={accion.to} className="flex items-center gap-1 font-display text-sm font-semibold text-dikeo-naranja hover:underline">
+          {accion.texto} <ArrowRight className="size-4" />
+        </Link>
+      )}
     </div>
+  )
+}
+
+function Globo({ children, className }) {
+  return (
+    <span className={cx('rounded-2xl rounded-br-sm bg-white px-3 py-2 font-display text-sm font-semibold whitespace-nowrap text-dikeo-azul shadow-lift', className)}>
+      {children}
+    </span>
+  )
+}
+
+/** Nubes, estrellas y brillos del fondo de la bienvenida. */
+function Decoracion() {
+  return (
+    <div className="pointer-events-none absolute inset-0" aria-hidden>
+      <div className="bg-dots absolute inset-0 opacity-40" />
+      <div className="absolute -top-24 -right-16 size-72 rounded-full bg-sol/30 blur-3xl" />
+      <div className="absolute -bottom-28 -left-10 size-72 rounded-full bg-turquesa/30 blur-3xl" />
+      {[
+        ['top-6 left-[46%]', 'size-3'],
+        ['top-[30%] right-[8%]', 'size-2'],
+        ['bottom-10 left-[38%]', 'size-2.5'],
+        ['top-[12%] left-[8%]', 'size-2'],
+      ].map(([pos, size], i) => (
+        <Sparkles key={pos} className={cx('animate-brillo absolute text-sol', pos, size === 'size-3' ? 'size-6' : 'size-4')} style={{ animationDelay: `${i * 0.5}s` }} />
+      ))}
+      <Nube className="absolute top-8 -right-6 w-32 opacity-25" />
+      <Nube className="absolute bottom-6 left-[42%] w-24 opacity-15" />
+    </div>
+  )
+}
+
+function Nube({ className }) {
+  return (
+    <svg viewBox="0 0 120 60" className={className} fill="#fff">
+      <circle cx="35" cy="38" r="20" />
+      <circle cx="60" cy="28" r="26" />
+      <circle cx="88" cy="38" r="20" />
+      <rect x="30" y="38" width="62" height="20" rx="10" />
+    </svg>
   )
 }

@@ -1,54 +1,35 @@
 import { lazy } from 'react'
-import { Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes } from 'react-router-dom'
 import AppLayout from '@/components/layout/AppLayout'
-import RequireRole from '@/components/layout/RequireRole'
 import HomePage from '@/pages/HomePage'
 import NotFoundPage from '@/pages/NotFoundPage'
 
-// Cada módulo se carga solo cuando se visita (más rápido en celular)
-const OrientadorPage = lazy(() => import('@/features/orientador/OrientadorPage'))
-const BuzonPage = lazy(() => import('@/features/buzon/BuzonPage'))
-const SeguimientoPage = lazy(() => import('@/features/buzon/SeguimientoPage'))
-const JuegosPage = lazy(() => import('@/features/juegos/JuegosPage'))
+// Cada pantalla se descarga solo cuando se visita (más rápido en celular)
+const MisionesPage = lazy(() => import('@/features/misiones/MisionesPage'))
+const LogrosPage = lazy(() => import('@/features/misiones/LogrosPage'))
 const GamePage = lazy(() => import('@/features/juegos/GamePage'))
-const MapaPage = lazy(() => import('@/features/mapa/MapaPage'))
-const AdminPage = lazy(() => import('@/features/admin/AdminPage'))
 const LoginPage = lazy(() => import('@/features/auth/LoginPage'))
 
 /**
- * Mapa de rutas de la app. Cada módulo vive en src/features/<modulo>.
- * Si agregan una pantalla nueva, regístrenla aquí.
+ * Rutas de DIKEO. La app gira alrededor del Mapa de Misiones:
+ *   /            → inicio (tu progreso y la misión que sigue)
+ *   /misiones    → mapa 3D con las cinco zonas
+ *   /juegos/:id  → una misión (juego o quiz)
+ *   /logros      → nivel, medallas e insignias
  */
 export default function App() {
   return (
     <Routes>
       <Route element={<AppLayout />}>
         <Route index element={<HomePage />} />
-
-        {/* Módulo 1 · Pareja A */}
-        <Route path="orientador" element={<OrientadorPage />} />
-
-        {/* Módulo 2 · Pareja B */}
-        <Route path="buzon" element={<BuzonPage />} />
-        <Route path="buzon/seguimiento" element={<SeguimientoPage />} />
-
-        {/* Módulo 3 · Pareja C */}
-        <Route path="juegos" element={<JuegosPage />} />
+        <Route path="misiones" element={<MisionesPage />} />
         <Route path="juegos/:gameId" element={<GamePage />} />
-
-        {/* Módulo 4 · Pareja D */}
-        <Route path="mapa" element={<MapaPage />} />
-
+        <Route path="logros" element={<LogrosPage />} />
         <Route path="login" element={<LoginPage />} />
 
-        <Route
-          path="admin"
-          element={
-            <RequireRole roles={['admin', 'institucion']}>
-              <AdminPage />
-            </RequireRole>
-          }
-        />
+        {/* Rutas de la versión anterior: llevan al mapa */}
+        <Route path="juegos" element={<Navigate to="/misiones" replace />} />
+        <Route path="mapa" element={<Navigate to="/misiones" replace />} />
 
         <Route path="*" element={<NotFoundPage />} />
       </Route>

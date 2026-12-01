@@ -1,10 +1,10 @@
 /**
  * Componentes de interfaz compartidos. Úsenlos en vez de estilos sueltos
- * para que los 4 módulos se vean como una sola app.
+ * para que toda la app se vea igual de amigable.
  *
- *   import { Button, Card, Badge, PageHeader, ACCENTS } from '@/components/ui'
+ *   import { Button, Card, Badge, PageHeader, Mascota, ACCENTS } from '@/components/ui'
  */
-import { LoaderCircle, Megaphone } from 'lucide-react'
+import { LoaderCircle } from 'lucide-react'
 
 export const cx = (...classes) => classes.filter(Boolean).join(' ')
 
@@ -20,27 +20,28 @@ export const ACCENTS = {
   sol: { tile: 'from-sol to-coral', soft: 'bg-sol-soft', text: 'text-amber-600', ring: 'hover:border-sol' },
 }
 
+// Botones "de juego": grandes, redondos y con una sombra que se hunde al tocarlos
 const BUTTON_VARIANTS = {
-  primary: 'bg-turquesa text-navy shadow-glow hover:bg-turquesa-dark hover:-translate-y-0.5',
-  secondary: 'bg-navy text-white hover:bg-navy-light hover:-translate-y-0.5',
-  outline: 'border border-slate-200 bg-white text-navy shadow-soft hover:border-slate-300 hover:bg-slate-50',
-  ghost: 'text-navy hover:bg-slate-100',
-  danger: 'bg-coral text-white hover:brightness-95 hover:-translate-y-0.5',
-  light: 'bg-white/10 text-white ring-1 ring-white/20 backdrop-blur hover:bg-white/20',
+  primary: 'btn-juego bg-dikeo-naranja text-white [--sombra:#9c4a1c]',
+  secondary: 'btn-juego bg-dikeo-azul text-white [--sombra:#22356e]',
+  outline: 'btn-juego border-2 border-dikeo-azul/15 bg-white text-dikeo-azul [--sombra:rgb(53_79_152/0.18)]',
+  ghost: 'text-navy hover:bg-dikeo-azul/5',
+  danger: 'btn-juego bg-coral text-white [--sombra:#c94535]',
+  light: 'bg-white/15 text-white ring-2 ring-white/25 backdrop-blur hover:bg-white/25',
 }
 
 const BUTTON_SIZES = {
-  sm: 'px-3.5 py-2 text-sm',
-  md: 'px-5 py-2.5 text-sm',
-  lg: 'px-6 py-3.5 text-base',
+  sm: 'px-4 py-2 text-sm',
+  md: 'px-6 py-3 text-base',
+  lg: 'px-7 py-4 text-lg',
 }
 
 export function Button({ variant = 'primary', size = 'md', loading = false, className, children, disabled, ...props }) {
   return (
     <button
       className={cx(
-        'inline-flex items-center justify-center gap-2 rounded-full font-semibold transition duration-200',
-        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-celeste',
+        'inline-flex items-center justify-center gap-2 rounded-full font-display font-semibold tracking-wide',
+        'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-celeste',
         'disabled:pointer-events-none disabled:opacity-50',
         BUTTON_VARIANTS[variant],
         BUTTON_SIZES[size],
@@ -57,7 +58,7 @@ export function Button({ variant = 'primary', size = 'md', loading = false, clas
 
 export function Card({ className, children, ...props }) {
   return (
-    <div className={cx('rounded-3xl border border-slate-200/70 bg-white p-5 shadow-soft sm:p-6', className)} {...props}>
+    <div className={cx('tarjeta p-5 sm:p-6', className)} {...props}>
       {children}
     </div>
   )
@@ -80,26 +81,22 @@ export function Badge({ tone = 'default', className, children }) {
   )
 }
 
-/** Cuadro con degradado para íconos. */
-export function IconTile({ icon: Icon, accent = 'turquesa', size = 'md', className }) {
-  const sizes = { sm: 'size-9 rounded-xl [&>svg]:size-4', md: 'size-12 rounded-2xl [&>svg]:size-6', lg: 'size-14 rounded-2xl [&>svg]:size-7' }
+/** Encabezado de página con DIKEO asomándose. */
+export function PageHeader({ title, subtitle, icon: Icon, accent = 'turquesa', pose = 'saluda', children }) {
   return (
-    <div className={cx('grid shrink-0 place-items-center bg-gradient-to-br text-white shadow-soft', ACCENTS[accent].tile, sizes[size], className)}>
-      <Icon />
-    </div>
-  )
-}
-
-export function PageHeader({ title, subtitle, icon, accent = 'turquesa', children }) {
-  return (
-    <header className={cx('relative mb-6 overflow-hidden rounded-3xl p-5 sm:p-7', ACCENTS[accent].soft)}>
-      <div className={cx('pointer-events-none absolute -top-16 -right-16 size-48 rounded-full bg-gradient-to-br opacity-20 blur-2xl', ACCENTS[accent].tile)} />
+    <header className={cx('relative mb-6 overflow-hidden rounded-[2rem] bg-gradient-to-br p-5 pr-28 text-white shadow-lift sm:p-7 sm:pr-40', ACCENTS[accent].tile)}>
+      <div className="bg-dots pointer-events-none absolute inset-0 opacity-60" />
+      <Mascota pose={pose} className="absolute -right-2 -bottom-3 w-28 drop-shadow-xl sm:w-36" />
       <div className="relative flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          {icon && <IconTile icon={icon} accent={accent} size="lg" />}
+          {Icon && (
+            <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-white/20 ring-2 ring-white/30 backdrop-blur [&>svg]:size-7">
+              <Icon />
+            </span>
+          )}
           <div>
-            <h1 className="text-2xl font-extrabold text-navy sm:text-3xl">{title}</h1>
-            {subtitle && <p className="mt-1 max-w-xl text-slate-600">{subtitle}</p>}
+            <h1 className="text-3xl font-bold text-white drop-shadow-sm sm:text-4xl">{title}</h1>
+            {subtitle && <p className="mt-1 max-w-xl text-white/90">{subtitle}</p>}
           </div>
         </div>
         {children}
@@ -108,39 +105,25 @@ export function PageHeader({ title, subtitle, icon, accent = 'turquesa', childre
   )
 }
 
+const POSES = {
+  principal: '/img/dikeo-principal.webp',
+  saluda: '/img/dikeo-saluda.webp',
+  curioso: '/img/dikeo-curioso.webp',
+  duerme: '/img/dikeo-duerme.webp',
+}
+
+/** DIKEO ilustrado. Poses: principal · saluda · curioso · duerme */
+export function Mascota({ pose = 'principal', className, alt = '' }) {
+  return <img src={POSES[pose] ?? POSES.principal} alt={alt} className={cx('pointer-events-none select-none', className)} draggable="false" />
+}
+
 export function Logo({ className, light = false }) {
   return (
-    <span className={cx('flex items-center gap-2.5', className)}>
-      <span className="relative grid size-9 place-items-center rounded-xl bg-gradient-to-br from-turquesa to-celeste text-navy shadow-glow">
-        <Megaphone className="size-5 -rotate-12" strokeWidth={2.5} />
+    <span className={cx('flex items-center gap-1.5', className)}>
+      <Mascota pose="saluda" className="size-11 -my-1 drop-shadow" />
+      <span className={cx('font-display text-[1.7rem] leading-none font-bold tracking-wide', light ? 'text-white' : 'text-dikeo-azul')}>
+        DIKE<span className="text-dikeo-naranja">O</span>
       </span>
-      <span className={cx('font-display text-xl font-extrabold tracking-tight', light ? 'text-white' : 'text-navy')}>
-        Alza la <span className="text-gradient">Voz</span>
-      </span>
-    </span>
-  )
-}
-
-/** Barras animadas tipo ondas de sonido (identidad de "alzar la voz"). */
-export function SoundWave({ bars = 5, className }) {
-  return (
-    <span className={cx('inline-flex h-8 items-center gap-1', className)} aria-hidden="true">
-      {Array.from({ length: bars }, (_, i) => (
-        <span
-          key={i}
-          className="h-full w-1.5 origin-center animate-wave rounded-full bg-gradient-to-t from-turquesa to-celeste"
-          style={{ animationDelay: `${i * 0.12}s` }}
-        />
-      ))}
-    </span>
-  )
-}
-
-/** Etiqueta para marcar funciones o datos demostrativos (no conectados a una fuente real). */
-export function DemoTag({ children = 'Demostrativo' }) {
-  return (
-    <span className="inline-flex shrink-0 items-center rounded-full border border-dashed border-aviso px-2 py-0.5 text-[11px] font-semibold text-amber-700">
-      {children}
     </span>
   )
 }
@@ -148,7 +131,7 @@ export function DemoTag({ children = 'Demostrativo' }) {
 export function Spinner({ label = 'Cargando…' }) {
   return (
     <div className="flex items-center gap-2 py-6 text-slate-500">
-      <LoaderCircle className="size-5 animate-spin text-turquesa-dark" />
+      <LoaderCircle className="size-5 animate-spin text-dikeo-naranja" />
       <span className="text-sm">{label}</span>
     </div>
   )
@@ -166,4 +149,4 @@ export function Field({ label, error, hint, children }) {
 }
 
 export const inputClass =
-  'w-full rounded-2xl border border-slate-200 bg-slate-50/60 px-4 py-3 text-sm text-navy outline-none transition placeholder:text-slate-400 focus:border-turquesa focus:bg-white focus:ring-4 focus:ring-turquesa/15'
+  'w-full rounded-2xl border-2 border-dikeo-azul/15 bg-white px-4 py-3 text-base font-semibold text-navy outline-none transition placeholder:text-slate-400 focus:border-dikeo-azul focus:ring-4 focus:ring-dikeo-azul/15'

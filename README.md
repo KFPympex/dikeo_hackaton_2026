@@ -1,44 +1,29 @@
-# 📣 Alza la Voz
+# 🧭 DIKEO · Misiones por la paz
 
-**Conoce. Actúa. Participa.**
+**Aprende, juega y construye la paz.** · 🌐 [dikeo.vercel.app](https://dikeo.vercel.app)
 
-Plataforma para que jóvenes en México entiendan sus derechos, sepan a quién acudir y participen en su comunidad. Alineada al **ODS 16: Paz, Justicia e Instituciones Sólidas**.
+PWA para **niñas, niños y adolescentes de 6 a 17 años**: recorren una ciudad en 3D junto a DIKEO, completan misiones y aprenden sus derechos, a pedir ayuda y a resolver conflictos sin violencia. Alineada al **ODS 16: Paz, Justicia e Instituciones Sólidas**.
 
-| Módulo | Qué hace | Línea del ODS 16 |
-|---|---|---|
-| 🗣️ **Orientador** | Cuentas lo que pasó (texto o voz) → derecho involucrado, artículo, institución, pasos y borrador en PDF | Acceso a la justicia |
-| 📮 **Buzón ciudadano** | Reportes anónimos con folio, QR y seguimiento; panel admin | Denuncias de corrupción y transparencia |
-| 🎮 **Juegos** | Minijuegos con XP e insignias | Educación en derechos y resolución de conflictos |
-| 🗺️ **Mapa 3D de tu comunidad** | Estado → municipio en 3D: tus diputados federales (datos oficiales) y la red de apoyo | Transparencia · Red para la construcción de paz |
+> El nombre viene de **Diké** (Δίκη), la justicia en la mitología griega.
+
+| Pantalla | Qué hace |
+|---|---|
+| 🏠 **Inicio** | Saludo de DIKEO, nivel y XP, la misión que sigue, zonas, insignias, consejo del día y ayuda (911 / 089) |
+| 🗺️ **Misiones** | Ciudad 3D con 5 zonas: Justicia, Denuncias, Prevención, Paz y Educación. DIKEO camina hasta cada zona que se desbloquea |
+| 🎯 **Misión** | Juegos y quizzes con estrellas y XP |
+| 🏆 **Logros** | Nivel, medallas de zona, insignias y el resultado de cada misión |
+
+> La versión anterior (orientador IA, buzón ciudadano, mapa de representantes) se eliminó. Si algún día se necesita, está en el historial de git (commit `548afd1` y anteriores).
 
 ---
 
-## 🗺️ Datos del mapa 3D
+## 🧭 Mapa de Misiones
 
-Todo es **estático** (en `public/`), así que el mapa funciona sin Supabase. Fuentes oficiales, con fecha de consulta visible en la app:
-
-| Archivo | Qué contiene | Fuente | Cómo regenerarlo |
-|---|---|---|---|
-| `public/data/diputados.json` | Los 500 diputados de la LXVI Legislatura: partido, distrito/circunscripción, curul, correo institucional, suplente, comisiones | [SITL, Cámara de Diputados](https://sitl.diputados.gob.mx/LXVI_leg/) | `node scripts/importar-diputados.mjs` |
-| `public/data/municipio-distritos.json` | Qué distrito(s) federal(es) cubre cada municipio | INE, distritación 2023 (vía [emagar/mxDistritos](https://github.com/emagar/mxDistritos)) | `node scripts/generar-municipio-distritos.mjs <csv>` |
-| `public/geo/estados.json`, `public/geo/municipios/<cve>.json` | Límites de estados y de los 2,475 municipios (simplificados) | CONABIO 2023 (vía [PhantomInsights/mexico-geojson](https://github.com/PhantomInsights/mexico-geojson)) | `mapshaper` (dev dependency) |
-| `public/data/municipio-distritos-locales.json` | Distrito(s) **local(es)** y federal(es) de cada municipio, en los 32 estados | [INE · Conteos Censales 2024](https://ine.mx/transparencia/datos-abiertos/visualizacion-datos/conteos-censales-participacion/) (marco DERFE 2023) | `node scripts/generar-distritos-locales.mjs <carpeta CSV>` |
-| `public/data/diputados-locales.json` | Diputados locales de los congresos estatales, con estado de verificación por estado | [Cámara de Diputados · SEDIA](https://www.diputados.gob.mx/sedia/biblio/archivo/edos/index.htm) | `node scripts/importar-diputados-locales.mjs` |
-| `public/data/gobernadores.json` | Gobernantes en funciones: partido, periodo y cargos previos | [Wikipedia](https://es.wikipedia.org/wiki/Anexo:Gobernantes_de_las_entidades_federativas_de_M%C3%A9xico) (fuente secundaria) | `node scripts/importar-gobernadores.mjs` |
-| `public/data/ayuntamientos.json` | Sitio web de cada ayuntamiento y periodo/elección **estimados** | [INAFED](https://www.datos.gob.mx/dataset/presidentas_presidentes_municipales) (sus nombres están vencidos y **no** se usan) | `node scripts/generar-ayuntamientos.mjs <csv>` |
-| `public/data/presidentes-municipales.json` | Presidencias municipales y alcaldías **capturadas a mano** con fuente oficial | Sitios de ayuntamientos / institutos electorales | Editar el JSON (ver `instrucciones` dentro) |
-| `public/data/presidencia.json` | Presidencia de la República (nivel federal) | [gob.mx/presidencia](https://www.gob.mx/presidencia) | Editar el JSON |
-| `public/data/contendientes.json` | **Rumbo a la elección** por cargo: candidaturas oficiales y aspirantes | Captura del equipo, con fuente por persona | Editar el JSON (ver `reglas` dentro) |
-
-**Quién gobierna:** el panel muestra la cadena Federal (Presidencia) → Estatal (gubernatura o Jefatura de Gobierno) → Municipal (presidencia municipal o alcaldía en CDMX), y abajo las diputaciones.
-
-**Estatus electoral:** cada cargo muestra *En funciones (cuándo deja el cargo)*, *Próxima elección* (primer domingo de junio del año en que termina el periodo) y *Rumbo a la elección*:
-- **Candidaturas oficiales:** solo cuando el INE o el instituto electoral local aprueba el registro.
-- **Aspirantes (no oficial):** mientras no haya candidaturas, quienes buscan la candidatura en procesos internos, cada uno con su fuente y fecha, marcados como no oficiales. Capturar a todos los partidos que tengan fuente pública.
-
-**Qué falta capturar:** congresos de Nuevo León, Tamaulipas, Yucatán, Baja California Sur, Chihuahua y CDMX (sin datos vigentes en SEDIA), algunos distritos sueltos en 7 estados y los nombres de las presidencias municipales (solo está Tulancingo).
-
-> **¿Por qué no hay nivel "localidad"?** Los diputados federales se eligen por **distrito electoral**, no por localidad. Con estado + municipio ya se sabe el distrito; cuando un municipio tiene varios distritos, la app lo avisa y explica que el tuyo depende de la sección de tu credencial del INE.
+- **Progreso real:** cada misión es un juego del catálogo. Con sesión se guarda en `game_progress` (Supabase, la misma tabla que da XP); como invitado se guarda en el dispositivo y se sube a la cuenta al iniciar sesión.
+- **Reglas:** una misión cuenta con ≥ 60 % de aciertos; la zona siguiente se desbloquea al completar las misiones obligatorias de la anterior (Modo Mediador es bonus).
+- **Modelos 3D:** hechos con geometría simple de three.js (pocos polígonos, sin descargas). Si el equipo hace modelos en Blender, expórtenlos como `.glb` en `public/models/` y cárguenlos con `useGLTF` de drei en `escena/Edificios.jsx` o `escena/Dikeo3D.jsx`.
+- **Colores de DIKEO:** en `components/DikeoAvatar.jsx` (`COLORES_DIKEO`), compartidos por el 2D y el 3D.
+- **Rendimiento:** resolución adaptable, sombras solo en equipos capaces, la animación se pausa si nadie toca la pantalla, y hay vista 2D si no hay WebGL.
 
 ---
 
@@ -57,26 +42,17 @@ npm run dev                  # http://localhost:5173
 3. **SQL Editor** → pegar y ejecutar `supabase/seed.sql`.
 4. Compartir la URL y la anon key con el equipo (Project Settings → API).
 
-### 3. Edge Functions (IA con Groq)
+### 3. Edge Function (IA con Groq, opcional)
 ```bash
 npx supabase login
 npx supabase init                       # si pregunta, no sobrescribir la carpeta supabase/
 npx supabase link --project-ref TU_PROJECT_REF
 npx supabase secrets set GROQ_API_KEY=gsk_...
-npx supabase functions deploy orientador --no-verify-jwt
-npx supabase functions deploy transcribir --no-verify-jwt
-npx supabase functions deploy mediador --no-verify-jwt
+npx supabase functions deploy mediador --no-verify-jwt   # solo la usa la misión bonus "Modo Mediador"
 ```
 > La key de Groq **solo** vive en los secretos de Supabase. Nunca en `.env.local` ni en el código.
 
-### 4. Hacer admin a alguien
-Regístrate en la app y luego, en el SQL Editor:
-```sql
-update public.profiles set role = 'admin'
-where id = (select id from auth.users where email = 'tu@correo.com');
-```
-
-### 5. Deploy
+### 4. Deploy
 Conectar el repo en [Vercel](https://vercel.com), agregar `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` en Environment Variables, y desplegar. `vercel.json` ya resuelve las rutas de React Router.
 
 ---
@@ -85,36 +61,33 @@ Conectar el repo en [Vercel](https://vercel.com), agregar `VITE_SUPABASE_URL` y 
 
 ```
 src/
-├── App.jsx                  # rutas
+├── App.jsx                  # rutas: /, /misiones, /juegos/:id, /logros, /login
 ├── components/
-│   ├── ui/                  # Button, Card, Badge, Field, PageHeader, DemoTag... (USAR ESTOS)
-│   ├── layout/              # AppLayout (barra superior + nav móvil), RequireRole
-│   └── CrisisBanner.jsx     # protocolo de crisis (911, 089, Línea de la Vida)
-├── config/
-│   ├── constants.js         # categorías, estados, estados de México
-│   └── emergencia.js        # líneas de ayuda y aviso legal
-├── context/AuthProvider.jsx # sesión, perfil, rol, XP → useAuth()
-├── hooks/                   # useVoiceRecorder, useSpeech
+│   ├── ui/                  # Button, Card, Badge, PageHeader, Mascota, Logo... (USAR ESTOS)
+│   └── layout/              # AppLayout (barra superior, navegación y ayuda 911/089)
+├── context/AuthProvider.jsx # sesión, perfil y XP → useAuth()
 ├── lib/supabase.js          # cliente + callFunction()
-├── pages/                   # Home, 404
+├── pages/                   # Inicio (tu progreso) y 404
 └── features/
-    ├── orientador/   👥 Pareja A
-    ├── buzon/        👥 Pareja B
-    ├── admin/        👥 Pareja B
-    ├── juegos/       👥 Pareja C
-    │   ├── catalogo.js      # registro de juegos e insignias
-    │   └── games/<id>/      # un juego por carpeta
-    ├── mapa/         👥 Pareja D
-    └── auth/
+    ├── misiones/            # 🧭 Mapa de Misiones (3D con React Three Fiber)
+    │   ├── zonas.js         # las 5 zonas, sus misiones, el camino y los niveles
+    │   ├── progreso.js      # estado de cada zona (Supabase o este dispositivo)
+    │   ├── LogrosPage.jsx   # nivel, medallas, insignias y estrellas
+    │   ├── escena/          # ciudad, edificios, DIKEO 3D y cámara
+    │   └── components/      # panel de zona, vista 2D accesible, DIKEO en SVG
+    ├── juegos/              # las misiones
+    │   ├── catalogo.js      # registro de juegos, quizzes e insignias
+    │   └── games/<id>/      # un juego por carpeta (games/quiz = preguntas de cada zona)
+    └── auth/                # guardar progreso con una cuenta
+
+public/img/                  # DIKEO ilustrado (principal, saluda, curioso, duerme)
 
 supabase/
-├── migrations/              # esquema, RLS, RPCs, storage
-├── seed.sql                 # artículos, instituciones y reportes demo
+├── migrations/              # esquema, RLS y RPCs (registrar_partida suma XP)
+├── seed.sql                 # datos de ejemplo
 └── functions/
     ├── _shared/             # cors.ts, groq.ts
-    ├── orientador/          # 👥 Pareja A
-    ├── transcribir/         # 👥 Pareja A
-    └── mediador/            # 👥 Pareja C (extra)
+    └── mediador/            # IA de la misión bonus "Modo Mediador"
 
 docs/contratos.md            # formatos de entrada/salida entre front y back
 ```
@@ -123,35 +96,27 @@ docs/contratos.md            # formatos de entrada/salida entre front y back
 
 ## 👥 Reparto por parejas
 
-### Pareja A · Orientador IA
-**Archivos:** `src/features/orientador/`, `supabase/functions/orientador|transcribir/`
-- [ ] Desplegar funciones y probar con los 3 ejemplos de la pantalla
-- [ ] Ajustar el prompt (tono, longitud, calidad de los pasos y del borrador)
-- [ ] Probar el protocolo de crisis con frases de riesgo
-- [ ] Probar la entrada por voz en celular
-- [ ] Extra: mostrar mensaje amable si la IA tarda o falla
+### Pareja A · Mapa 3D
+**Archivos:** `src/features/misiones/escena/`
+- [ ] Pulir edificios y la ciudad (o cambiarlos por modelos `.glb` de Blender)
+- [ ] Más animaciones de DIKEO (celebrar, saludar al tocarlo)
+- [ ] Probar en celulares de gama baja
 
-### Pareja B · Buzón + Admin
-**Archivos:** `src/features/buzon/`, `src/features/admin/`
-- [ ] Probar reporte anónimo → folio → QR → consulta de estado
-- [ ] Probar subida de fotos (comprobar que no llevan GPS)
-- [ ] Panel admin: filtros, cambio de estado, ver evidencia
-- [ ] Extra: elegir institución al canalizar (`p_institucion_id`)
-- [ ] Extra: captcha con Cloudflare Turnstile para frenar spam
+### Pareja B · Misiones y contenido
+**Archivos:** `src/features/juegos/`, `src/features/juegos/games/quiz/bancos.js`
+- [ ] Revisar las preguntas con lenguaje para 6 a 17 años
+- [ ] Pulir ¿A quién acudo? (arrastrar y soltar)
+- [ ] Agregar más misiones por zona
 
-### Pareja C · Juegos
-**Archivos:** `src/features/juegos/`, `supabase/functions/mediador/`
-- [x] Derecho o Chueco (funciona, se puede ampliar con más tarjetas)
-- [x] ¿Qué harías tú? (funciona, se pueden agregar historias)
-- [ ] ¿A quién acudo? (base con arrastrar y soltar; pulir y quitar "En construcción")
-- [ ] Modo Mediador (extra con IA)
-- [ ] Mostrar insignias ganadas
+### Pareja C · Diseño y experiencia
+**Archivos:** `src/pages/`, `src/components/`, `src/features/misiones/LogrosPage.jsx`
+- [ ] Sonidos y vibración al ganar estrellas
+- [ ] Revisar accesibilidad (contraste, tamaños, vista 2D)
+- [ ] Instalar la PWA en celulares y probarla sin internet
 
-### Pareja D · Mapa + Datos + Pitch
-**Archivos:** `src/features/mapa/`, `supabase/seed.sql`, `src/config/emergencia.js`
-- [ ] **Verificar cada artículo legal** del seed contra su fuente oficial (`verificado = true`)
-- [ ] Reemplazar las instituciones de ejemplo con datos reales de su estado
-- [ ] Confirmar los teléfonos de emergencia
+### Pareja D · Datos legales + Pitch
+- [ ] **Verificar cada dato legal** de los quizzes contra su fuente oficial
+- [ ] Confirmar los teléfonos de ayuda (911, 089)
 - [ ] Presentación, guion de la demo y video de respaldo
 
 ### Líder técnico (de cualquier pareja)
@@ -187,20 +152,20 @@ Abre http://localhost:5173. Si ves la franja naranja de "Supabase no configurado
 
 **Una sola vez** (una persona por pareja crea la rama; la otra solo la descarga):
 ```powershell
-git checkout -b orientador          # o buzon, juegos, mapa
-git push -u origin orientador
+git checkout -b mapa3d              # o contenido, diseno, pitch
+git push -u origin mapa3d
 ```
 La otra persona de la pareja:
 ```powershell
 git fetch
-git checkout orientador
+git checkout mapa3d
 ```
 
 **Durante el día:**
 ```powershell
 git pull                            # antes de empezar: trae lo de tu pareja
 git add .
-git commit -m "orientador: agrega botón de PDF"
+git commit -m "mapa3d: agrega fuente en la plaza"
 git push
 ```
 
@@ -212,10 +177,10 @@ git pull origin main
 **Integrar a `main`:** en GitHub, abrir un **Pull Request** de tu rama hacia `main`. El líder técnico lo revisa y lo une.
 
 ### Reglas
-- Rama por pareja: `orientador`, `buzon`, `juegos`, `mapa`
+- Rama por pareja: `mapa3d`, `contenido`, `diseno`, `pitch`
 - Merge a `main` al menos en las horas **8, 15 y 20**
 - Nadie toca la carpeta de otra pareja sin avisar
-- Los cambios a `src/components/ui`, `src/config` o `supabase/migrations` se avisan en el chat del equipo
+- Los cambios a `src/components/ui`, `src/features/misiones/zonas.js` o `supabase/migrations` se avisan en el chat del equipo
 - Nunca subas `.env.local` (git ya lo ignora; no lo fuerces)
 
 ## ⏱️ Cronograma (24 h)
@@ -226,27 +191,24 @@ git pull origin main
 | **8** | 🔁 Integración 1: todo en `main` y desplegado |
 | 8–15 | Completar funciones; turnos para dormir |
 | **15** | 🔒 Congelamiento: ya no entran funciones nuevas |
-| 15–20 | Pulir, datos de demo, probar la historia de Diego completa |
+| 15–20 | Pulir, datos de demo, probar la historia de Sofía completa |
 | 20–22 | Ensayo del pitch y video de respaldo |
 | 22–24 | Margen; solo correcciones críticas |
 
 ## 🎬 Historia de la demo
-1. **Diego, 17 años**, le cuenta por voz al orientador que un policía le pidió "mordida".
-2. Recibe su **ruta de acción** con artículo, institución, pasos y borrador, y la descarga en PDF.
-3. Toca "Reportarlo en el buzón", envía un reporte anónimo y recibe **folio + QR**.
-4. En el **panel admin** el reporte pasa a "Canalizado" y Diego lo ve en su seguimiento.
-5. Juega **Derecho o Chueco**, gana XP y su primera insignia.
+1. **Sofía, 10 años**, abre DIKEO en el celular (instalado como app) y DIKEO la saluda.
+2. Toca «¡Empezar aventura!» y la cámara vuela al **Palacio de Justicia**.
+3. Completa el quiz: gana **3 estrellas**, XP y su primera insignia.
+4. Vuelve al mapa: la zona se pone en dorado y **DIKEO camina** hasta el Centro de Orientación.
+5. En **Logros** ve su nivel y su primera medalla; en Inicio, el consejo del día y a quién llamar si necesita ayuda.
 
 ## 🔒 Privacidad y seguridad
-- RLS en todas las tablas; reportes solo mediante RPC
-- El seguimiento público nunca muestra descripción ni contacto
-- Fotos sin metadatos GPS, en bucket privado con URLs firmadas temporales
-- La IA solo cita artículos e instituciones de la BD (IDs validados en el servidor)
-- Protocolo de crisis ante señales de riesgo
-- XP con límite por partida en el servidor
-- Bitácora de cambios administrativos (`admin_audit_log`)
+- Se puede jugar **sin cuenta**: el progreso se queda en el dispositivo
+- No se pide nombre real (solo un apodo) y se sugiere ayuda de una persona adulta para crear cuenta
+- RLS en todas las tablas; el XP se suma en el servidor con límite por partida
+- Ayuda siempre visible: 911 y 089 (denuncia anónima)
 
-> ⚠️ Las Edge Functions se despliegan con `--no-verify-jwt` para simplificar el hackathon. Antes de producción: agregar rate limiting y captcha.
+> ⚠️ La función `mediador` se despliega con `--no-verify-jwt` para simplificar el hackathon. Antes de producción: agregar rate limiting.
 
 ## 🧰 Stack
-React 19 · Vite · Tailwind CSS 4 · React Router · TanStack Query · React Hook Form + Zod · Motion · dnd-kit · Leaflet + OpenStreetMap · Supabase (Postgres, Auth, Storage, Edge Functions) · Groq (gpt-oss + Whisper) · Vercel
+React 19 · Vite · PWA (vite-plugin-pwa) · Tailwind CSS 4 · React Router · TanStack Query · Motion · dnd-kit · Three.js + React Three Fiber + drei · Supabase (Postgres, Auth, Edge Functions) · Groq (gpt-oss) · Vercel

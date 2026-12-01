@@ -1,128 +1,133 @@
-import { Gamepad2, House, LogIn, LogOut, MapPin, Megaphone, MessageCircle, Phone, ShieldCheck, Sparkles } from 'lucide-react'
-import { Suspense } from 'react'
-import { Link, NavLink, Outlet } from 'react-router-dom'
-import { Logo, Spinner } from '@/components/ui'
-import { AVISO_LEGAL } from '@/config/emergencia'
+import { House, LogIn, LogOut, Map as MapIcon, Phone, Sparkles, Trophy } from 'lucide-react'
+import { Suspense, useEffect } from 'react'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { cx, Logo, Mascota, Spinner } from '@/components/ui'
 import { useAuth } from '@/context/AuthProvider'
+import { useProgresoMisiones, useSincronizarInvitado } from '@/features/misiones/progreso'
 import { isSupabaseConfigured } from '@/lib/supabase'
 
 const NAV = [
-  { to: '/', label: 'Inicio', icon: House, end: true },
-  { to: '/orientador', label: 'Orientador', icon: MessageCircle },
-  { to: '/buzon', label: 'Buzón', icon: Megaphone },
-  { to: '/juegos', label: 'Juegos', icon: Gamepad2 },
-  { to: '/mapa', label: 'Mapa', icon: MapPin },
+  { to: '/', label: 'Inicio', icon: House, end: true, color: 'bg-dikeo-azul' },
+  { to: '/misiones', label: 'Misiones', icon: MapIcon, color: 'bg-dikeo-naranja' },
+  { to: '/logros', label: 'Logros', icon: Trophy, color: 'bg-amber-500' },
 ]
 
-const desktopLink = ({ isActive }) =>
-  `flex items-center gap-2 rounded-full px-3.5 py-2 text-sm font-semibold transition ${
-    isActive ? 'bg-navy text-white shadow-soft' : 'text-slate-600 hover:bg-slate-100 hover:text-navy'
-  }`
-
 export default function AppLayout() {
-  const { user, role, profile, signOut } = useAuth()
-  const canSeeAdmin = role === 'admin' || role === 'institucion'
+  const { user, signOut } = useAuth()
+  const { xp } = useProgresoMisiones()
+  useSincronizarInvitado()
+  const { pathname } = useLocation()
+
+  // Cada pantalla nueva empieza arriba
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
 
   return (
     <div className="flex min-h-screen flex-col">
       {!isSupabaseConfigured && (
-        <div className="bg-aviso px-4 py-2 text-center text-sm font-medium text-navy">
+        <div className="bg-aviso px-4 py-2 text-center text-sm font-bold text-navy">
           Supabase no está configurado: copia <code>.env.example</code> a <code>.env.local</code> y reinicia.
         </div>
       )}
 
-      {/* Barra superior translúcida */}
-      <header className="sticky top-0 z-[1000] border-b border-slate-200/70 bg-white/75 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
+      {/* Barra superior */}
+      <header className="sticky top-0 z-[1000] border-b-2 border-white/70 bg-white/80 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5">
           <Link to="/" aria-label="Inicio">
             <Logo />
           </Link>
 
-          <nav className="hidden items-center gap-1 lg:flex">
-            {NAV.map(({ to, label, icon: Icon, end }) => (
-              <NavLink key={to} to={to} end={end} className={desktopLink}>
-                <Icon className="size-4" /> {label}
+          <nav className="hidden items-center gap-1.5 md:flex">
+            {NAV.map(({ to, label, icon: Icon, end, color }) => (
+              <NavLink
+                key={to}
+                to={to}
+                end={end}
+                className={({ isActive }) =>
+                  cx(
+                    'flex items-center gap-2 rounded-full px-4 py-2 font-display text-base font-semibold transition',
+                    isActive ? cx(color, 'text-white shadow-soft') : 'text-navy hover:bg-dikeo-azul/5',
+                  )
+                }
+              >
+                <Icon className="size-5" /> {label}
               </NavLink>
             ))}
-            {canSeeAdmin && (
-              <NavLink to="/admin" className={desktopLink}>
-                <ShieldCheck className="size-4" /> Admin
-              </NavLink>
-            )}
           </nav>
 
-          <div className="flex items-center gap-2 text-sm">
+          <div className="flex items-center gap-2">
+            <Link
+              to="/logros"
+              className="flex items-center gap-1.5 rounded-full bg-sol-soft px-3 py-1.5 font-display font-semibold text-amber-700 ring-2 ring-sol/30"
+              title="Tu experiencia (XP)"
+            >
+              <Sparkles className="size-4" /> {xp} XP
+            </Link>
             {user ? (
-              <>
-                <Link
-                  to="/juegos"
-                  className="flex items-center gap-1.5 rounded-full bg-violeta-soft px-3 py-1.5 font-semibold text-violeta"
-                  title={profile?.alias ?? 'Tu progreso'}
-                >
-                  <Sparkles className="size-4" /> {profile?.xp ?? 0} XP
-                </Link>
-                {canSeeAdmin && (
-                  <NavLink to="/admin" className="rounded-full p-2 text-slate-600 hover:bg-slate-100 lg:hidden" aria-label="Admin">
-                    <ShieldCheck className="size-5" />
-                  </NavLink>
-                )}
-                <button onClick={signOut} className="rounded-full p-2 text-slate-500 hover:bg-slate-100 hover:text-navy" aria-label="Salir">
-                  <LogOut className="size-5" />
-                </button>
-              </>
+              <button onClick={signOut} className="rounded-full p-2 text-slate-500 hover:bg-slate-100 hover:text-navy" aria-label="Salir">
+                <LogOut className="size-5" />
+              </button>
             ) : (
-              <Link to="/login" className="flex items-center gap-1.5 rounded-full bg-navy px-4 py-2 font-semibold text-white hover:bg-navy-light">
-                <LogIn className="size-4" /> Entrar
+              <Link
+                to="/login"
+                className="btn-juego flex items-center gap-1.5 rounded-full bg-dikeo-azul px-4 py-2 font-display font-semibold text-white [--sombra:#22356e]"
+              >
+                <LogIn className="size-4" /> <span className="hidden sm:inline">Guardar progreso</span>
+                <span className="sm:hidden">Entrar</span>
               </Link>
             )}
           </div>
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-28 lg:pb-12">
-        <Suspense fallback={<Spinner />}>
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-5 pb-32 md:pb-12">
+        <Suspense fallback={<Spinner label="Cargando…" />}>
           <Outlet />
         </Suspense>
       </main>
 
-      {/* Footer */}
-      <footer className="bg-navy pb-28 text-white/70 lg:pb-0">
-        <div className="mx-auto grid max-w-6xl gap-6 px-4 py-10 sm:grid-cols-[1.5fr_1fr]">
-          <div className="space-y-3">
+      {/* Pie: ayuda siempre visible */}
+      <footer className="relative mt-6 overflow-hidden bg-dikeo-azul pb-32 text-white/80 md:pb-0">
+        <div className="bg-dots pointer-events-none absolute inset-0 opacity-50" />
+        <div className="relative mx-auto grid max-w-6xl items-center gap-6 px-4 py-10 sm:grid-cols-[auto_1fr_auto]">
+          <Mascota pose="duerme" className="hidden w-28 sm:block" />
+          <div className="space-y-2">
             <Logo light />
             <p className="max-w-md text-sm">
-              Una plataforma para que las juventudes conozcan sus derechos, sepan a quién acudir y participen en su
-              comunidad. Alineada al ODS 16: Paz, Justicia e Instituciones Sólidas.
+              Un mundo de misiones para aprender tus derechos, a pedir ayuda y a construir la paz. Inspirado en el ODS 16:
+              Paz, Justicia e Instituciones Sólidas.
             </p>
-            <p className="max-w-md text-xs text-white/50">{AVISO_LEGAL}</p>
           </div>
-          <div className="space-y-2 rounded-3xl bg-white/5 p-5 ring-1 ring-white/10">
-            <p className="font-display text-lg font-bold text-white">¿Estás en peligro?</p>
-            <a href="tel:911" className="flex items-center gap-2 font-semibold text-turquesa hover:underline">
-              <Phone className="size-4" /> Llama al 911
+          <div className="space-y-2 rounded-3xl bg-white/10 p-5 ring-2 ring-white/15">
+            <p className="font-display text-xl font-semibold text-white">¿Necesitas ayuda ahora?</p>
+            <p className="text-sm">Habla con una persona adulta de confianza o llama:</p>
+            <a href="tel:911" className="flex items-center gap-2 font-display text-lg font-semibold text-sol hover:underline">
+              <Phone className="size-4" /> 911 · Emergencias
             </a>
-            <a href="tel:089" className="flex items-center gap-2 text-sm hover:text-white">
-              <Phone className="size-4" /> Denuncia anónima: 089
+            <a href="tel:089" className="flex items-center gap-2 text-sm font-bold hover:text-white">
+              <Phone className="size-4" /> 089 · Denuncia anónima
             </a>
           </div>
         </div>
       </footer>
 
-      {/* Navegación inferior flotante (móvil) */}
-      <nav className="fixed inset-x-3 bottom-3 z-[1000] grid grid-cols-5 rounded-3xl border border-white/60 bg-white/90 p-1.5 shadow-lift backdrop-blur-xl lg:hidden">
-        {NAV.map(({ to, label, icon: Icon, end }) => (
+      {/* Navegación inferior (celular) */}
+      <nav className="fixed inset-x-3 bottom-3 z-[1000] grid grid-cols-3 gap-1.5 rounded-[1.75rem] border-2 border-white bg-white/92 p-1.5 shadow-lift backdrop-blur-xl md:hidden">
+        {NAV.map(({ to, label, icon: Icon, end, color }) => (
           <NavLink
             key={to}
             to={to}
             end={end}
             className={({ isActive }) =>
-              `flex flex-col items-center gap-0.5 rounded-2xl py-2 text-[10.5px] font-semibold transition ${
-                isActive ? 'bg-navy text-white' : 'text-slate-500'
-              }`
+              cx(
+                'flex flex-col items-center gap-0.5 rounded-[1.25rem] py-2 font-display text-sm font-semibold transition active:scale-95',
+                isActive ? cx(color, 'text-white shadow-soft') : 'text-slate-500',
+              )
             }
           >
-            <Icon className="size-5" />
-            <span className="truncate">{label}</span>
+            <Icon className="size-6" />
+            {label}
           </NavLink>
         ))}
       </nav>

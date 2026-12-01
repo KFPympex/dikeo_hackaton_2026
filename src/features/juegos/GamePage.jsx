@@ -1,44 +1,66 @@
 import { ArrowLeft } from 'lucide-react'
 import { Suspense, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
-import { Spinner } from '@/components/ui'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { ACCENTS, cx, Mascota, Spinner } from '@/components/ui'
+import { ZONAS } from '@/features/misiones/zonas'
 import NotFoundPage from '@/pages/NotFoundPage'
 import { getJuego } from './catalogo'
 import GameResult from './components/GameResult'
 
-/** Contenedor común: carga el juego, y al terminar muestra resultado y guarda XP. */
+/** Pantalla de una misión: carga el juego y al terminar muestra el resultado. */
 export default function GamePage() {
   const { gameId } = useParams()
+  const [params] = useSearchParams()
   const juego = getJuego(gameId)
   const [resultado, setResultado] = useState(null)
   const [partida, setPartida] = useState(0) // cambia la key para reiniciar el juego
 
   if (!juego) return <NotFoundPage />
   const Juego = juego.component
+  // La zona viene en la URL o se deduce de la misión
+  const zona = ZONAS.find((z) => z.id === params.get('mision')) ?? ZONAS.find((z) => z.misiones.some((m) => m.id === gameId))
+  const a = ACCENTS[zona?.acento ?? 'violeta']
 
   return (
     <div className="mx-auto max-w-2xl">
-      <Link to="/juegos" className="mb-4 inline-flex items-center gap-1 text-sm text-slate-600 hover:text-navy">
-        <ArrowLeft className="size-4" /> Juegos
+      <Link
+        to={zona ? `/misiones?zona=${zona.id}` : '/misiones'}
+        className="mb-4 inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 font-display font-semibold text-dikeo-azul shadow-soft transition hover:-translate-x-0.5"
+      >
+        <ArrowLeft className="size-4" /> Volver al mapa
       </Link>
-      <h1 className="mb-6 text-2xl font-bold text-navy">
-        {juego.emoji} {juego.titulo}
-      </h1>
 
-      {resultado ? (
-        <GameResult
-          juego={juego}
-          resultado={resultado}
-          onReintentar={() => {
-            setResultado(null)
-            setPartida((p) => p + 1)
-          }}
-        />
-      ) : (
-        <Suspense fallback={<Spinner />}>
-          <Juego key={partida} onFinish={setResultado} />
-        </Suspense>
-      )}
+      <header className={cx('relative mb-5 overflow-hidden rounded-[2rem] bg-gradient-to-br p-5 pr-28 text-white shadow-lift', a.tile)}>
+        <div className="bg-dots pointer-events-none absolute inset-0 opacity-50" />
+        <Mascota pose="curioso" className="absolute -right-1 -bottom-3 w-28" />
+        {zona && (
+          <p className="relative inline-block rounded-full bg-white/20 px-3 py-0.5 font-display text-sm font-semibold ring-2 ring-white/25">
+            Zona {zona.numero} · {zona.nombre}
+          </p>
+        )}
+        <h1 className="relative mt-2 flex items-center gap-2 text-3xl font-bold drop-shadow-sm">
+          <span className="text-4xl">{juego.emoji}</span> {juego.titulo}
+        </h1>
+        <p className="relative mt-1 max-w-sm text-white/90">{juego.descripcion}</p>
+      </header>
+
+      <div className="tarjeta p-4 sm:p-6">
+        {resultado ? (
+          <GameResult
+            juego={juego}
+            resultado={resultado}
+            mision={zona?.id ?? null}
+            onReintentar={() => {
+              setResultado(null)
+              setPartida((p) => p + 1)
+            }}
+          />
+        ) : (
+          <Suspense fallback={<Spinner label="Preparando la misión…" />}>
+            <Juego key={partida} onFinish={setResultado} {...juego.props} />
+          </Suspense>
+        )}
+      </div>
     </div>
   )
 }

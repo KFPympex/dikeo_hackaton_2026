@@ -7,6 +7,10 @@ import App from './App.jsx'
 import { AuthProvider } from './context/AuthProvider.jsx'
 import './index.css'
 
+// Si se publicó una versión nueva mientras la app estaba abierta, una pantalla
+// puede pedir un archivo que ya no existe: se recarga para traer la versión nueva.
+window.addEventListener('vite:preloadError', () => window.location.reload())
+
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 60_000, retry: 1 } },
 })

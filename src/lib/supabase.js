@@ -8,7 +8,7 @@ export const isSupabaseConfigured = Boolean(url && anonKey)
 
 if (!isSupabaseConfigured) {
   console.warn(
-    '[Alza la Voz] Falta VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY. Copia .env.example a .env.local.',
+    '[Dikeo] Falta VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY. Copia .env.example a .env.local.',
   )
 }
 
