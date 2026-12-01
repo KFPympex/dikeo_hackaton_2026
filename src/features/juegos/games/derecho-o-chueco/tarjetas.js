@@ -1,6 +1,6 @@
 /**
- * Tarjetas de "Derecho o Chueco".
- *   respuesta: 'derecho' (se respeta el derecho) | 'chueco' (se viola)
+ * Tarjetas de "Correcto o Incorrecto".
+ *   respuesta: 'derecho' = correcto (se respeta el derecho) | 'chueco' = incorrecto (se viola)
  * Pareja D: revisen las explicaciones con las fuentes del corpus legal.
  */
 export const TARJETAS = [

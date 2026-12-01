@@ -2,6 +2,10 @@
 
 Si cambian alguno de estos formatos, avisen a la pareja que lo consume.
 
+## Edge Function `dikeo-ia` (IA adaptada a la edad)
+- **Adaptar preguntas:** `{ "accion": "adaptar_preguntas", "edad": 8, "preguntas": [{ "pregunta", "opciones": [...], "correcta": 1, "explicacion" }] }` → `{ "preguntas": [...] }` (misma cantidad, mismas opciones y misma `correcta`).
+- **Duda:** `{ "accion": "duda", "edad": 11, "mensaje": "...", "historial": [{ "role", "content" }], "tema": "Decisiones Aplicadas" }` → `{ "respuesta": "...", "crisis": false }`.
+
 ## Edge Function `mediador` (juego Modo Mediador)
 - **Entrada:** `{ "escenarioId": "proyecto-equipo", "historial": [{ "personaje": "Tú", "texto": "..." }] }`
 - **Salida:** `{ "respuestas": [{ "personaje": "Sofía", "texto": "..." }], "terminado": false, "evaluacion": null | { "puntaje": 0-10, "comentario": "..." } }`

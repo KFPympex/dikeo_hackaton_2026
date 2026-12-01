@@ -1,0 +1,67 @@
+[
+  {
+    "id": "property-occupation",
+    "title": "El señor de los inmuebles",
+    "context": "Roberto regresó a su casa después de pasar tres meses trabajando fuera de la ciudad. Al llegar, descubrió que su vecina, Teresa, había cambiado las cerraduras y estaba viviendo dentro de su propiedad.",
+    "participants": [
+      { "characterId": "roberto", "role": "Propietario", "side": "left", "testimony": ["¡Esa es mi casa! Tengo las escrituras que demuestran que me pertenece.", "Fui a trabajar durante unos meses y cuando regresé encontré a esta mujer viviendo aquí 😤", "Nunca le di permiso de entrar, mucho menos de cambiar las cerraduras 😡", "¡Quiero recuperar mi propiedad y que se haga responsable por lo que hizo!"] },
+      { "characterId": "teresa", "role": "Ocupante", "side": "right", "testimony": ["La casa llevaba meses abandonada. Nadie venía a cuidarla…", "Yo limpié todo el lugar, reparé algunas cosas y hasta cambié la cerradura porque la puerta estaba rota 😮", "No estoy robando nada, solamente estoy aprovechando una propiedad que nadie utilizaba 🤷‍♀️", "Además, ¡Roberto nunca me dijo que no podía entrar!"] }
+    ],
+    "lawId": "dispossession",
+    "responsibleIds": ["teresa"],
+    "feedback": "En este caso ficticio, Teresa ocupó la casa y cambió la cerradura sin autorización. La ausencia de Roberto no equivale a consentimiento.",
+    "rewardAnimationId": "gold-sparks"
+  },
+  {
+    "id": "used-car-fraud",
+    "title": "Estafados y furiosos",
+    "context": "Miguel decidió comprar un automóvil usado a Carlos, quien aseguró que era suyo y no tenía problemas legales. Miguel entregó $85,000 pesos y recibió un documento firmado. Una semana después un hombre reclamó el automóvil diciendo que él era el verdadero propietario.",
+    "participants": [
+      { "characterId": "miguel", "role": "Comprador", "side": "left", "testimony": ["Carlos me dijo que el automóvil era suyo y que podía venderlo sin ningún problema 😭", "¡Le entregué todos mis ahorros. Incluso firmamos un documento!", "Ahora aparece otra persona diciendo que el vehículo le pertenece 😭", "Yo no sabía absolutamente nada. Fui engañado 😭"] },
+      { "characterId": "carlos", "role": "Vendedor", "side": "right", "testimony": ["Yo solamente quería vender el automóvil para conseguir dinero~", "Miguel revisó el vehículo antes de comprarlo y estuvo de acuerdo con el precio~", "Nunca lo obligué a comprar nada 🧏‍♂️", "¡No es mi culpa que aparezca alguien más reclamándolo!"] }
+    ],
+    "lawId": "fraud",
+    "responsibleIds": ["carlos"],
+    "feedback": "La hipótesis del ejercicio es que Carlos engañó a Miguel sobre la propiedad del automóvil para obtener el pago. Una reclamación por sí sola no probaría el fraude en un juicio real.",
+    "rewardAnimationId": "gold-sparks"
+  },
+  {
+    "id": "missing-bike",
+    "title": "¿Dónde está la bici?",
+    "context": "Daniel dejó su bicicleta estacionada frente a su casa mientras entraba a recoger algunas cosas. Cuando regresó, la bicicleta había desaparecido. Un vecino le informó que vio a Andrés llevándose el vehículo.",
+    "participants": [
+      { "characterId": "daniel", "role": "Propietario", "side": "left", "testimony": ["Dejé mi bicicleta afuera solamente unos minutos ಥ_ಥ", "Andrés sabía perfectamente que era mía porque me había visto utilizarla todos los días.", "Nunca le di permiso de llevársela (┬┬﹏┬┬)", "Tengo una fotografía donde aparezco con la bicicleta y también puedo demostrar que la compré (⌐■_■)"] },
+      { "characterId": "andres", "role": "Acusado", "side": "right", "testimony": ["¡¡¡La bicicleta estaba afuera, sin ninguna cadena!!!", "Pensé que alguien la había dejado ahí y que ya no la quería 🗣️", "No tenía intención de hacerle daño a nadie…", "Además, ¡solamente quería utilizarla un rato!"] }
+    ],
+    "lawId": "theft",
+    "responsibleIds": ["andres"],
+    "feedback": "En el ejercicio, Andrés se llevó un bien ajeno sin permiso. Que la bicicleta no tuviera candado no demuestra que estuviera abandonada.",
+    "rewardAnimationId": "gold-sparks"
+  },
+  {
+    "id": "broken-window",
+    "title": "Una ventana fuera de serie",
+    "context": "Pedro y Luis discutieron después de que Pedro descubriera que Luis había hablado mal de él con otros vecinos. Esa noche, Pedro lanzó una piedra contra la ventana principal del negocio de Luis y la destruyó por completo.",
+    "participants": [
+      { "characterId": "luis", "role": "Propietario del negocio", "side": "left", "testimony": ["Pedro destruyó la ventana de mi negocio >:v", "Tuve que cerrar durante dos días porque era peligroso dejar el local así qwq", "Tengo una grabación de seguridad donde se ve claramente cómo lanza la piedra >:c", "No importa si estaba enojado conmigo. ¡No tenía derecho a destruir mi propiedad!"] },
+      { "characterId": "pedro", "role": "Acusado", "side": "right", "testimony": ["Sí, fui yo quien lanzó la piedra, pero solamente quería asustarlo 🥺", "Luis llevaba semanas hablando mal de mí y provocándome 😭", "No quería destruir su negocio ni causarle problemas económicos 😜", "¡Puedo pagar la ventana, pero no creo que merezca un castigo tan grande!"] }
+    ],
+    "lawId": "property-damage",
+    "responsibleIds": ["pedro"],
+    "feedback": "Pedro reconoce haber lanzado la piedra y la ventana resultó destruida. La disputa previa no le daba derecho a dañar la propiedad de Luis.",
+    "rewardAnimationId": "gold-sparks"
+  },
+  {
+    "id": "unpaid-rent",
+    "title": "Buscando al alquiler",
+    "context": "Mariana alquiló un departamento a Jorge por un año. Ambos acordaron una renta de $5,000 pesos mensuales. Después de vivir allí cuatro meses, Jorge dejó de pagar la renta durante tres meses consecutivos.",
+    "participants": [
+      { "characterId": "mariana", "role": "Arrendadora", "side": "left", "testimony": ["Jorge firmó un contrato y aceptó pagar $5,000 pesos cada mes 🤷‍♀️", "Lleva tres meses sin pagar absolutamente nada…", "Le he pedido varias veces que cumpla con sus obligaciones~", "¡Si tenía problemas con el departamento, debió comunicarse y buscar una solución, no simplemente dejar de pagar!"] },
+      { "characterId": "jorge", "role": "Arrendatario", "side": "right", "testimony": ["Desde el segundo mes comenzaron a aparecer manchas de humedad en las paredes…", "Le avisé a Mariana varias veces y nunca hizo nada…", "No considero justo pagar por un lugar que no está en buenas condiciones…", "¡No quiero perder mi vivienda por un problema que no provoqué!"] }
+    ],
+    "lawId": "breach-of-contract",
+    "responsibleIds": ["mariana", "jorge"],
+    "feedback": "El ejercicio plantea un conflicto civil que requiere revisar el impago y la falta de mantenimiento. La respuesta de la simulación es revisar las obligaciones de ambas partes sin prisión ni multa penal; no es una declaración de culpabilidad penal.",
+    "rewardAnimationId": "gold-sparks"
+  }
+]

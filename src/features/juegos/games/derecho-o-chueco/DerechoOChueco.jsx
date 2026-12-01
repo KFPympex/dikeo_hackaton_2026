@@ -7,7 +7,8 @@ import { TARJETAS } from './tarjetas'
 const UMBRAL = 110 // px para contar como deslizamiento
 
 /**
- * Desliza a la derecha = "Derecho" (se respeta). A la izquierda = "Chueco" (se viola).
+ * "Correcto o Incorrecto" (antes "Derecho o Chueco"; se conserva el id para el progreso).
+ * Desliza a la derecha = "Correcto" (se respeta). A la izquierda = "Incorrecto" (se viola).
  * También funciona con botones para accesibilidad.
  */
 export default function DerechoOChueco({ onFinish }) {
@@ -51,8 +52,8 @@ export default function DerechoOChueco({ onFinish }) {
           <Card className={`absolute inset-0 flex flex-col justify-center gap-3 text-center ${feedback.correcta ? 'border-turquesa' : 'border-alerta'}`}>
             <p className="text-4xl">{feedback.correcta ? '✅' : '❌'}</p>
             <p className="font-bold text-navy">
-              {feedback.correcta ? '¡Correcto!' : 'No exactamente'} · Es{' '}
-              {feedback.tarjeta.respuesta === 'derecho' ? 'DERECHO' : 'CHUECO'}
+              {feedback.correcta ? '¡Bien!' : 'No exactamente'} · Es{' '}
+              {feedback.tarjeta.respuesta === 'derecho' ? 'CORRECTO' : 'INCORRECTO'}
             </p>
             <p className="text-sm text-slate-600">{feedback.tarjeta.explicacion}</p>
             <Button className="mx-auto" onClick={siguiente}>
@@ -64,10 +65,10 @@ export default function DerechoOChueco({ onFinish }) {
 
       <div className="grid grid-cols-2 gap-3">
         <Button variant="danger" onClick={() => responder('chueco')} disabled={!!feedback}>
-          <X className="size-5" /> Chueco
+          <X className="size-5" /> Incorrecto
         </Button>
         <Button onClick={() => responder('derecho')} disabled={!!feedback}>
-          <Check className="size-5" /> Derecho
+          <Check className="size-5" /> Correcto
         </Button>
       </div>
     </div>

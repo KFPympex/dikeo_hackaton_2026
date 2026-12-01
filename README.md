@@ -22,9 +22,11 @@ PWA para **niñas, niños y adolescentes de 6 a 17 años**: recorren una ciudad 
 - **Progreso real:** cada misión es un juego del catálogo. Con sesión se guarda en `game_progress` (Supabase, la misma tabla que da XP); como invitado se guarda en el dispositivo y se sube a la cuenta al iniciar sesión.
 - **Explorar:** DIKEO se mueve con **WASD / flechas** (Shift corre, Espacio salta, E entra a la zona) o con el **joystick** en celular (botón 🎮). Choca con edificios, cruza el río por los puentes y la cámara lo sigue.
 - **Lecciones:** cada zona tiene preguntas y práctica que se juegan **en orden**; al terminarlas se desbloquea el **juego de la lección** y, al completarlo, la zona siguiente.
-  - Zona 1 · Decisiones Responsables → preguntas, Derecho o Chueco y el juego *Camino Consciente* (`games/toma-de-decisiones`).
+  - Zona 1 · Decisiones Responsables → preguntas, Correcto o Incorrecto y el juego *Camino Consciente* (`games/toma-de-decisiones`).
   - Zona 2 · Derechos y Desigualdad → preguntas, sopa de letras (`games/sopa-de-letras`) y el juego *Villa Dignidad* (`games/villa-dignidad`, port a la web del juego original en pygame).
-  - Zonas 3 a 5 → espacio reservado para su juego (`juego: null` en `zonas.js`).
+  - Zona 3 · Decisiones Aplicadas → emparejar cartas (`games/emparejar`), test y el juego *Sala de justicia* (`games/sala-de-justicia`, PixiJS + Matter.js; recursos en `public/juegos/sala-de-justicia/`).
+  - Zonas 4 y 5 → espacio reservado para su juego (`juego: null` en `zonas.js`).
+- **Edad e IA:** se elige la edad (6 a 17) al registrarse o la primera vez que se abre la app. La Edge Function `dikeo-ia` reescribe las preguntas de los quizzes con palabras para esa edad (mismos datos y misma respuesta correcta) y responde dudas en "Pregúntale a DIKEO". Sin IA, la app usa las preguntas originales.
 - **Reglas:** una misión cuenta con ≥ 60 % de aciertos; la zona siguiente se desbloquea al completar las misiones obligatorias de la anterior (Modo Mediador es bonus).
 - **Modelos 3D:** hechos con geometría simple de three.js (pocos polígonos, sin descargas). Si el equipo hace modelos en Blender, expórtenlos como `.glb` en `public/models/` y cárguenlos con `useGLTF` de drei en `escena/Edificios.jsx` o `escena/Dikeo3D.jsx`.
 - **Colores de DIKEO:** en `components/DikeoAvatar.jsx` (`COLORES_DIKEO`), compartidos por el 2D y el 3D.
@@ -45,6 +47,7 @@ npm run dev                  # http://localhost:5173
 1. Crear el proyecto en [supabase.com](https://supabase.com).
 2. **SQL Editor** → pegar y ejecutar `supabase/migrations/20261130000000_init.sql`.
 3. **SQL Editor** → pegar y ejecutar `supabase/migrations/20261202000000_limpieza_dikeo.sql` (deja solo `profiles` y `game_progress`).
+4. **SQL Editor** → pegar y ejecutar `supabase/migrations/20261203000000_edad.sql` (edad del perfil).
 4. Compartir la URL y la anon key con el equipo (Project Settings → API).
 
 ### 3. Edge Function (IA con Groq, opcional)
@@ -53,6 +56,7 @@ npx supabase login
 npx supabase init                       # si pregunta, no sobrescribir la carpeta supabase/
 npx supabase link --project-ref TU_PROJECT_REF
 npx supabase secrets set GROQ_API_KEY=gsk_...
+npx supabase functions deploy dikeo-ia --no-verify-jwt   # preguntas por edad y "Pregúntale a DIKEO"
 npx supabase functions deploy mediador --no-verify-jwt   # solo la usa la misión bonus "Modo Mediador"
 ```
 > La key de Groq **solo** vive en los secretos de Supabase. Nunca en `.env.local` ni en el código.

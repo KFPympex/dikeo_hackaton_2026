@@ -1,7 +1,7 @@
-import { GraduationCap, HeartHandshake, Megaphone, Scale, ShieldCheck, Users } from 'lucide-react'
+import { Gavel, GraduationCap, HeartHandshake, Megaphone, Scale, ShieldCheck, Users } from 'lucide-react'
 
 /** Íconos y etiquetas compartidos entre la escena 3D y la interfaz (sin three.js). */
-export const ICONOS = { Scale, Megaphone, ShieldCheck, HeartHandshake, GraduationCap, Users }
+export const ICONOS = { Scale, Megaphone, ShieldCheck, HeartHandshake, GraduationCap, Users, Gavel }
 
 export const ETIQUETA_ESTADO = {
   bloqueada: 'Bloqueada',

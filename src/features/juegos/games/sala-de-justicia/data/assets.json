@@ -1,0 +1,18 @@
+{
+  "court": "sprites/backgrounds/court.jpg",
+  "man_dark": "sprites/characters/man_dark.png",
+  "man_light": "sprites/characters/man_light.png",
+  "woman_dark": "sprites/characters/woman_dark.png",
+  "woman_light": "sprites/characters/woman_light.png",
+  "desk": "sprites/objects/desk.png",
+  "gavel": "sprites/objects/gavel.png",
+  "gavel_base": "sprites/objects/gavel_base.png",
+  "book_closed": "sprites/objects/book_closed.png",
+  "book_open": "sprites/objects/book_open.png",
+  "letter_closed": "sprites/characters/letter_closed.png",
+  "card_square": "sprites/characters/card_square.png",
+  "card_rectangle": "sprites/characters/bubble_rectangle.png",
+  "bubble_center": "sprites/characters/bubble_center.png",
+  "bubble_left": "sprites/characters/bubble_left.png",
+  "bubble_right": "sprites/characters/bubble_right.png"
+}

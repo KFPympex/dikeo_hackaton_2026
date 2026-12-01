@@ -1,16 +1,38 @@
-import { createContext, useContext, useEffect, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import { isSupabaseConfigured, supabase } from '@/lib/supabase'
 
 const AuthContext = createContext(null)
+const LS_EDAD = 'dikeo:edad'
+
+const leerEdadLocal = () => {
+  try {
+    const n = Number(localStorage.getItem(LS_EDAD))
+    return n >= 6 && n <= 17 ? n : null
+  } catch {
+    return null
+  }
+}
+
+/** Lee el perfil; si la columna `edad` aún no existe en la BD, lo lee sin ella. */
+async function leerPerfil(userId) {
+  const conEdad = await supabase.from('profiles').select('id, alias, xp, edad').eq('id', userId).single()
+  if (!conEdad.error) return conEdad.data
+  const { data } = await supabase.from('profiles').select('id, alias, xp').eq('id', userId).single()
+  return data
+}
 
 /**
- * Expone la sesión y el perfil (alias, xp) a toda la app.
- * Uso: const { user, profile, signOut } = useAuth()
+ * Expone la sesión, el perfil (alias, xp) y la edad a toda la app.
+ * Uso: const { user, profile, edad, setEdad, signOut } = useAuth()
+ *
+ * La edad (6 a 17) adapta la IA. Con cuenta se guarda en el perfil; sin
+ * cuenta, en este dispositivo.
  */
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(null)
   const [profile, setProfile] = useState(null)
   const [loading, setLoading] = useState(isSupabaseConfigured)
+  const [edadLocal, setEdadLocal] = useState(leerEdadLocal)
 
   useEffect(() => {
     if (!isSupabaseConfigured) return
@@ -30,27 +52,53 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     if (!userId) return
-    supabase
-      .from('profiles')
-      .select('id, alias, xp')
-      .eq('id', userId)
-      .single()
-      .then(({ data }) => setProfile(data))
+    leerPerfil(userId).then(setProfile)
   }, [userId])
 
   // Ignora un perfil viejo si la sesión cambió (p. ej. al cerrar sesión)
   const perfilActual = profile?.id === userId ? profile : null
+
+  // Si la cuenta aún no tiene edad pero el dispositivo sí, se sube al perfil
+  useEffect(() => {
+    if (perfilActual && perfilActual.edad == null && edadLocal && 'edad' in perfilActual) {
+      supabase
+        .from('profiles')
+        .update({ edad: edadLocal })
+        .eq('id', perfilActual.id)
+        .then(({ error }) => !error && setProfile((p) => (p ? { ...p, edad: edadLocal } : p)))
+    }
+  }, [perfilActual, edadLocal])
+
+  const setEdad = useCallback(
+    async (n) => {
+      const edad = Math.min(17, Math.max(6, Math.round(n)))
+      try {
+        localStorage.setItem(LS_EDAD, String(edad))
+      } catch {
+        /* sin almacenamiento: solo en memoria */
+      }
+      setEdadLocal(edad)
+      if (userId) {
+        const { error } = await supabase.from('profiles').update({ edad }).eq('id', userId)
+        if (!error) setProfile((p) => (p ? { ...p, edad } : p))
+      }
+    },
+    [userId],
+  )
+
+  const refreshProfile = useCallback(async () => {
+    if (!userId) return
+    setProfile(await leerPerfil(userId))
+  }, [userId])
 
   const value = {
     session,
     user: session?.user ?? null,
     profile: perfilActual,
     loading,
-    refreshProfile: async () => {
-      if (!userId) return
-      const { data } = await supabase.from('profiles').select('id, alias, xp').eq('id', userId).single()
-      setProfile(data)
-    },
+    edad: perfilActual?.edad ?? edadLocal ?? null,
+    setEdad,
+    refreshProfile,
     signOut: () => supabase.auth.signOut(),
   }
 

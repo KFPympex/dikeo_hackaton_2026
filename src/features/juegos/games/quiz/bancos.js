@@ -4,6 +4,45 @@
  * Pareja D: si cambian un dato legal, verifiquen la fuente oficial.
  */
 export const BANCOS = {
+  aplicadas: [
+    {
+      pregunta: '¿Cuál es el primer paso para tomar una buena decisión?',
+      opciones: ['Actuar rápido', 'Detenerte y pensar qué está pasando', 'Hacer lo que diga el grupo'],
+      correcta: 1,
+      explicacion: 'Primero se hace una pausa para entender la situación. Así no actúas por impulso.',
+    },
+    {
+      pregunta: 'Antes de decidir, conviene pensar en...',
+      opciones: ['Las consecuencias para ti y para los demás', 'Cuántos likes vas a tener', 'Lo que hace la mayoría'],
+      correcta: 0,
+      explicacion: 'Una decisión responsable cuida tu bienestar y el de otras personas.',
+    },
+    {
+      pregunta: 'Tu amiga copió en el examen y te pide que digas que fue tu idea. ¿Qué haces?',
+      opciones: ['Mientes para ayudarla', 'Le dices con respeto que no vas a mentir', 'Lo publicas en el grupo'],
+      correcta: 1,
+      explicacion: 'Puedes ser buen amigo y aun así decir la verdad. Mentir por otros te mete en problemas.',
+    },
+    {
+      pregunta: 'Si una decisión sale mal, ¿qué es lo más responsable?',
+      opciones: ['Echarle la culpa a otro', 'Aceptarlo, aprender y buscar repararlo', 'Esconderlo'],
+      correcta: 1,
+      explicacion: 'Asumir tus actos y reparar el daño también es parte de decidir con responsabilidad.',
+    },
+    {
+      pregunta: 'En un juicio, ¿por qué hay que escuchar a las dos partes?',
+      opciones: ['Para decidir con justicia y con todas las pruebas', 'Para que dure más', 'No hace falta'],
+      correcta: 0,
+      explicacion: 'Escuchar todas las versiones evita juzgar a alguien sin conocer toda la historia.',
+    },
+    {
+      pregunta: 'Alguien rompe algo tuyo sin querer y te pide perdón. ¿Qué decisión ayuda más?',
+      opciones: ['Romperle algo también', 'Hablar y buscar juntos cómo reponerlo', 'No hablarle nunca'],
+      correcta: 1,
+      explicacion: 'Dialogar y reparar el daño resuelve el conflicto sin violencia.',
+    },
+  ],
+
   decisiones: [
     {
       pregunta: '¿Qué es tomar una decisión responsable?',
