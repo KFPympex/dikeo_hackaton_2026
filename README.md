@@ -21,11 +21,13 @@ PWA para **niñas, niños y adolescentes de 6 a 17 años**: recorren una ciudad 
 
 - **Progreso real:** cada misión es un juego del catálogo. Con sesión se guarda en `game_progress` (Supabase, la misma tabla que da XP); como invitado se guarda en el dispositivo y se sube a la cuenta al iniciar sesión.
 - **Explorar:** DIKEO se mueve con **WASD / flechas** (Shift corre, Espacio salta, E entra a la zona) o con el **joystick** en celular (botón 🎮). Choca con edificios, cruza el río por los puentes y la cámara lo sigue.
-- **Lecciones:** cada zona tiene preguntas y práctica que se juegan **en orden**; al terminarlas se desbloquea el **juego de la lección** y, al completarlo, la zona siguiente.
-  - Zona 1 · Decisiones Responsables → preguntas, Correcto o Incorrecto y el juego *Camino Consciente* (`games/toma-de-decisiones`).
-  - Zona 2 · Derechos y Desigualdad → preguntas, sopa de letras (`games/sopa-de-letras`) y el juego *Villa Dignidad* (`games/villa-dignidad`, port a la web del juego original en pygame).
-  - Zona 3 · Decisiones Aplicadas → emparejar cartas (`games/emparejar`), test y el juego *Sala de justicia* (`games/sala-de-justicia`, PixiJS + Matter.js; recursos en `public/juegos/sala-de-justicia/`).
-  - Zonas 4 y 5 → espacio reservado para su juego (`juego: null` en `zonas.js`).
+- **Lecciones:** cada zona empieza con **teoría en tarjetas informativas** (`games/teoria`), sigue con preguntas y práctica **en orden** y termina con el **juego de la lección**, que desbloquea la zona siguiente.
+  - Zona 1 · Decisiones Responsables → teoría, preguntas, Correcto o Incorrecto, respuestas escritas y *Camino Consciente* (`games/toma-de-decisiones`).
+  - Zona 2 · Derechos y Desigualdad → teoría, preguntas, sopa de letras (`games/sopa-de-letras`), respuestas escritas y *Villa Dignidad* (`games/villa-dignidad`).
+  - Zona 3 · Decisiones Aplicadas → teoría, emparejar cartas (`games/emparejar`), test, respuestas escritas y *Sala de justicia* (`games/sala-de-justicia`, PixiJS + Matter.js).
+  - Zona 4 · Acciones Cívicas → teoría, crucigrama (`games/crucigrama`), completar espacios (`games/abiertas`) y *¡Reto Cívico Relámpago!* (`games/reto-civico`, port del juego original en pygame).
+  - Zona 5 → espacio reservado para su juego (`juego: null` en `zonas.js`).
+- **Preguntas para escribir** (`games/abiertas`): completar espacios (se revisan sin acentos ni mayúsculas) y respuestas abiertas que revisa la IA (`evaluar_respuesta`); sin IA se acepta con 3 palabras o más y se muestra un ejemplo.
 - **Edad e IA:** se elige la edad (6 a 17) al registrarse o la primera vez que se abre la app. La Edge Function `dikeo-ia` reescribe las preguntas de los quizzes con palabras para esa edad (mismos datos y misma respuesta correcta) y responde dudas en "Pregúntale a DIKEO". Sin IA, la app usa las preguntas originales.
 - **Reglas:** una misión cuenta con ≥ 60 % de aciertos; la zona siguiente se desbloquea al completar las misiones obligatorias de la anterior (Modo Mediador es bonus).
 - **Modelos 3D:** hechos con geometría simple de three.js (pocos polígonos, sin descargas). Si el equipo hace modelos en Blender, expórtenlos como `.glb` en `public/models/` y cárguenlos con `useGLTF` de drei en `escena/Edificios.jsx` o `escena/Dikeo3D.jsx`.

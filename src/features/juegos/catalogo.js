@@ -1,6 +1,8 @@
 import { lazy } from 'react'
 
 const Quiz = lazy(() => import('./games/quiz/Quiz'))
+const Teoria = lazy(() => import('./games/teoria/Teoria'))
+const Abiertas = lazy(() => import('./games/abiertas/Abiertas'))
 
 /**
  * Catálogo de juegos. Para agregar uno nuevo:
@@ -33,6 +35,31 @@ export const JUEGOS = [
     estado: 'listo',
     ancho: 'amplio',
     component: lazy(() => import('./games/villa-dignidad/VillaDignidad')),
+  },
+  {
+    id: 'reto-civico',
+    titulo: '¡Reto Cívico Relámpago!',
+    descripcion: '10 retos rápidos sobre símbolos patrios, ceremonias y ciudadanía. ¡Tienes 4 vidas!',
+    tema: 'Acciones cívicas',
+    emoji: '⚡',
+    accent: 'violeta',
+    xpMax: 100,
+    estado: 'listo',
+    ancho: 'amplio',
+    component: lazy(() => import('./games/reto-civico/RetoCivico')),
+  },
+  {
+    id: 'crucigrama-civicas',
+    titulo: 'Crucigrama cívico',
+    descripcion: 'Escribe las palabras de las acciones cívicas en el crucigrama.',
+    tema: 'Acciones cívicas',
+    emoji: '🧩',
+    accent: 'violeta',
+    xpMax: 60,
+    estado: 'listo',
+    soloMision: true,
+    props: { tema: 'civicas' },
+    component: lazy(() => import('./games/crucigrama/Crucigrama')),
   },
   {
     id: 'sala-de-justicia',
@@ -116,6 +143,46 @@ export const JUEGOS = [
     estado: 'extra',
     component: lazy(() => import('./games/modo-mediador/ModoMediador')),
   },
+
+  // ---- Teoría en tarjetas informativas (una por lección) ----
+  ...[
+    ['teoria-decisiones', 'Teoría: Decisiones responsables', 'decisiones'],
+    ['teoria-desigualdad', 'Teoría: Derechos y desigualdad', 'desigualdad'],
+    ['teoria-aplicadas', 'Teoría: Decisiones aplicadas', 'aplicadas'],
+    ['teoria-civicas', 'Teoría: Acciones cívicas', 'civicas'],
+  ].map(([id, titulo, tema]) => ({
+    id,
+    titulo,
+    descripcion: 'Lee las tarjetas: aquí está lo que necesitas para contestar las preguntas.',
+    tema: 'Teoría',
+    emoji: '📖',
+    accent: 'celeste',
+    xpMax: 20,
+    estado: 'listo',
+    soloMision: true,
+    props: { tema },
+    component: Teoria,
+  })),
+
+  // ---- Preguntas para escribir (completar espacios y respuestas abiertas) ----
+  ...[
+    ['abiertas-decisiones', 'Responde con tus palabras', 'decisiones', '✏️', 60],
+    ['abiertas-desigualdad', 'Responde con tus palabras', 'desigualdad', '✏️', 60],
+    ['abiertas-aplicadas', 'Responde con tus palabras', 'aplicadas', '✏️', 60],
+    ['completar-civicas', 'Completa los espacios', 'civicas', '📝', 70],
+  ].map(([id, titulo, banco, emoji, xpMax]) => ({
+    id,
+    titulo,
+    descripcion: 'Escribe las palabras que faltan y contesta con tus propias palabras.',
+    tema: 'Escritura',
+    emoji,
+    accent: 'violeta',
+    xpMax,
+    estado: 'listo',
+    soloMision: true,
+    props: { banco },
+    component: Abiertas,
+  })),
 
   // ---- Misiones del Mapa de Misiones (no aparecen en la lista de Juegos) ----
   ...[

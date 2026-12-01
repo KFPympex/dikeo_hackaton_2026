@@ -64,3 +64,26 @@ export async function preguntarDuda({ mensaje, historial, edad, tema }) {
   if (!isSupabaseConfigured) throw new Error('La IA no está configurada todavía.')
   return conLimite(callFunction('dikeo-ia', { accion: 'duda', mensaje, historial, edad: edad ?? 12, tema }), 20000)
 }
+
+/**
+ * Revisa una respuesta abierta con la IA (con palabras para la edad).
+ * Sin IA: acepta cualquier respuesta con al menos 3 palabras y muestra un ejemplo.
+ * @returns {Promise<{ correcta: boolean, retro: string, conIA: boolean }>}
+ */
+export async function evaluarRespuesta({ pregunta, ideaClave, respuesta, edad }) {
+  const palabras = respuesta.trim().split(/\s+/).filter(Boolean).length
+  const local = {
+    correcta: palabras >= 3,
+    retro: palabras >= 3 ? '¡Gracias por tu respuesta! Compárala con el ejemplo de abajo.' : 'Escribe un poquito más: usa al menos 3 palabras.',
+    conIA: false,
+  }
+  if (!isSupabaseConfigured || palabras < 2) return local
+  try {
+    const r = await conLimite(callFunction('dikeo-ia', { accion: 'evaluar_respuesta', pregunta, ideaClave, respuesta, edad: edad ?? 12 }), 15000)
+    if (typeof r?.correcta !== 'boolean' || !r?.retro) return local
+    return { correcta: r.correcta, retro: r.retro, conIA: true }
+  } catch (error) {
+    console.warn('[DIKEO IA] Revisión local:', error.message)
+    return local
+  }
+}
