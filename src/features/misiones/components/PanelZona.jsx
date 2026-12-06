@@ -1,6 +1,7 @@
 import { Check, Gamepad2, Hammer, Lock, Medal, Play, RotateCcw, Sparkles, Star, X } from 'lucide-react'
 import { motion } from 'motion/react'
 import { Link } from 'react-router-dom'
+import { useAuth } from '@/context/AuthProvider'
 import { cx } from '@/components/ui'
 import { ETIQUETA_ESTADO, ICONOS } from '../escena/iconos'
 import { IconoDato } from '@/components/Icono'
@@ -168,6 +169,7 @@ export default function PanelZona({ zona, zonaAnterior, onCerrar }) {
 
 /** Tarjeta del juego principal de la zona; si aún no existe, muestra el espacio reservado. */
 function JuegoDeLeccion({ zona }) {
+  const { user } = useAuth()
   const juego = zona.misiones.find((m) => m.principal)
   const bloqueada = juego?.bloqueada ?? zona.estado === 'bloqueada'
 
@@ -194,7 +196,9 @@ function JuegoDeLeccion({ zona }) {
         </span>
         <span className="block font-display text-lg leading-tight font-semibold">{juego.titulo}</span>
         <span className="text-xs font-bold text-white/85">
-          {juego.hecha
+          {!user && !bloqueada
+            ? 'Crea tu cuenta para jugarlo'
+            : juego.hecha
             ? 'Completado'
             : bloqueada && zona.estado !== 'bloqueada'
               ? 'Se desbloquea al terminar las preguntas y la práctica'
@@ -203,7 +207,7 @@ function JuegoDeLeccion({ zona }) {
       </span>
       {!bloqueada && (
         <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white text-dikeo-azul">
-          {juego.hecha ? <RotateCcw className="size-5" /> : <Play className="size-5 fill-dikeo-azul" />}
+          {!user ? <Lock className="size-5" /> : juego.hecha ? <RotateCcw className="size-5" /> : <Play className="size-5 fill-dikeo-azul" />}
         </span>
       )}
     </>
@@ -212,6 +216,13 @@ function JuegoDeLeccion({ zona }) {
     'mt-4 flex items-center gap-3 rounded-2xl p-3 text-white shadow-soft',
     bloqueada ? 'bg-slate-400' : 'bg-gradient-to-br from-dikeo-azul to-[#4f6fd0] transition hover:-translate-y-0.5',
   )
+  if (!bloqueada && !user) {
+    return (
+      <Link to="/login" state={{ desde: `/juegos/${juego.id}?mision=${zona.id}` }} className={clases}>
+        {contenido}
+      </Link>
+    )
+  }
   return bloqueada ? (
     <div className={clases}>{contenido}</div>
   ) : (

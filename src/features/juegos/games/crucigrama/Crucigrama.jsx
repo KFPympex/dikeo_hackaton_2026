@@ -91,7 +91,7 @@ export default function Crucigrama({ tema, onFinish }) {
       <div className="sin-scrollbar overflow-x-auto">
         <div
           className="mx-auto grid w-full max-w-fit gap-0.5 rounded-3xl bg-dikeo-azul p-1.5 shadow-lift sm:gap-1 sm:p-2"
-          style={{ gridTemplateColumns: `repeat(${cruci.columnas}, minmax(1.4rem, 2.25rem))` }}
+          style={{ gridTemplateColumns: `repeat(${cruci.columnas}, minmax(1.1rem, 2.25rem))` }}
         >
           {Array.from({ length: cruci.filas }, (_, f) =>
             Array.from({ length: cruci.columnas }, (_, c) => {
@@ -126,7 +126,7 @@ export default function Crucigrama({ tema, onFinish }) {
                     autoComplete="off"
                     aria-label={`Fila ${f + 1}, columna ${c + 1}`}
                     className={cx(
-                      'size-full rounded-md p-0 text-center font-display text-sm font-semibold uppercase caret-dikeo-naranja outline-none sm:rounded-lg sm:text-lg',
+                      'size-full rounded-[5px] p-0 text-center font-display text-xs font-semibold uppercase caret-dikeo-naranja outline-none min-[400px]:text-sm sm:rounded-lg sm:text-lg',
                       bien ? 'bg-emerald-200 text-emerald-900' : mal ? 'bg-rose-200 text-rose-900' : enActiva.has(clave) ? 'bg-sol-soft text-navy ring-2 ring-sol' : 'bg-white text-navy',
                     )}
                   />

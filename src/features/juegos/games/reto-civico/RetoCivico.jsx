@@ -1,5 +1,4 @@
-import { Maximize2, Minimize2, Smartphone } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { Juego } from './motor'
 
 /**
@@ -12,7 +11,6 @@ export default function RetoCivico({ onFinish }) {
   const contenedor = useRef(null)
   const lienzo = useRef(null)
   const alTerminar = useRef(onFinish)
-  const [completa, setCompleta] = useState(false)
 
   useEffect(() => {
     alTerminar.current = onFinish
@@ -27,24 +25,6 @@ export default function RetoCivico({ onFinish }) {
     return () => juego.destruir()
   }, [])
 
-  useEffect(() => {
-    const alCambiar = () => setCompleta(Boolean(document.fullscreenElement))
-    document.addEventListener('fullscreenchange', alCambiar)
-    return () => document.removeEventListener('fullscreenchange', alCambiar)
-  }, [])
-
-  async function pantallaCompleta() {
-    try {
-      if (document.fullscreenElement) await document.exitFullscreen()
-      else {
-        await contenedor.current.requestFullscreen()
-        await screen.orientation?.lock?.('landscape').catch(() => {})
-      }
-    } catch {
-      /* el navegador no lo permite: se sigue jugando normal */
-    }
-  }
-
   return (
     <div className="space-y-2">
       <div
@@ -58,21 +38,7 @@ export default function RetoCivico({ onFinish }) {
           className="block aspect-video max-h-dvh w-full touch-none outline-none select-none"
           
         />
-        {typeof document !== 'undefined' && document.fullscreenEnabled && (
-          <button
-            type="button"
-            onClick={pantallaCompleta}
-            className="absolute right-2 bottom-2 grid size-9 place-items-center rounded-lg bg-black/45 text-white backdrop-blur-sm hover:bg-black/60"
-            aria-label={completa ? 'Salir de pantalla completa' : 'Pantalla completa'}
-            title={completa ? 'Salir de pantalla completa' : 'Pantalla completa'}
-          >
-            {completa ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />}
-          </button>
-        )}
       </div>
-      <p className="flex items-center justify-center gap-1.5 text-center text-xs font-bold text-slate-500 sm:hidden">
-        <Smartphone className="size-4 rotate-90" /> Gira tu celular o usa pantalla completa para jugar mejor
-      </p>
     </div>
   )
 }

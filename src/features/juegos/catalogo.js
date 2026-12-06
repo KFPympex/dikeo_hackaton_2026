@@ -34,6 +34,7 @@ export const JUEGOS = [
     xpMax: 100,
     estado: 'listo',
     ancho: 'amplio',
+    lienzo: true, // juego de lienzo 16:9: en celular se ofrece "Jugar en grande"
     component: lazy(() => import('./games/villa-dignidad/VillaDignidad')),
   },
   {
@@ -46,7 +47,20 @@ export const JUEGOS = [
     xpMax: 100,
     estado: 'listo',
     ancho: 'amplio',
+    lienzo: true, // juego de lienzo 16:9: en celular se ofrece "Jugar en grande"
     component: lazy(() => import('./games/reto-civico/RetoCivico')),
+  },
+  {
+    id: 'mochila-del-saber',
+    titulo: 'Mochila del Saber',
+    descripcion: 'Ayuda a DIKEO a llegar a la escuela: atrapa útiles, aprende tus derechos y esquiva lo que aleja a niñas y niños de la escuela.',
+    tema: 'Derecho a la educación',
+    icono: 'Backpack',
+    accent: 'sol',
+    xpMax: 100,
+    estado: 'listo',
+    sinChat: true, // tiene botones en pantalla: el botón flotante del chat los taparía
+    component: lazy(() => import('./games/mochila-del-saber/MochilaDelSaber')),
   },
   {
     id: 'crucigrama-civicas',
@@ -71,6 +85,7 @@ export const JUEGOS = [
     xpMax: 100,
     estado: 'listo',
     ancho: 'amplio',
+    lienzo: true, // juego de lienzo 16:9: en celular se ofrece "Jugar en grande"
     component: lazy(() => import('./games/sala-de-justicia/SalaDeJusticia')),
   },
   {
