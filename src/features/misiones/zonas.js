@@ -120,13 +120,16 @@ export const ZONAS = [
     descripcion:
       'Tienes derecho a aprender, a opinar y a que te escuchen. Demuestra todo lo que aprendiste en el reto final y conviértete en Guardián/a de Dikeo.',
     dificultad: 'Difícil',
-    juego: null, // espacio reservado para el juego de esta lección
+    juego: 'mochila-del-saber',
     misiones: [{ id: 'quiz-educacion' }, { id: 'reto-final' }],
     pos: [-15, -12],
     puerta: [-10.4, -11],
     altura: 7.6,
   },
 ]
+
+/** ¿Es el juego final de alguna zona? Esos juegos son solo para cuentas registradas. */
+export const esJuegoFinal = (id) => ZONAS.some((z) => z.juego === id)
 
 /**
  * Puntos por donde pasa el camino naranja (x, z), en orden.

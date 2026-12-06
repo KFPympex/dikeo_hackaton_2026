@@ -54,7 +54,8 @@ export class Game {
     // Se ajusta al ancho de la tarjeta donde vive el juego (y al alto de la pantalla)
     this.resize = () => {
       const ancho = Math.max(1, this.root.clientWidth - 16);
-      const alto = Math.max(1, (document.fullscreenElement ? innerHeight : innerHeight * 0.82) - 16);
+      const grande = document.fullscreenElement || this.root.closest('[data-grande="true"]');
+      const alto = Math.max(1, (grande ? innerHeight : innerHeight * 0.82) - 16);
       const scale = fitViewport(ancho, alto, WIDTH, HEIGHT);
       this.viewport.style.width = `${WIDTH * scale}px`;
       this.viewport.style.height = `${HEIGHT * scale}px`;

@@ -1,6 +1,7 @@
-import { MessageCircleQuestion, Phone, Send, X } from 'lucide-react'
+import { Lock, LogIn, MessageCircleQuestion, Phone, Send, X } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { cx, Mascota } from '@/components/ui'
 import { useAuth } from '@/context/AuthProvider'
 import { grupoEdad, preguntarDuda } from '@/lib/ia'
@@ -15,9 +16,11 @@ const SUGERENCIAS = {
 /**
  * "Pregúntale a DIKEO": chat con IA que responde dudas con palabras para la
  * edad elegida. Botón flotante; `tema` da contexto de lo que se estudia.
+ * Solo para cuentas registradas (el servidor también lo revisa); sin cuenta
+ * se invita a crear una.
  */
 export default function ChatDikeo({ tema }) {
-  const { edad } = useAuth()
+  const { edad, user } = useAuth()
   const grupo = grupoEdad(edad)
   const [abierto, setAbierto] = useState(false)
   const [mensajes, setMensajes] = useState([]) // { role, content, crisis? }
@@ -60,7 +63,7 @@ export default function ChatDikeo({ tema }) {
       >
         <Mascota pose="curioso" className="size-10 -my-2" />
         <span className="hidden sm:inline">Pregúntale a DIKEO</span>
-        <MessageCircleQuestion className="size-5 sm:hidden" />
+        {user ? <MessageCircleQuestion className="size-5 sm:hidden" /> : <Lock className="size-4" aria-label="Necesitas cuenta" />}
       </button>
 
       <AnimatePresence>
@@ -83,6 +86,33 @@ export default function ChatDikeo({ tema }) {
               </button>
             </header>
 
+            {!user ? (
+              <div className="space-y-3 p-5 text-center">
+                <Mascota pose="curioso" className="mx-auto w-28" />
+                <p className="font-display text-xl font-semibold text-navy">Crea tu cuenta para hablar con DIKEO</p>
+                <p className="text-sm text-slate-600">
+                  El chat con inteligencia artificial es para quienes tienen cuenta. Así DIKEO te contesta con palabras para tu edad y tu
+                  progreso queda guardado.
+                </p>
+                <Link
+                  to="/login"
+                  onClick={() => setAbierto(false)}
+                  className="btn-juego inline-flex items-center gap-2 rounded-full bg-dikeo-naranja px-6 py-3 font-display text-lg font-semibold text-white [--sombra:#9c4a1c]"
+                >
+                  <LogIn className="size-5" /> Crear cuenta o entrar
+                </Link>
+                <p className="flex items-center justify-center gap-3 text-xs font-bold text-slate-500">
+                  ¿Necesitas ayuda ahora?
+                  <a href="tel:911" className="inline-flex items-center gap-1 text-coral hover:underline">
+                    <Phone className="size-3.5" /> 911
+                  </a>
+                  <a href="tel:089" className="inline-flex items-center gap-1 text-coral hover:underline">
+                    <Phone className="size-3.5" /> 089
+                  </a>
+                </p>
+              </div>
+            ) : (
+            <>
             <div className="flex-1 space-y-3 overflow-y-auto p-3" aria-live="polite">
               {mensajes.length === 0 && (
                 <div className="space-y-2">
@@ -158,6 +188,8 @@ export default function ChatDikeo({ tema }) {
               </button>
             </form>
             <p className="px-3 pb-2 text-center text-[11px] text-slate-400">No escribas tu nombre, dirección ni datos de otras personas.</p>
+            </>
+            )}
           </motion.section>
         )}
       </AnimatePresence>

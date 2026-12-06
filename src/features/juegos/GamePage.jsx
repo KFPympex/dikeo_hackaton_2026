@@ -1,12 +1,14 @@
-import { ArrowLeft, Lock } from 'lucide-react'
+import { ArrowLeft, Lock, LogIn, UserRound } from 'lucide-react'
 import { Suspense, useState } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { ACCENTS, cx, Mascota, Spinner } from '@/components/ui'
+import { useAuth } from '@/context/AuthProvider'
 import { useProgresoMisiones } from '@/features/misiones/progreso'
-import { ZONAS } from '@/features/misiones/zonas'
+import { esJuegoFinal, ZONAS } from '@/features/misiones/zonas'
 import NotFoundPage from '@/pages/NotFoundPage'
 import { getJuego } from './catalogo'
 import GameResult from './components/GameResult'
+import MarcoAmplio from './components/MarcoAmplio'
 import { IconoDato } from '@/components/Icono'
 
 /** Pantalla de una misión: carga el juego y al terminar muestra el resultado. */
@@ -17,6 +19,8 @@ export default function GamePage() {
   const [resultado, setResultado] = useState(null)
   const [partida, setPartida] = useState(0) // cambia la key para reiniciar el juego
   const progreso = useProgresoMisiones()
+  const { user, loading: cargandoSesion } = useAuth()
+  const location = useLocation()
 
   if (!juego) return <NotFoundPage />
   const Juego = juego.component
@@ -28,6 +32,8 @@ export default function GamePage() {
   const mision = zonaProgreso?.misiones.find((m) => m.id === gameId)
   const bloqueada = !progreso.cargando && mision?.bloqueada && !resultado
   const pendiente = zonaProgreso?.siguienteMision
+  // Los juegos finales de cada zona son solo para cuentas registradas
+  const requiereCuenta = esJuegoFinal(gameId) && !user && !cargandoSesion
 
   return (
     <div className={cx('mx-auto', juego.ancho === 'amplio' ? 'max-w-5xl' : 'max-w-2xl')}>
@@ -53,7 +59,25 @@ export default function GamePage() {
       </header>
 
       <div className={cx('tarjeta', juego.ancho === 'amplio' ? 'p-2 sm:p-4' : 'p-4 sm:p-6')}>
-        {bloqueada ? (
+        {requiereCuenta ? (
+          <div className="flex flex-col items-center gap-3 py-8 text-center">
+            <span className="grid size-16 place-items-center rounded-full bg-dikeo-azul/10 text-dikeo-azul">
+              <UserRound className="size-8" />
+            </span>
+            <h2 className="text-2xl font-bold text-navy">El juego de la lección es para quienes tienen cuenta</h2>
+            <p className="max-w-sm">
+              Crea tu cuenta (o entra) para jugarlo, guardar tus estrellas y desbloquear la siguiente zona. Las preguntas y la práctica sí
+              puedes hacerlas sin cuenta.
+            </p>
+            <Link
+              to="/login"
+              state={{ desde: location.pathname + location.search }}
+              className="btn-juego inline-flex items-center gap-2 rounded-full bg-dikeo-naranja px-6 py-3 font-display text-lg font-semibold text-white [--sombra:#9c4a1c]"
+            >
+              <LogIn className="size-5" /> Crear cuenta o entrar
+            </Link>
+          </div>
+        ) : bloqueada ? (
           <div className="flex flex-col items-center gap-3 py-8 text-center">
             <span className="grid size-16 place-items-center rounded-full bg-slate-100 text-slate-400">
               <Lock className="size-8" />
@@ -85,7 +109,13 @@ export default function GamePage() {
           />
         ) : (
           <Suspense fallback={<Spinner label="Preparando la misión…" />}>
-            <Juego key={partida} onFinish={setResultado} {...juego.props} />
+            {juego.lienzo ? (
+              <MarcoAmplio>
+                <Juego key={partida} onFinish={setResultado} {...juego.props} />
+              </MarcoAmplio>
+            ) : (
+              <Juego key={partida} onFinish={setResultado} {...juego.props} />
+            )}
           </Suspense>
         )}
       </div>

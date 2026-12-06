@@ -30,7 +30,7 @@ export default function AppLayout() {
   const tema = zona?.nombre ?? juego?.tema ?? null
   // El chat se oculta en el mapa 3D, en el login y en los juegos de pantalla amplia
   const enAdmin = pathname.startsWith('/admin')
-  const mostrarChat = !pathname.startsWith('/misiones') && pathname !== '/login' && !enAdmin && juego?.ancho !== 'amplio'
+  const mostrarChat = !pathname.startsWith('/misiones') && pathname !== '/login' && !enAdmin && juego?.ancho !== 'amplio' && !juego?.sinChat
 
   // Cada pantalla nueva empieza arriba
   useEffect(() => {

@@ -1,5 +1,14 @@
 import {
   ALargeSmall,
+  Backpack,
+  Calculator,
+  DoorOpen,
+  HardHat,
+  Laptop,
+  Lightbulb,
+  Microscope,
+  Palette,
+
   Angry,
   Ban,
   Banknote,
@@ -54,6 +63,15 @@ import {
 /** Íconos que usan los datos (catálogo, teoría, juegos) por nombre. */
 const ICONOS = {
   ALargeSmall,
+  Backpack,
+  Calculator,
+  DoorOpen,
+  HardHat,
+  Laptop,
+  Lightbulb,
+  Microscope,
+  Palette,
+
   Angry,
   Ban,
   Banknote,

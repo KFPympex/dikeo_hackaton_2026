@@ -12,6 +12,7 @@
 // Entrada:  { accion, edad, preguntas? , mensaje?, historial?, tema? }
 // Salida:   { preguntas } | { correcta, retro } | { respuesta, crisis }
 import { corsHeaders, errorResponse, json } from '../_shared/cors.ts'
+import { createClient } from 'npm:@supabase/supabase-js@2'
 import { chatJSON, MODELS, type ChatMessage } from '../_shared/groq.ts'
 
 type Pregunta = { pregunta: string; opciones: string[]; correcta: number; explicacion: string }
@@ -29,6 +30,17 @@ function estiloPorEdad(edad: number) {
 }
 
 const texto = (v: unknown, max: number) => String(v ?? '').trim().slice(0, max)
+
+/** ¿Quien llama tiene sesión de una cuenta registrada? (la llave pública sola no cuenta) */
+async function tieneCuenta(req: Request): Promise<boolean> {
+  const token = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '')
+  const url = Deno.env.get('SUPABASE_URL')
+  const llave = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
+  if (!token || token.split('.').length !== 3 || !url || !llave) return false
+  const admin = createClient(url, llave, { auth: { persistSession: false, autoRefreshToken: false } })
+  const { data, error } = await admin.auth.getUser(token)
+  return !error && Boolean(data?.user)
+}
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders })
@@ -117,6 +129,8 @@ Responde SOLO un JSON: {"correcta": true|false, "retro": "..."}`,
     // 2) Responder una duda
     // ------------------------------------------------------------------
     if (cuerpo?.accion === 'duda') {
+      // El chat es solo para cuentas registradas
+      if (!(await tieneCuenta(req))) return errorResponse('Crea tu cuenta o inicia sesión para hablar con DIKEO', 401)
       const mensaje = texto(cuerpo.mensaje, 500)
       if (!mensaje) return errorResponse('Escribe tu duda')
       const historial: ChatMessage[] = (Array.isArray(cuerpo.historial) ? cuerpo.historial : [])
