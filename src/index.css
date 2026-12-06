@@ -263,3 +263,29 @@ h3,
   25% { translate: -4px 0; }
   75% { translate: 4px 0; }
 }
+
+/* Mapa 2D: nubes que pasan, línea que avanza por el camino y DIKEO que rebota */
+@keyframes nube-2d {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 24px 4px; }
+}
+.nube-2d {
+  animation: nube-2d 14s ease-in-out infinite;
+  filter: drop-shadow(0 6px 8px rgb(29 43 94 / 0.08));
+}
+@keyframes camino-2d-avanza {
+  to { stroke-dashoffset: -4; }
+}
+.camino-2d-avanza {
+  animation: camino-2d-avanza 1.4s linear infinite;
+}
+@keyframes dikeo-2d {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -5px; }
+}
+.dikeo-2d {
+  animation: dikeo-2d 1.8s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nube-2d, .camino-2d-avanza, .dikeo-2d { animation: none; }
+}
