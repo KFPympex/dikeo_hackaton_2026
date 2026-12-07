@@ -5,6 +5,7 @@
  *   import { Button, Card, Badge, PageHeader, Mascota, ACCENTS } from '@/components/ui'
  */
 import { LoaderCircle } from 'lucide-react'
+import Dikeo from '../Dikeo'
 
 export const cx = (...classes) => classes.filter(Boolean).join(' ')
 
@@ -112,9 +113,14 @@ const POSES = {
   duerme: '/img/dikeo-duerme.webp',
 }
 
-/** DIKEO ilustrado. Poses: principal · saluda · curioso · duerme */
-export function Mascota({ pose = 'principal', className, alt = '' }) {
-  return <img src={POSES[pose] ?? POSES.principal} alt={alt} className={cx('pointer-events-none select-none', className)} draggable="false" />
+/**
+ * DIKEO. Poses: principal · saluda · curioso · duerme.
+ * Se dibuja en SVG (nítido y animado); `imagen` usa las ilustraciones recortadas como respaldo.
+ */
+export function Mascota({ pose = 'principal', className, alt = '', imagen = false, animado = true }) {
+  const clases = cx('pointer-events-none select-none', className)
+  if (imagen) return <img src={POSES[pose] ?? POSES.principal} alt={alt} className={clases} draggable="false" />
+  return <Dikeo pose={POSES[pose] ? pose : 'principal'} alt={alt} className={clases} animado={animado} />
 }
 
 /** Logo de DIKEO (letras y lupa con estrella). `light` usa letras blancas para fondos oscuros. */

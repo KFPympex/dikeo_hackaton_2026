@@ -3,13 +3,14 @@ import { cx } from '@/components/ui'
 
 // Ojos: centro en reposo dentro del dibujo (viewBox 300×300) y cuánto pueden moverse
 const OJOS = [
-  { cx: 124, cy: 152, rx: 17, ry: 21, max: 10 },
-  { cx: 200, cy: 126, rx: 15, ry: 19, max: 9 },
+  { cx: 117, cy: 157, rx: 19, ry: 23, max: 10 },
+  { cx: 195, cy: 125, rx: 16.5, ry: 20.5, max: 9 },
 ]
-const ANTENA = { x: 106, y: 50 }
+const ANTENA = { x: 101, y: 55 }
 const CUERPO =
-  'M42 172 C42 96 94 42 160 42 C226 42 258 96 258 176 L258 268 Q258 290 236 290 L202 290 Q186 290 184 276 Q182 262 167 262 Q152 262 150 276 Q148 290 132 290 L64 290 Q42 290 42 268 Z'
-const VISOR = 'M82 130 C80 92 114 70 160 70 C206 70 238 92 238 126 C238 158 214 172 176 180 C132 190 84 172 82 130 Z'
+  'M74 292 C54 292 42 280 40 258 C36 226 34 194 36 160 C40 92 88 40 148 40 C210 40 254 90 256 156 C258 196 256 234 250 262 C246 282 234 292 216 292 C198 292 186 290 181 279 C176 268 168 262 158 262 C148 262 141 268 136 279 C131 290 118 292 100 292 Z'
+// Mismas formas que el DIKEO de toda la app (src/components/Dikeo.jsx)
+const VISOR = 'M80 142 C78 100 108 78 152 77 C198 76 230 94 231 126 C232 154 220 170 202 180 C186 189 168 193 148 193 C122 193 98 187 87 172 C82 164 80 154 80 142 Z'
 const FRASES_TOQUE = ['¡Je! Me haces cosquillas.', '¡Vamos a jugar!', 'Tus datos están seguros conmigo.', '¡Lista la mochila!']
 
 /**
@@ -197,48 +198,97 @@ export default function DikeoInteractivo({ mensaje, reaccion, className }) {
       >
         <svg ref={dibujo} viewBox="0 0 300 300" className="block h-auto w-full overflow-visible" role="img" aria-hidden>
           <defs>
-            {/* Cuerpo: azul rey con volumen (luz arriba a la izquierda, sombra abajo a la derecha) */}
-            <radialGradient id="dk-cuerpo" cx=".32" cy=".22" r="1">
-              <stop offset="0" stopColor="#5a80d6" />
-              <stop offset=".45" stopColor="#3d61b9" />
-              <stop offset="1" stopColor="#2a4690" />
+            {/* Mismo acabado de plastilina que el DIKEO de toda la app (src/components/Dikeo.jsx) */}
+            <radialGradient id="dk-cuerpo" cx=".32" cy=".24" r=".92">
+              <stop offset="0" stopColor="#6283d8" />
+              <stop offset=".5" stopColor="#4162ba" />
+              <stop offset="1" stopColor="#2b4694" />
             </radialGradient>
-            <linearGradient id="dk-sombra" x1=".2" y1=".1" x2=".9" y2="1">
-              <stop offset=".45" stopColor="#14204a" stopOpacity="0" />
-              <stop offset="1" stopColor="#14204a" stopOpacity=".38" />
+            <linearGradient id="dk-base" x1="0" y1="0" x2="0" y2="1">
+              <stop offset=".72" stopColor="#0e1b52" stopOpacity="0" />
+              <stop offset="1" stopColor="#0e1b52" stopOpacity=".28" />
             </linearGradient>
             <radialGradient id="dk-brillo" cx=".5" cy=".5" r=".5">
-              <stop offset="0" stopColor="#ffffff" stopOpacity=".5" />
+              <stop offset="0" stopColor="#ffffff" stopOpacity=".42" />
               <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
             </radialGradient>
-            <radialGradient id="dk-brazo" cx=".35" cy=".28" r=".85">
-              <stop offset="0" stopColor="#6188db" />
-              <stop offset=".6" stopColor="#4166bd" />
-              <stop offset="1" stopColor="#2f4f9f" />
+            <radialGradient id="dk-brazo" cx=".36" cy=".3" r=".8">
+              <stop offset="0" stopColor="#6a8ade" />
+              <stop offset=".55" stopColor="#4566bd" />
+              <stop offset="1" stopColor="#2f4c9a" />
             </radialGradient>
-            <linearGradient id="dk-visor" x1=".1" y1="0" x2=".3" y2="1">
-              <stop offset="0" stopColor="#fbfcfe" />
-              <stop offset=".65" stopColor="#edf0f6" />
-              <stop offset="1" stopColor="#d5dbe7" />
+            <linearGradient id="dk-visor" x1="0" y1="0" x2=".15" y2="1">
+              <stop offset="0" stopColor="#e9edf5" />
+              <stop offset=".35" stopColor="#f7f8fb" />
+              <stop offset=".8" stopColor="#eef1f7" />
+              <stop offset="1" stopColor="#e2e7f0" />
             </linearGradient>
-            <radialGradient id="dk-ojo" cx=".38" cy=".3" r=".75">
-              <stop offset="0" stopColor="#3a2e29" />
-              <stop offset="1" stopColor="#0c0908" />
+            <radialGradient id="dk-ojo" cx=".4" cy=".3" r=".8">
+              <stop offset="0" stopColor="#2f2622" />
+              <stop offset="1" stopColor="#090605" />
             </radialGradient>
-            <radialGradient id="dk-naranja" cx=".32" cy=".28" r=".85">
-              <stop offset="0" stopColor="#f39a58" />
-              <stop offset=".55" stopColor="#d9732f" />
-              <stop offset="1" stopColor="#b5541f" />
-            </radialGradient>
-            <linearGradient id="dk-mochila" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stopColor="#e8834a" />
-              <stop offset="1" stopColor="#b9561f" />
+            <linearGradient id="dk-naranja" x1=".1" y1="0" x2=".7" y2="1">
+              <stop offset="0" stopColor="#f0965a" />
+              <stop offset=".55" stopColor="#d76f2e" />
+              <stop offset="1" stopColor="#b5541c" />
             </linearGradient>
+            <radialGradient id="dk-bolita" cx=".34" cy=".3" r=".78">
+              <stop offset="0" stopColor="#f7a56c" />
+              <stop offset=".55" stopColor="#d9702f" />
+              <stop offset="1" stopColor="#ad4f1a" />
+            </radialGradient>
+            <linearGradient id="dk-palito" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stopColor="#e2834a" />
+              <stop offset="1" stopColor="#b2531c" />
+            </linearGradient>
+            <linearGradient id="dk-mochila" x1="0" y1="0" x2="1" y2=".6">
+              <stop offset="0" stopColor="#ec8a4d" />
+              <stop offset=".6" stopColor="#d06a2b" />
+              <stop offset="1" stopColor="#a94e19" />
+            </linearGradient>
+            {[
+              ['dk-volumen', 9, 9, 11, 0.5, 0.28],
+              ['dk-volumen-chico', 4, 6, 7, 0.5, 0.22],
+            ].map(([id, blur, dx, dy, sombra, luz]) => (
+              <filter key={id} id={id} x="-25%" y="-25%" width="150%" height="150%">
+                <feComponentTransfer in="SourceAlpha" result="inv">
+                  <feFuncA type="table" tableValues="1 0" />
+                </feComponentTransfer>
+                <feGaussianBlur in="inv" stdDeviation={blur} result="invB" />
+                <feOffset in="invB" dx={-dx} dy={-dy} result="desfOsc" />
+                <feFlood floodColor="#0e1b52" floodOpacity={sombra} />
+                <feComposite in2="desfOsc" operator="in" />
+                <feComposite in2="SourceAlpha" operator="in" result="sombra" />
+                <feOffset in="invB" dx={dx} dy={dy} result="desfClaro" />
+                <feFlood floodColor="#ffffff" floodOpacity={luz} />
+                <feComposite in2="desfClaro" operator="in" />
+                <feComposite in2="SourceAlpha" operator="in" result="luz" />
+                <feMerge>
+                  <feMergeNode in="SourceGraphic" />
+                  <feMergeNode in="sombra" />
+                  <feMergeNode in="luz" />
+                </feMerge>
+              </filter>
+            ))}
+            <filter id="dk-hundido" x="-10%" y="-10%" width="120%" height="120%">
+              <feComponentTransfer in="SourceAlpha" result="inv">
+                <feFuncA type="table" tableValues="1 0" />
+              </feComponentTransfer>
+              <feGaussianBlur in="inv" stdDeviation="5" result="invB" />
+              <feOffset in="invB" dx="3" dy="7" result="desf" />
+              <feFlood floodColor="#2a3d7a" floodOpacity=".4" />
+              <feComposite in2="desf" operator="in" />
+              <feComposite in2="SourceAlpha" operator="in" result="sombra" />
+              <feMerge>
+                <feMergeNode in="SourceGraphic" />
+                <feMergeNode in="sombra" />
+              </feMerge>
+            </filter>
             <filter id="dk-desenfoque" x="-50%" y="-50%" width="200%" height="200%">
-              <feGaussianBlur stdDeviation="5" />
+              <feGaussianBlur stdDeviation="6" />
             </filter>
             <filter id="dk-desenfoque-suave" x="-50%" y="-50%" width="200%" height="200%">
-              <feGaussianBlur stdDeviation="2.4" />
+              <feGaussianBlur stdDeviation="3" />
             </filter>
             <clipPath id="dk-recorte-cuerpo">
               <path d={CUERPO} />
@@ -249,56 +299,61 @@ export default function DikeoInteractivo({ mensaje, reaccion, className }) {
           </defs>
 
           {/* Sombra en el piso */}
-          <ellipse cx="152" cy="293" rx="104" ry="8" fill="#1d2b5e" opacity=".22" filter="url(#dk-desenfoque-suave)" />
+          <ellipse cx="148" cy="294" rx="112" ry="7" fill="#1d2b5e" opacity=".2" filter="url(#dk-desenfoque-suave)" />
+          <ellipse cx="88" cy="292" rx="40" ry="4" fill="#0e1b52" opacity=".28" filter="url(#dk-desenfoque-suave)" />
+          <ellipse cx="216" cy="292" rx="34" ry="4" fill="#0e1b52" opacity=".28" filter="url(#dk-desenfoque-suave)" />
 
           <g className="dikeo-respira" style={{ transformOrigin: '150px 290px' }}>
-            {/* Mochila */}
-            <rect x="18" y="148" width="42" height="102" rx="17" fill="url(#dk-mochila)" />
-            <rect x="24" y="158" width="11" height="74" rx="5.5" fill="#ffffff" opacity=".18" />
-            <rect x="22" y="196" width="34" height="22" rx="8" fill="#c4612a" />
-            <rect x="34" y="201" width="10" height="7" rx="2" fill="#f5b787" />
+            {/* Mochila: costado visible con tapa y bolsillo */}
+            <rect x="8" y="146" width="46" height="112" rx="20" fill="url(#dk-mochila)" filter="url(#dk-volumen-chico)" />
+            <path d="M12 178 Q30 172 52 176" fill="none" stroke="#9c4716" strokeOpacity=".45" strokeWidth="2.5" strokeLinecap="round" />
+            <rect x="14" y="200" width="28" height="40" rx="11" fill="#c25f24" opacity=".85" />
+            <rect x="17" y="203" width="9" height="30" rx="4.5" fill="#ffffff" opacity=".15" />
 
             {/* Antena (se inclina hacia el cursor) */}
-            <g ref={antena} className="dikeo-antena" style={{ transformOrigin: '106px 50px' }}>
-              <path d="M106 52 L97 31" stroke="#b9561f" strokeWidth="9" strokeLinecap="round" />
-              <path d="M105 50 L97 33" stroke="#e08548" strokeWidth="4" strokeLinecap="round" />
+            <g ref={antena} className="dikeo-antena" style={{ transformOrigin: '101px 55px' }}>
+              <path d="M101 55 L92 36" stroke="url(#dk-palito)" strokeWidth="9" strokeLinecap="round" />
               <g className="dikeo-bolita">
-                <circle cx="93" cy="22" r="21" fill="url(#dk-naranja)" />
-                <ellipse cx="85" cy="14" rx="8" ry="5" fill="#ffffff" opacity=".45" transform="rotate(-30 85 14)" />
-                <circle cx="101" cy="31" r="3" fill="#ffffff" opacity=".18" />
+                <circle cx="88" cy="22" r="20" fill="url(#dk-bolita)" filter="url(#dk-volumen-chico)" />
+                <ellipse cx="81" cy="14" rx="7" ry="4.5" fill="#ffffff" opacity=".4" transform="rotate(-30 81 14)" filter="url(#dk-desenfoque-suave)" />
               </g>
             </g>
 
-            {/* Cuerpo de gomita con patitas, con volumen */}
-            <path d={CUERPO} fill="url(#dk-cuerpo)" />
+            {/* Cuerpo de plastilina con patitas */}
+            <path d={CUERPO} fill="url(#dk-cuerpo)" filter="url(#dk-volumen)" />
             <g clipPath="url(#dk-recorte-cuerpo)">
-              <path d={CUERPO} fill="url(#dk-sombra)" />
-              <ellipse cx="108" cy="92" rx="54" ry="34" fill="url(#dk-brillo)" opacity=".65" />
-              <ellipse cx="250" cy="178" rx="9" ry="62" fill="#ffffff" opacity=".1" filter="url(#dk-desenfoque-suave)" />
-              {/* Sombra bajo el visor y entre las patitas */}
-              <ellipse cx="166" cy="196" rx="84" ry="14" fill="#14204a" opacity=".22" filter="url(#dk-desenfoque)" />
-              <ellipse cx="167" cy="270" rx="22" ry="12" fill="#14204a" opacity=".35" filter="url(#dk-desenfoque)" />
+              <path d={CUERPO} fill="url(#dk-base)" />
+              <ellipse cx="106" cy="84" rx="62" ry="38" fill="url(#dk-brillo)" transform="rotate(-18 106 84)" />
+              {/* Oclusión bajo el visor, entre las patitas y en el costado */}
+              <ellipse cx="154" cy="206" rx="74" ry="10" fill="#0e1b52" opacity=".32" filter="url(#dk-desenfoque)" />
+              <ellipse cx="158" cy="270" rx="18" ry="14" fill="#0e1b52" opacity=".45" filter="url(#dk-desenfoque)" />
+              <ellipse cx="252" cy="200" rx="16" ry="90" fill="#0e1b52" opacity=".25" filter="url(#dk-desenfoque)" />
             </g>
 
-            {/* Correas de la mochila */}
-            <path d="M54 164 Q86 154 106 194" fill="none" stroke="#b9561f" strokeWidth="9" strokeLinecap="round" />
-            <path d="M54 163 Q86 153 105 191" fill="none" stroke="#e5803f" strokeWidth="5" strokeLinecap="round" />
-            <path d="M54 238 Q74 247 94 237" fill="none" stroke="#b9561f" strokeWidth="8" strokeLinecap="round" />
+            {/* Correas tubulares */}
+            <path d="M38 175 C60 165 80 172 93 193" fill="none" stroke="#0e1b52" strokeOpacity=".32" strokeWidth="12" strokeLinecap="round" transform="translate(2 5)" filter="url(#dk-desenfoque-suave)" />
+            <path d="M38 175 C60 165 80 172 93 193" fill="none" stroke="#a94e19" strokeWidth="12" strokeLinecap="round" />
+            <path d="M38 174 C60 164 80 171 92 192" fill="none" stroke="#d87332" strokeWidth="8" strokeLinecap="round" />
+            <path d="M40 172 C60 162 79 169 90 187" fill="none" stroke="#f3a06a" strokeWidth="2.5" strokeLinecap="round" opacity=".8" />
+            <path d="M42 236 Q57 244 72 238" fill="none" stroke="#a94e19" strokeWidth="11" strokeLinecap="round" />
+            <path d="M42 235 Q57 243 72 237" fill="none" stroke="#d87332" strokeWidth="7" strokeLinecap="round" />
 
-            {/* Visor con profundidad */}
-            <path d={VISOR} fill="url(#dk-visor)" />
+            {/* Visor hundido en la cara */}
+            <path d={VISOR} fill="none" stroke="#7d9be3" strokeOpacity=".55" strokeWidth="5" transform="translate(1 3)" filter="url(#dk-desenfoque-suave)" />
+            <path d={VISOR} fill="none" stroke="#1b2f72" strokeOpacity=".45" strokeWidth="4" transform="translate(-1 -2)" filter="url(#dk-desenfoque-suave)" />
+            <path d={VISOR} fill="url(#dk-visor)" filter="url(#dk-hundido)" />
             <g clipPath="url(#dk-recorte-visor)">
-              <path d={VISOR} fill="none" stroke="#3a4a7a" strokeOpacity=".22" strokeWidth="12" filter="url(#dk-desenfoque-suave)" transform="translate(0 3)" />
-              <ellipse cx="128" cy="88" rx="34" ry="9" fill="#ffffff" opacity=".9" transform="rotate(-12 128 88)" filter="url(#dk-desenfoque-suave)" />
+              <ellipse cx="200" cy="168" rx="46" ry="16" fill="#ffffff" opacity=".55" filter="url(#dk-desenfoque-suave)" transform="rotate(-24 200 168)" />
             </g>
 
             {/* Mejillas */}
-            <ellipse className="dikeo-mejilla" cx="104" cy="176" rx="12" ry="6.5" fill="#ff8f86" filter="url(#dk-desenfoque-suave)" />
-            <ellipse className="dikeo-mejilla" cx="222" cy="152" rx="11" ry="6.5" fill="#ff8f86" filter="url(#dk-desenfoque-suave)" />
+            <ellipse className="dikeo-mejilla" cx="100" cy="180" rx="12" ry="6.5" fill="#ff8a80" filter="url(#dk-desenfoque-suave)" />
+            <ellipse className="dikeo-mejilla" cx="218" cy="152" rx="10" ry="6" fill="#ff8a80" filter="url(#dk-desenfoque-suave)" />
 
             {/* Piquito */}
-            <path d="M150 192 L194 180 L173 222 Z" fill="url(#dk-naranja)" stroke="#b5541f" strokeWidth="2.5" strokeLinejoin="round" />
-            <path d="M158 193 L182 187 L171 206 Z" fill="#ffffff" opacity=".18" />
+            <path d="M146 193 L188 180 L168 212 Z" fill="#0e1b52" opacity=".3" transform="translate(2 6)" filter="url(#dk-desenfoque-suave)" />
+            <path d="M146 193 L188 180 L168 212 Z" fill="url(#dk-naranja)" stroke="url(#dk-naranja)" strokeWidth="7" strokeLinejoin="round" filter="url(#dk-volumen-chico)" />
+            <ellipse cx="160" cy="191" rx="10" ry="3.5" fill="#ffffff" opacity=".35" transform="rotate(-16 160 191)" filter="url(#dk-desenfoque-suave)" />
 
             {/* Ojos: el grupo de fuera mira; adentro cambian con la expresión */}
             {OJOS.map((o, i) => (
@@ -306,28 +361,27 @@ export default function DikeoInteractivo({ mensaje, reaccion, className }) {
                 <g className={cx('dikeo-parpado', parpadeo && 'cerrado')} style={{ transformOrigin: `${o.cx}px ${o.cy}px` }}>
                   <g className="dikeo-ojo-abierto">
                     <ellipse cx={o.cx} cy={o.cy} rx={o.rx} ry={o.ry} fill="url(#dk-ojo)" />
-                    <ellipse cx={o.cx - 5} cy={o.cy - 8} rx="5" ry="3.8" fill="#ffffff" transform={`rotate(-25 ${o.cx - 5} ${o.cy - 8})`} />
-                    <circle cx={o.cx + 5} cy={o.cy + 8} r="2" fill="#ffffff" opacity=".55" />
+                    <ellipse cx={o.cx - o.rx * 0.05} cy={o.cy + o.ry * 0.66} rx={o.rx * 0.45} ry={o.ry * 0.1} fill="#8b9ad0" opacity=".2" />
+                    <circle cx={o.cx + o.rx * 0.36} cy={o.cy - o.ry * 0.5} r={o.rx * 0.27} fill="#ffffff" />
+                    <circle cx={o.cx - o.rx * 0.38} cy={o.cy + o.ry * 0.22} r={o.rx * 0.09} fill="#ffffff" opacity=".6" />
                   </g>
                 </g>
                 {/* Ojitos felices "^ ^" */}
-                <path className="dikeo-ojo-feliz" d={`M${o.cx - o.rx} ${o.cy + 5} Q${o.cx} ${o.cy - o.ry} ${o.cx + o.rx} ${o.cy + 5}`} fill="none" stroke="#15110f" strokeWidth="5.5" strokeLinecap="round" />
+                <path className="dikeo-ojo-feliz" d={`M${o.cx - o.rx + 1} ${o.cy + 4} Q${o.cx} ${o.cy - o.ry - 2} ${o.cx + o.rx - 1} ${o.cy + 4}`} fill="none" stroke="#120e0c" strokeWidth="6.5" strokeLinecap="round" />
               </g>
             ))}
 
             {/* Gotita de nervios */}
             <path className="dikeo-gota" d="M246 92 C246 92 238 104 238 110 C238 115 242 118 246 118 C250 118 254 115 254 110 C254 104 246 92 246 92 Z" fill="#9fd8ff" stroke="#5aa9e6" strokeWidth="1.5" />
 
-            {/* Bracitos con su sombrita sobre el cuerpo */}
+            {/* Bracitos de plastilina con su sombra sobre el cuerpo */}
             <g className="dikeo-brazo izq" style={{ transformOrigin: '103px 215px' }}>
-              <ellipse cx="107" cy="222" rx="32" ry="22" transform="rotate(-20 107 222)" fill="#14204a" opacity=".25" filter="url(#dk-desenfoque-suave)" />
-              <ellipse cx="103" cy="215" rx="32" ry="23" transform="rotate(-20 103 215)" fill="url(#dk-brazo)" />
-              <ellipse cx="93" cy="205" rx="13" ry="6.5" fill="#ffffff" opacity=".25" transform="rotate(-30 93 205)" />
+              <ellipse cx="107" cy="224" rx="34" ry="24" transform="rotate(-20 107 224)" fill="#0e1b52" opacity=".38" filter="url(#dk-desenfoque-suave)" />
+              <ellipse cx="103" cy="215" rx="34" ry="24" transform="rotate(-20 103 215)" fill="url(#dk-brazo)" filter="url(#dk-volumen-chico)" />
             </g>
             <g className="dikeo-brazo der" style={{ transformOrigin: '221px 213px' }}>
-              <ellipse cx="225" cy="220" rx="25" ry="28" transform="rotate(10 225 220)" fill="#14204a" opacity=".25" filter="url(#dk-desenfoque-suave)" />
-              <ellipse cx="221" cy="213" rx="25" ry="29" transform="rotate(10 221 213)" fill="url(#dk-brazo)" />
-              <ellipse cx="213" cy="199" rx="9.5" ry="7" fill="#ffffff" opacity=".25" />
+              <ellipse cx="225" cy="222" rx="25" ry="31" transform="rotate(10 225 222)" fill="#0e1b52" opacity=".38" filter="url(#dk-desenfoque-suave)" />
+              <ellipse cx="221" cy="213" rx="25" ry="31" transform="rotate(10 221 213)" fill="url(#dk-brazo)" filter="url(#dk-volumen-chico)" />
             </g>
           </g>
 
