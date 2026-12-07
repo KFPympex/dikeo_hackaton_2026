@@ -6,10 +6,10 @@
  */
 // oxlint-disable-next-line react/only-export-components
 export const COLORES_DIKEO = {
-  cuerpo: '#354f98',
-  mochila: '#ce6d33',
-  acento: '#ce6d33',
-  cara: '#ebeef1',
+  cuerpo: '#3a5cb4', // azul rey de la ilustración oficial
+  mochila: '#cf6b31',
+  acento: '#d06a2c',
+  cara: '#eef1f6',
 }
 
 /** DIKEO en 2D (SVG). Lo usan la vista accesible, la carga y los mensajes. */
