@@ -384,3 +384,37 @@ h3,
 @media (prefers-reduced-motion: reduce) {
   .dikeo-login *, .dikeo-escenario { animation: none !important; transition: none !important; }
 }
+
+/* ---------- DIKEO dibujado (componente Dikeo, poses en toda la app) ---------- */
+.dk-vivo .dk-respira { animation: dk-respira 3.4s ease-in-out infinite; transform-origin: 150px 290px; }
+.dk-vivo .dk-respira-lenta { animation: dk-respira 5s ease-in-out infinite; transform-origin: 160px 272px; }
+@keyframes dk-respira {
+  0%, 100% { transform: scale(1, 1); }
+  50% { transform: scale(1.014, 0.986); }
+}
+.dk-vivo .dk-ojo { animation: dk-parpadeo 4.6s infinite; transform-box: fill-box; transform-origin: center; }
+.dk-vivo .dk-ojo + .dk-ojo { animation-delay: 0.04s; }
+@keyframes dk-parpadeo {
+  0%, 93%, 100% { transform: scaleY(1); }
+  96% { transform: scaleY(0.08); }
+}
+.dk-vivo .dk-bolita { animation: dikeo-bolita 2.4s ease-in-out infinite; }
+.dk-vivo .dk-saludo { animation: dk-saludo 1.6s ease-in-out infinite; }
+@keyframes dk-saludo {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-14deg); }
+  50% { transform: rotate(4deg); }
+  75% { transform: rotate(-10deg); }
+}
+.dk-zeta { opacity: 0; }
+.dk-vivo .dk-zeta { animation: dk-zeta 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.dk:not(.dk-vivo) .dk-zeta { opacity: 0.85; }
+@keyframes dk-zeta {
+  0% { opacity: 0; transform: translate(0, 6px) scale(0.7); }
+  30%, 70% { opacity: 0.9; }
+  100% { opacity: 0; transform: translate(6px, -10px) scale(1.1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dk * { animation: none !important; }
+  .dk .dk-zeta { opacity: 0.85; }
+}
