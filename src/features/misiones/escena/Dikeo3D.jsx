@@ -292,19 +292,19 @@ export default function Dikeo3D({ uInicial, uObjetivo, explorando, mensaje, onLl
           </mesh>
         ))}
         {/* Cara (visor gris-blanco) */}
-        <mesh position={[0, 0.98, 0.41]} scale={[0.54, 0.4, 0.29]}>
+        <mesh position={[0.02, 1.0, 0.41]} scale={[0.58, 0.44, 0.31]} rotation-z={0.06}>
           <sphereGeometry args={[1, 32, 20]} />
           <meshStandardMaterial color={c.cara} roughness={0.25} />
         </mesh>
-        <group ref={ojos} position={[0, 1.01, 0.665]}>
-          {[-0.18, 0.18].map((x) => (
-            <group key={x} position={[x, 0, 0]}>
+        <group ref={ojos} position={[0.02, 1.06, 0.69]}>
+          {[-0.2, 0.2].map((x) => (
+            <group key={x} position={[x, x > 0 ? 0.04 : -0.02, 0]}>
               <mesh scale={[0.85, 1.25, 0.6]}>
-                <sphereGeometry args={[0.1, 16, 12]} />
+                <sphereGeometry args={[0.13, 18, 14]} />
                 <meshStandardMaterial color="#141414" roughness={0.15} />
               </mesh>
-              <mesh position={[0.03, 0.045, 0.05]}>
-                <sphereGeometry args={[0.025, 8, 6]} />
+              <mesh position={[-0.035, 0.06, 0.06]}>
+                <sphereGeometry args={[0.03, 10, 8]} />
                 <meshBasicMaterial color="#ffffff" />
               </mesh>
             </group>
@@ -318,16 +318,17 @@ export default function Dikeo3D({ uInicial, uObjetivo, explorando, mensaje, onLl
           </mesh>
         ))}
         {/* Pico naranja */}
-        <mesh position={[0, 0.66, 0.64]} rotation-x={Math.PI / 2 + 0.3} scale={[1.1, 1, 0.55]}>
+        <mesh position={[0.08, 0.6, 0.64]} rotation-x={Math.PI / 2 + 0.3} scale={[1.15, 1, 0.55]}>
           <coneGeometry args={[0.13, 0.24, 3]} />
           <meshStandardMaterial color={c.acento} roughness={0.4} />
         </mesh>
         {/* Brazos */}
         <group ref={brazos}>
           {[-1, 1].map((l) => (
-            <group key={l} position={[l * 0.64, 0.74, 0.05]}>
-              <mesh position={[l * 0.06, -0.14, 0]} rotation-z={l * 0.35}>
-                <capsuleGeometry args={[0.12, 0.22, 6, 12]} />
+            // Bracitos redondos al frente, como en la ilustración
+            <group key={l} position={[l * 0.56, 0.7, 0.3]}>
+              <mesh position={[l * 0.02, -0.1, 0]} rotation-z={l * 0.6}>
+                <capsuleGeometry args={[0.15, 0.12, 6, 14]} />
                 <meshStandardMaterial color={c.cuerpo} roughness={0.45} />
               </mesh>
             </group>

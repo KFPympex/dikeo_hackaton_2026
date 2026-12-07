@@ -1,5 +1,5 @@
 import { ArrowLeft, ArrowRight, Check, Eye, EyeOff, KeyRound, LogIn, ShieldCheck, UserRound, UserRoundPlus, Users } from 'lucide-react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import { toast } from 'sonner'
 import { Button, Card, cx, Field, inputClass, Logo, Mascota, Spinner } from '@/components/ui'
@@ -7,6 +7,7 @@ import { BotonesEdad } from '@/components/SelectorEdad'
 import { useAuth } from '@/context/AuthProvider'
 import { correoDeAcceso, fuerzaPassword } from '@/lib/cuentas'
 import { supabase } from '@/lib/supabase'
+import DikeoInteractivo from './DikeoInteractivo'
 
 const PASOS = [
   { titulo: 'Sobre ti', icono: UserRound },
@@ -24,9 +25,12 @@ const traducir = (m) => MENSAJES[m] ?? m
 /** Campo de contraseña con botón para verla. */
 function CampoPassword({ value, onChange, autoComplete, invalido }) {
   const [ver, setVer] = useState(false)
+  const campo = useRef(null)
   return (
     <span className="relative block">
       <input
+        ref={campo}
+        data-look="password"
         type={ver ? 'text' : 'password'}
         required
         minLength={8}
@@ -37,7 +41,12 @@ function CampoPassword({ value, onChange, autoComplete, invalido }) {
       />
       <button
         type="button"
-        onClick={() => setVer((v) => !v)}
+        // No le quita el foco al campo: así DIKEO sigue tapándose (o espiando) los ojos
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={() => {
+          setVer((v) => !v)
+          campo.current?.focus()
+        }}
         className="absolute inset-y-0 right-2 grid w-9 place-items-center text-slate-400 hover:text-navy"
         aria-label={ver ? 'Ocultar contraseña' : 'Ver contraseña'}
       >
@@ -68,6 +77,7 @@ export default function LoginPage() {
   const [acepto, setAcepto] = useState(false)
   const [cargando, setCargando] = useState(false)
   const [enviado, setEnviado] = useState(false)
+  const [reaccion, setReaccion] = useState(null) // DIKEO salta de gusto o se preocupa
 
   // Ya con sesión: se espera a saber el rol. Admin → panel; si venía de otra página, regresa ahí.
   if (user) {
@@ -75,6 +85,32 @@ export default function LoginPage() {
     const desde = location.state?.desde
     return <Navigate to={desde ?? (esAdmin ? '/admin' : '/')} replace />
   }
+
+  const fallo = (texto) => {
+    toast.error(texto)
+    setReaccion({ tipo: 'error', id: Date.now() })
+  }
+  const festeja = () => setReaccion({ tipo: 'feliz', id: Date.now() })
+
+  // Lo que dice DIKEO en cada momento
+  const mensajeDikeo =
+    modo === 'recuperar'
+      ? enviado
+        ? '¡Listo! Revisa tu correo.'
+        : 'Te ayudo a recuperar tu cuenta.'
+      : modo === 'entrar'
+        ? '¡Hola! Soy DIKEO. ¿Entramos?'
+        : enviado
+          ? '¡Revisa tu correo para confirmar!'
+          : paso === 0
+            ? alias.trim()
+              ? `¡Mucho gusto, ${alias.trim().slice(0, 16)}!`
+              : edad
+                ? `¡${edad} años! Ahora inventa un apodo.`
+                : '¿Cuántos años tienes?'
+            : paso === 1
+              ? 'Tu correo y una contraseña secreta.'
+              : 'Pídele a una persona adulta que lea esto.'
 
   const fuerza = fuerzaPassword(password)
   const correoValido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(acceso.trim())
@@ -90,14 +126,15 @@ export default function LoginPage() {
 
   function siguiente() {
     if (paso === 0) {
-      if (!edad) return toast.error('Elige tu edad para que DIKEO te hable con las palabras correctas.')
-      if (!alias.trim()) return toast.error('Escribe un apodo. Puede ser inventado.')
+      if (!edad) return fallo('Elige tu edad para que DIKEO te hable con las palabras correctas.')
+      if (!alias.trim()) return fallo('Escribe un apodo. Puede ser inventado.')
     }
     if (paso === 1) {
-      if (!correoValido) return toast.error('Escribe un correo válido.')
-      if (password.length < 8) return toast.error('La contraseña necesita al menos 8 caracteres.')
-      if (!coinciden) return toast.error('Las contraseñas no coinciden.')
+      if (!correoValido) return fallo('Escribe un correo válido.')
+      if (password.length < 8) return fallo('La contraseña necesita al menos 8 caracteres.')
+      if (!coinciden) return fallo('Las contraseñas no coinciden.')
     }
+    festeja()
     setPaso((p) => p + 1)
   }
 
@@ -106,13 +143,14 @@ export default function LoginPage() {
     setCargando(true)
     const { error } = await supabase.auth.signInWithPassword({ email: correoDeAcceso(acceso), password })
     setCargando(false)
-    if (error) toast.error(traducir(error.message))
+    if (error) fallo(traducir(error.message))
+    else festeja()
   }
 
   async function registrar(e) {
     e.preventDefault()
     if (paso < PASOS.length - 1) return siguiente()
-    if (!acepto) return toast.error('Pide a una persona adulta que lea el aviso y marque la casilla.')
+    if (!acepto) return fallo('Pide a una persona adulta que lea el aviso y marque la casilla.')
     setCargando(true)
     const { data, error } = await supabase.auth.signUp({
       email: acceso.trim().toLowerCase(),
@@ -125,7 +163,8 @@ export default function LoginPage() {
       },
     })
     setCargando(false)
-    if (error) return toast.error(traducir(error.message))
+    if (error) return fallo(traducir(error.message))
+    festeja()
     setEdad(edad) // también queda guardada en este dispositivo
     if (!data.session) setEnviado(true)
     else toast.success('¡Cuenta creada! Bienvenida, bienvenido a DIKEO.')
@@ -133,39 +172,38 @@ export default function LoginPage() {
 
   async function recuperar(e) {
     e.preventDefault()
-    if (!correoValido) return toast.error('Escribe el correo de tu cuenta. Si entras con usuario, pide ayuda a tu escuela.')
+    if (!correoValido) return fallo('Escribe el correo de tu cuenta. Si entras con usuario, pide ayuda a tu escuela.')
     setCargando(true)
     const { error } = await supabase.auth.resetPasswordForEmail(acceso.trim(), { redirectTo: window.location.origin })
     setCargando(false)
-    if (error) return toast.error(traducir(error.message))
+    if (error) return fallo(traducir(error.message))
+    festeja()
     setEnviado(true)
   }
 
   return (
-    <div className="mx-auto grid max-w-4xl items-center gap-6 md:grid-cols-[1fr_1.1fr]">
-      {/* Bienvenida */}
-      <section className="relative hidden overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#e6f7fc] to-white p-8 shadow-soft ring-2 ring-white md:block">
-        <div className="bg-dots pointer-events-none absolute inset-0 opacity-40" />
-        <Logo className="relative h-14 sm:h-14" />
-        <h1 className="relative mt-6 text-3xl leading-tight font-bold text-navy">
-          {modo === 'registro' ? 'Únete a las misiones' : '¡Qué gusto verte!'}
-        </h1>
-        <ul className="relative mt-4 space-y-2 text-slate-600">
-          {['Guarda tus misiones, XP y medallas', 'Sigue jugando en cualquier dispositivo', 'DIKEO te habla con palabras para tu edad'].map((t) => (
-            <li key={t} className="flex items-center gap-2 font-semibold">
-              <span className="grid size-6 place-items-center rounded-full bg-turquesa text-white">
-                <Check className="size-4" strokeWidth={3} />
-              </span>
-              {t}
-            </li>
-          ))}
-        </ul>
-        <Mascota pose={modo === 'registro' ? 'curioso' : 'saluda'} className="relative mx-auto mt-6 w-48 drop-shadow-xl" />
+    <div className="mx-auto grid max-w-4xl md:grid-cols-[1fr_1.1fr] md:items-stretch md:gap-6">
+      {/* DIKEO interactivo: arriba en celular, a la izquierda en computadora */}
+      <section className="relative flex flex-col items-center overflow-hidden rounded-t-[2rem] bg-[radial-gradient(120%_90%_at_50%_0%,#ffe28a_0%,#ffc94d_55%,#ffb52e_100%)] px-6 pt-5 md:justify-between md:rounded-[2rem] md:pt-8 md:shadow-soft">
+        <div className="bg-dots pointer-events-none absolute inset-0 opacity-25" />
+        <Logo className="relative h-10 md:h-14" />
+        <div className="relative mt-4 hidden text-center md:block">
+          <h1 className="text-3xl leading-tight font-bold text-navy">{modo === 'registro' ? 'Únete a las misiones' : '¡Qué gusto verte!'}</h1>
+          <ul className="mt-3 inline-block space-y-1.5 text-left text-sm font-semibold text-navy/80">
+            {['Guarda tus misiones, XP y medallas', 'Sigue jugando en cualquier dispositivo', 'DIKEO te habla con palabras para tu edad'].map((texto) => (
+              <li key={texto} className="flex items-center gap-2">
+                <span className="grid size-5 place-items-center rounded-full bg-white text-dikeo-naranja">
+                  <Check className="size-3.5" strokeWidth={3} />
+                </span>
+                {texto}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <DikeoInteractivo mensaje={mensajeDikeo} reaccion={reaccion} className="relative mt-3 -mb-10 w-[min(58vw,220px)] md:mt-6 md:-mb-12 md:w-[270px]" />
       </section>
 
-      <Card className="relative">
-        <Logo className="mx-auto mb-4 h-12 md:hidden" />
-
+      <Card className="relative z-10 -mt-6 md:mt-0">
         {/* Pestañas */}
         {modo !== 'recuperar' && (
           <div className="mb-5 grid grid-cols-2 gap-1 rounded-full bg-slate-100 p-1">
@@ -192,7 +230,7 @@ export default function LoginPage() {
         {modo === 'entrar' && (
           <form onSubmit={entrar} className="space-y-4">
             <Field label="Correo o nombre de usuario" hint="Si tu escuela te registró, usa el usuario que te dieron.">
-              <input required value={acceso} onChange={(e) => setAcceso(e.target.value)} autoComplete="username" autoCapitalize="none" className={inputClass} />
+              <input data-look="texto" required value={acceso} onChange={(e) => setAcceso(e.target.value)} autoComplete="username" autoCapitalize="none" className={inputClass} />
             </Field>
             <Field label="Contraseña">
               <CampoPassword value={password} onChange={setPassword} autoComplete="current-password" />
@@ -215,7 +253,7 @@ export default function LoginPage() {
             ) : (
               <>
                 <Field label="Correo de tu cuenta" hint="Si entras con nombre de usuario, tu escuela puede ayudarte.">
-                  <input type="email" required value={acceso} onChange={(e) => setAcceso(e.target.value)} className={inputClass} />
+                  <input data-look="texto" type="email" required value={acceso} onChange={(e) => setAcceso(e.target.value)} className={inputClass} />
                 </Field>
                 <Button type="submit" loading={cargando} className="w-full">
                   Mandar enlace
@@ -269,7 +307,7 @@ export default function LoginPage() {
                     <span className="block text-xs text-slate-500">La IA de DIKEO adapta las preguntas y respuestas a tu edad.</span>
                   </div>
                   <Field label="Apodo" hint="No uses tu nombre real. Así te saludará DIKEO.">
-                    <input value={alias} onChange={(e) => setAlias(e.target.value)} className={inputClass} maxLength={30} autoFocus />
+                    <input data-look="texto" value={alias} onChange={(e) => setAlias(e.target.value)} className={inputClass} maxLength={30} autoFocus />
                   </Field>
                 </>
               )}
@@ -277,7 +315,7 @@ export default function LoginPage() {
               {paso === 1 && (
                 <>
                   <Field label="Correo" hint={edad && edad < 13 ? 'Puede ser el correo de tu mamá, papá o tutor.' : undefined}>
-                    <input type="email" required value={acceso} onChange={(e) => setAcceso(e.target.value)} autoComplete="email" className={inputClass} autoFocus />
+                    <input data-look="texto" type="email" required value={acceso} onChange={(e) => setAcceso(e.target.value)} autoComplete="email" className={inputClass} autoFocus />
                   </Field>
                   <Field label="Contraseña" hint="Al menos 8 caracteres. Mezcla letras y números.">
                     <CampoPassword value={password} onChange={setPassword} autoComplete="new-password" />
