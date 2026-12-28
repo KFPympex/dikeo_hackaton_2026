@@ -68,7 +68,9 @@ export function descargarCSV(usuarios) {
     ['ultimo_acceso', 'Último acceso'],
   ]
   const celda = (v) => {
-    const s = v == null ? '' : typeof v === 'boolean' ? (v ? 'Sí' : 'No') : String(v)
+    let s = v == null ? '' : typeof v === 'boolean' ? (v ? 'Sí' : 'No') : String(v)
+    // El apodo lo escribe cada usuario: sin esto, uno como "=HYPERLINK(...)" se ejecutaría en Excel
+    if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`
     return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
   }
   const filas = [columnas.map(([, t]) => t).join(','), ...usuarios.map((u) => columnas.map(([k]) => celda(u[k])).join(','))]
